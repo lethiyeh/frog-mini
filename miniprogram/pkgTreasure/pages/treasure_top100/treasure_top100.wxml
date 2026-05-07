@@ -1,0 +1,88 @@
+<view class="page">
+  <view class="page-header">
+    <fc-header
+      title="TOP100"
+      mode="hub"
+      showBack="{{false}}"
+      background="#f3f5f2"
+    />
+  </view>
+
+  <scroll-view
+    scroll-y
+    class="page-scroll"
+    scroll-with-animation
+  >
+    <view class="page-body">
+      <block wx:for="{{feedList}}" wx:key="key">
+        <view class="feed-card" bindtap="handleCardTap" data-item="{{item}}">
+          <view class="feed-head">
+            <view class="feed-shop">
+              <view class="feed-logo">{{item.logoText}}</view>
+
+              <view class="feed-shop-meta">
+                <view class="feed-shop-row">
+                  <text class="feed-shop-name">{{item.shopName}}</text>
+                  <text class="feed-shop-badge">{{item.shopBadge}}</text>
+                </view>
+                <text class="feed-shop-desc">{{item.shopDesc}}</text>
+              </view>
+            </view>
+
+            <view class="feed-badge">TOP {{item.rank}}</view>
+          </view>
+
+          <view class="feed-cover feed-cover--{{item.tone}}" bindtap="handleCoverTap" data-item="{{item}}">
+            <view class="feed-cover-grid"></view>
+            <view class="feed-cover-glow"></view>
+
+            <view class="feed-cover-label">{{item.coverLabel}}</view>
+            <text class="feed-cover-number">{{item.rank}}</text>
+
+            <view class="feed-cover-content">
+              <view class="feed-cover-title">{{item.coverTitle}}</view>
+              <view class="feed-cover-sub">{{item.coverSub}}</view>
+            </view>
+          </view>
+
+          <view class="feed-info">
+            <view class="feed-main-row">
+              <view class="feed-main-left">
+                <view class="feed-title">{{item.title}}</view>
+                <view class="feed-desc">{{item.desc}}</view>
+              </view>
+              <view class="feed-price">{{item.price}}</view>
+            </view>
+
+            <view class="feed-stats">
+              <view class="feed-stat">
+                <text class="feed-stat-value">{{item.recommendCount}}</text>
+                <text class="feed-stat-label">推荐</text>
+              </view>
+              <view class="feed-stat">
+                <text class="feed-stat-value">{{item.reviewCount}}</text>
+                <text class="feed-stat-label">评价</text>
+              </view>
+              <view class="feed-stat">
+                <text class="feed-stat-value">{{item.todayCount}}</text>
+                <text class="feed-stat-label">今日</text>
+              </view>
+            </view>
+
+            <view class="feed-enter">{{item.enterText}}</view>
+          </view>
+        </view>
+      </block>
+
+      <view class="feed-end-card">
+        <view class="feed-end-title">已经到底了</view>
+        <view class="feed-end-desc">真实商品冲线后，会自动补进这些位置。</view>
+        <view class="feed-end-btn" bindtap="goTreasureHome">去别的地方看看</view>
+      </view>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+
+  <custom-tab-bar id="top100Tabbar" />
+</view>

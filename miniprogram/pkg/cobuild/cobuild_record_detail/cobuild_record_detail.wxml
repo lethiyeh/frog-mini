@@ -1,0 +1,58 @@
+<view class="page">
+  <fc-header title="记录详情" mode="detail" bindback="goBack"></fc-header>
+
+  <view class="bg-grid">
+    <view class="pixel p1"></view>
+    <view class="pixel p2"></view>
+    <view class="pixel p3"></view>
+    <view class="pixel p4"></view>
+    <view class="pixel p5"></view>
+    <view class="pixel p6"></view>
+  </view>
+
+  <view class="page-body">
+    <view class="hero-shell">
+      <view class="shell-corner tl"></view>
+      <view class="shell-corner tr"></view>
+      <view class="shell-corner bl"></view>
+      <view class="shell-corner br"></view>
+
+      <view class="hero-card">
+        <view class="top-tag">RECORD DETAIL</view>
+        <view class="hero-title">{{title}}</view>
+
+        <view class="hero-meta">
+          <view class="item-type">{{type}}</view>
+          <view class="item-time">{{time}}</view>
+        </view>
+
+        <view class="status-line">
+          <view class="status-badge {{statusClass}}">
+            {{status}}
+          </view>
+        </view>
+
+        <view class="reply-box">
+          <view class="reply-label">平台回复</view>
+          <view class="reply-text">{{tipText}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="detail-list">
+      <block wx:for="{{detailRows}}" wx:key="label">
+        <view class="detail-shell">
+          <view class="detail-corner tl"></view>
+          <view class="detail-corner tr"></view>
+          <view class="detail-corner bl"></view>
+          <view class="detail-corner br"></view>
+
+          <view class="detail-card">
+            <view class="detail-label">{{item.label}}</view>
+            <view class="detail-value">{{item.value}}</view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

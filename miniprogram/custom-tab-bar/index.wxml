@@ -1,0 +1,27 @@
+<view class="tabbar-wrap tabbar-wrap--{{theme}}">
+  <view class="tabbar tabbar--{{theme}} safe-bottom">
+    <block wx:for="{{list}}" wx:key="pagePath">
+      <view
+        class="tab-item {{selected === index ? 'tab-item--active' : ''}}"
+        data-index="{{index}}"
+        data-path="{{item.pagePath}}"
+        bindtap="switchTab"
+        hover-class="tab-item--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="icon-shell icon-shell--{{theme}} {{selected === index ? 'active' : ''}}">
+          <image
+            class="tab-icon"
+            src="{{item.iconPath}}"
+            mode="aspectFit"
+          />
+        </view>
+
+        <text wx:if="{{item.text}}" class="tab-text tab-text--{{theme}} {{selected === index ? 'active' : ''}}">
+          {{item.text}}
+        </text>
+      </view>
+    </block>
+  </view>
+</view>

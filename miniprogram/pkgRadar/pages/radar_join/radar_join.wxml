@@ -1,0 +1,119 @@
+<view class="join-page" wx:if="{{activity && activityView}}">
+  <view class="join-topbar">
+    <view class="join-topbar__spacer"></view>
+    <view class="join-topbar__title">报名</view>
+    <view
+      class="join-close"
+      bindtap="handleBackTap"
+      hover-class="join-close--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >×</view>
+  </view>
+
+  <scroll-view scroll-y class="join-scroll">
+    <view class="activity-summary">
+      <image
+        wx:if="{{activityView.coverImage}}"
+        class="activity-summary__cover"
+        src="{{activityView.coverImage}}"
+        mode="aspectFill"
+      />
+      <view wx:else class="activity-summary__cover activity-summary__cover--empty">
+        {{activityView.coverText}}
+      </view>
+      <view class="activity-summary__main">
+        <view class="activity-summary__title">{{activityView.title}}</view>
+        <view class="activity-summary__time">{{activityView.timeText}}</view>
+      </view>
+    </view>
+
+    <view class="divider"></view>
+
+    <view class="form-section">
+      <view class="section-title">你的信息</view>
+
+      <view class="field">
+        <view class="label">参与人数 *</view>
+        <input
+          class="input"
+          type="number"
+          value="{{count}}"
+          bindinput="handleCountInput"
+          placeholder="请输入参与人数"
+          placeholder-class="input-placeholder"
+          disabled="{{activityView.submitDisabled}}"
+        />
+      </view>
+
+      <view class="field">
+        <view class="label">姓名 *</view>
+        <input
+          class="input"
+          value="{{contact}}"
+          bindinput="handleContactInput"
+          placeholder="请输入姓名"
+          placeholder-class="input-placeholder"
+          disabled="{{activityView.submitDisabled}}"
+        />
+      </view>
+
+      <view class="field">
+        <view class="label">手机 / 微信 *</view>
+        <input
+          class="input"
+          value="{{phone}}"
+          bindinput="handlePhoneInput"
+          placeholder="请输入手机或微信"
+          placeholder-class="input-placeholder"
+          disabled="{{activityView.submitDisabled}}"
+        />
+      </view>
+    </view>
+
+    <view class="form-section">
+      <view class="section-title">报名问题</view>
+      <view class="field field--last">
+        <view class="label">留言</view>
+        <textarea
+          class="textarea"
+          value="{{remark}}"
+          bindinput="handleRemarkInput"
+          placeholder="可填写备注、人数或想问的问题"
+          placeholder-class="input-placeholder"
+          disabled="{{activityView.submitDisabled}}"
+        />
+      </view>
+    </view>
+
+    <view wx:if="{{errorText}}" class="error-text">{{errorText}}</view>
+    <view class="bottom-space"></view>
+  </scroll-view>
+
+  <view class="join-footer">
+    <button
+      class="submit-button {{activityView.submitDisabled ? 'submit-button--disabled' : ''}}"
+      bindtap="submitJoin"
+      hover-class="submit-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      {{activityView.submitText}}
+    </button>
+  </view>
+</view>
+
+<view class="join-page join-page--empty" wx:else>
+  <view class="join-topbar">
+    <view class="join-topbar__spacer"></view>
+    <view class="join-topbar__title">报名</view>
+    <view
+      class="join-close"
+      bindtap="handleBackTap"
+      hover-class="join-close--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >×</view>
+  </view>
+  <view class="empty-state">活动不存在或暂不可用。</view>
+</view>

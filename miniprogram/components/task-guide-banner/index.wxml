@@ -1,0 +1,10 @@
+<view class="task-guide-banner">
+  <image
+    wx:if="{{imageSrc}}"
+    class="task-guide-banner__image"
+    src="{{imageSrc}}"
+    mode="widthFix"
+  />
+
+  <view wx:else class="task-guide-banner__empty"></view>
+</view>

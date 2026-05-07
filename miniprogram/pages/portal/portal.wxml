@@ -1,0 +1,61 @@
+<block wx:if="{{pageReady}}">
+  <view class="portal-page">
+    <fc-header
+      title="传送门"
+      showBack="{{true}}"
+      background="#eef3ea"
+    />
+
+    <view class="portal-body">
+      <view class="bg-grid">
+        <view class="pixel p1"></view>
+        <view class="pixel p2"></view>
+        <view class="pixel p3"></view>
+        <view class="pixel p4"></view>
+        <view class="line lx1"></view>
+        <view class="line ly1"></view>
+        <view class="ring r1"></view>
+        <view class="ring r2"></view>
+      </view>
+
+      <view class="section-head section-head--first">
+        <text class="section-head__eyebrow">SELECT ROLE</text>
+        <text class="section-head__title">选择角色</text>
+        <text class="section-head__desc">你已经开启的身份，会从这里进入各自的空间。</text>
+      </view>
+
+      <block wx:for="{{cards}}" wx:key="key" wx:for-index="index">
+        <view
+          class="action-card action-card--{{index % 4}}"
+          data-key="{{item.key}}"
+          data-storeid="{{item.storeId || ''}}"
+          bindtap="handleCardTap"
+        >
+          <view class="action-card__cut action-card__cut--tl"></view>
+          <view class="action-card__cut action-card__cut--tr"></view>
+          <view class="action-card__cut action-card__cut--bl"></view>
+          <view class="action-card__cut action-card__cut--br"></view>
+
+          <view class="action-card__icon-wrap">
+            <view class="action-card__icon"></view>
+          </view>
+
+          <view class="action-card__main">
+            <view class="action-card__title">{{item.title}}</view>
+            <view class="action-card__desc">{{item.desc}}</view>
+          </view>
+
+          <view class="action-card__arrow">›</view>
+        </view>
+      </block>
+
+      <button class="create-role-btn" bindtap="handleCreateRole">
+        创建新角色
+      </button>
+    </view>
+  </view>
+</block>
+
+<block wx:else>
+  <view style="min-height: 100vh; background: #eef3ea;"></view>
+</block>

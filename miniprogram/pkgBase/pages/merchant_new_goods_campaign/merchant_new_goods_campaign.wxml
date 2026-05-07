@@ -1,0 +1,42 @@
+<view class="merchant-page">
+  <view class="merchant-header">
+    <view class="merchant-title">新品上线</view>
+    <view class="merchant-desc">为本店在售公开商品配置新品冷启动状态，当前门槛固定为 {{threshold}} 推荐值。</view>
+  </view>
+
+  <view wx:if="{{!hasStoreContext}}" class="empty-state">
+    <view class="empty-state__title">请先选择一家会员店</view>
+    <view class="empty-state__desc">新品上线配置必须按当前锁定的 store_id 执行。</view>
+    <button class="merchant-button" bindtap="handleGoStoreList">去店铺列表</button>
+  </view>
+
+  <block wx:else>
+    <view class="summary-card">
+      <view class="summary-title">规则状态</view>
+      <view class="summary-desc">展示 3 天，按进入时间倒序；达到 {{threshold}} 推荐值或结束后进入 7 天冷却期。本页只做后台配置，不做前台投放。</view>
+    </view>
+
+    <view wx:if="{{!goodsList.length && !loading}}" class="empty-state">
+      <view class="empty-state__title">暂无可配置商品</view>
+      <view class="empty-state__desc">请先准备在售、公开可见、资料完整且推荐值未达门槛的商品。</view>
+    </view>
+
+    <view
+      class="goods-card"
+      wx:for="{{goodsList}}"
+      wx:key="id"
+    >
+      <view class="goods-title">{{item.name}}</view>
+      <view class="goods-meta">推荐值：{{item.recommendValueText}} · {{item.newGoodsStatusText}}</view>
+      <view class="goods-meta">状态：{{item.status}} · 可见性：{{item.visibility}}</view>
+      <view wx:if="{{!item.canJoin}}" class="block-reason">{{item.blockReason}}</view>
+      <button
+        class="card-button"
+        data-id="{{item.id}}"
+        bindtap="handleJoin"
+      >加入新品上线</button>
+    </view>
+
+    <button class="merchant-button" bindtap="handleBackGuide">返回销售宝典</button>
+  </block>
+</view>

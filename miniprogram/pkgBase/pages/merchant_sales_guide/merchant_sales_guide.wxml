@@ -1,0 +1,48 @@
+<view class="merchant-page">
+  <view class="merchant-header">
+    <view class="merchant-title">销售宝典</view>
+    <view class="merchant-desc">为当前这家会员店准备经营玩法。</view>
+  </view>
+
+  <view wx:if="{{!hasStoreContext}}" class="empty-state">
+    <view class="empty-state__title">请先选择一家会员店</view>
+    <view class="empty-state__desc">销售宝典里的经营工具只作用于当前会员店，未锁定店铺时暂不展示工具。</view>
+    <button class="merchant-button" bindtap="handleGoStoreList">去店铺列表</button>
+  </view>
+
+  <block wx:else>
+    <view class="store-card">
+      <view class="store-card__label">当前店铺</view>
+      <view class="store-card__name">{{storeName}}</view>
+      <view class="store-card__meta">{{merchantType}} · 以下工具只作用于当前会员店</view>
+    </view>
+
+    <view class="tool-list">
+      <view
+        class="tool-card"
+        wx:for="{{toolCards}}"
+        wx:key="key"
+      >
+        <view class="tool-card__top">
+          <view>
+            <view class="tool-card__title">{{item.title}}</view>
+            <view class="tool-card__desc">{{item.desc}}</view>
+          </view>
+          <view class="tool-card__status">{{item.status}}</view>
+        </view>
+        <button
+          class="card-button"
+          data-url="{{item.url}}"
+          bindtap="handleToolTap"
+        >进入</button>
+      </view>
+    </view>
+
+    <view class="note-card">
+      <view>当前阶段先搭经营工具框架，后续会逐步补真实配置能力。</view>
+      <view>本页不是文章说明页，也不是活动配置引擎终版；当前只对本店生效。</view>
+    </view>
+
+    <button class="merchant-button" bindtap="handleBackHome">返回后台首页</button>
+  </block>
+</view>

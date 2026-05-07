@@ -1,0 +1,245 @@
+<view class="page">
+  <fc-header
+    title="规则说明"
+    mode="detail"
+    showBack="{{true}}"
+    background="#f5f8f2"
+  ></fc-header>
+
+  <view class="bg-grid">
+    <view class="pixel p1"></view>
+    <view class="pixel p2"></view>
+    <view class="pixel p3"></view>
+    <view class="pixel p4"></view>
+    <view class="pixel p5"></view>
+    <view class="pixel p6"></view>
+  </view>
+
+  <scroll-view class="page-scroll" scroll-y="true">
+    <view class="page-body">
+      <view class="hero-shell">
+        <view class="shell-corner tl"></view>
+        <view class="shell-corner tr"></view>
+        <view class="shell-corner bl"></view>
+        <view class="shell-corner br"></view>
+
+        <view class="hero-card">
+          <view class="top-tag">RULE GUIDE</view>
+          <view class="hero-title">先看你最关心的那一条</view>
+          <view class="hero-desc">
+            <text>当前规则为测试版模拟规则，后续会逐步补全和细化。</text>
+            <text>你不用一次看完，可以按分类查看，再进入详情页慢慢看。</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="notice-shell">
+        <view class="notice-corner tl"></view>
+        <view class="notice-corner tr"></view>
+        <view class="notice-corner bl"></view>
+        <view class="notice-corner br"></view>
+
+        <view class="notice-card">
+          <view class="notice-title">当前版本说明</view>
+          <view class="notice-text">现在展示的是规则目录 1.0。后续会逐条补齐详情、问答和对应处理方式。</view>
+        </view>
+      </view>
+
+      <view class="group-shell">
+        <view class="group-card">
+          <view class="group-title">快速入口</view>
+
+          <view class="rule-item" bindtap="openFaq">
+            <view class="rule-main">
+              <view class="rule-topline">
+                <view class="rule-name">去看问与答</view>
+                <view class="rule-badge badge-faq">常问</view>
+              </view>
+              <view class="rule-desc">先用更轻、更好懂的方式看看大家最常问的问题</view>
+            </view>
+            <view class="rule-arrow">›</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="group-shell">
+        <view class="group-card">
+          <view class="group-title">新手与测试版</view>
+
+          <view class="rule-item" bindtap="openRule" data-key="what_we_are_doing">
+            <view class="rule-main">
+              <view class="rule-topline">
+                <view class="rule-name">我们现在在做什么</view>
+                <view class="rule-badge badge-first">先看</view>
+              </view>
+              <view class="rule-desc">先了解 FC 1.0 当前的测试方向</view>
+            </view>
+            <view class="rule-arrow">›</view>
+          </view>
+
+          <view class="rule-item" bindtap="openRule" data-key="why_beta">
+            <view class="rule-main">
+              <view class="rule-topline">
+                <view class="rule-name">为什么现在是测试版</view>
+                <view class="rule-badge badge-first">先看</view>
+              </view>
+              <view class="rule-desc">规则、页面和节奏都会继续调整</view>
+            </view>
+            <view class="rule-arrow">›</view>
+          </view>
+
+          <view class="rule-item" bindtap="openRule" data-key="beta_vs_formal">
+            <view class="rule-main">
+              <view class="rule-name">测试版和正式版有什么不同</view>
+              <view class="rule-desc">测试版更偏校准，正式版更偏稳定</view>
+            </view>
+            <view class="rule-arrow">›</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="group-shell">
+        <view class="group-card">
+          <view class="group-title">身份与信任</view>
+
+          <view class="rule-item" bindtap="openRule" data-key="why_identity_matters">
+            <view class="rule-main">
+              <view class="rule-topline">
+                <view class="rule-name">为什么平台重视真实身份</view>
+                <view class="rule-badge badge-important">重要</view>
+              </view>
+              <view class="rule-desc">这是平台信任机制的一部分</view>
+            </view>
+            <view class="rule-arrow">›</view>
+          </view>
+
+          <view class="rule-item" bindtap="openRule" data-key="why_invite_only">
+            <view class="rule-main">
+              <view class="rule-topline">
+                <view class="rule-name">为什么当前阶段采用邀请制</view>
+                <view class="rule-badge badge-important">重要</view>
+              </view>
+              <view class="rule-desc">新用户需要通过有效邀请入口进入</view>
+            </view>
+            <view class="rule-arrow">›</view>
+          </view>
+
+          <view class="rule-item" bindtap="openRule" data-key="one_identity_binds_what">
+            <view class="rule-main">
+              <view class="rule-name">一个身份会绑定什么</view>
+              <view class="rule-desc">记录、评价、参与和后续路径会慢慢沉淀</view>
+            </view>
+            <view class="rule-arrow">›</view>
+          </view>
+
+          <view class="rule-item" bindtap="openRule" data-key="unverified_limits">
+            <view class="rule-main">
+              <view class="rule-topline">
+                <view class="rule-name">实名未完成会影响什么</view>
+                <view class="rule-badge badge-important">重要</view>
+              </view>
+              <view class="rule-desc">部分功能和后续路径会受到影响</view>
+            </view>
+            <view class="rule-arrow">›</view>
+          </view>
+
+          <view class="rule-item" bindtap="openRule" data-key="why_platform_observes">
+            <view class="rule-main">
+              <view class="rule-name">为什么平台会持续观察商品状态</view>
+              <view class="rule-desc">平台会结合后续体验和反馈持续判断内容状态</view>
+            </view>
+            <view class="rule-arrow">›</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="group-shell">
+        <view class="group-card">
+          <view class="group-title">发现与搜索</view>
+
+          <view class="rule-item" bindtap="openRule" data-key="search_vs_explore">
+            <view class="rule-main">
+              <view class="rule-topline">
+                <view class="rule-name">搜索和探索有什么不同</view>
+                <view class="rule-badge badge-faq">常问</view>
+              </view>
+              <view class="rule-desc">一个更适合直接找，一个更适合慢慢逛</view>
+            </view>
+            <view class="rule-arrow">›</view>
+          </view>
+
+          <view class="rule-item" bindtap="openRule" data-key="why_some_content_found_first">
+            <view class="rule-main">
+              <view class="rule-topline">
+                <view class="rule-name">为什么有些内容先能被发现</view>
+                <view class="rule-badge badge-faq">常问</view>
+              </view>
+              <view class="rule-desc">不同入口承担的作用本来就不同</view>
+            </view>
+            <view class="rule-arrow">›</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="group-shell">
+        <view class="group-card">
+          <view class="group-title">评价与反馈</view>
+
+          <view class="rule-item" bindtap="openRule" data-key="feedback_after_submit">
+            <view class="rule-main">
+              <view class="rule-name">问题反馈提交后会怎样</view>
+              <view class="rule-desc">平台会查看并逐步更新处理状态</view>
+            </view>
+            <view class="rule-arrow">›</view>
+          </view>
+
+          <view class="rule-item" bindtap="openRule" data-key="suggestion_after_submit">
+            <view class="rule-main">
+              <view class="rule-name">建议提交后会怎样</view>
+              <view class="rule-desc">优质建议会进入后续优化池</view>
+            </view>
+            <view class="rule-arrow">›</view>
+          </view>
+
+          <view class="rule-item" bindtap="openRule" data-key="why_only_few_ratings">
+            <view class="rule-main">
+              <view class="rule-name">为什么评价只有几种判断方式</view>
+              <view class="rule-desc">前台优先保留更容易理解的表达方式</view>
+            </view>
+            <view class="rule-arrow">›</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="group-shell">
+        <view class="group-card">
+          <view class="group-title">平台精选与活动</view>
+
+          <view class="rule-item" bindtap="openRule" data-key="what_is_featured">
+            <view class="rule-main">
+              <view class="rule-topline">
+                <view class="rule-name">什么是平台精选</view>
+                <view class="rule-badge badge-testing">测试中</view>
+              </view>
+              <view class="rule-desc">这不是普通陈列区，而是更明确的展示位置</view>
+            </view>
+            <view class="rule-arrow">›</view>
+          </view>
+
+          <view class="rule-item" bindtap="openRule" data-key="what_is_activity_entry">
+            <view class="rule-main">
+              <view class="rule-topline">
+                <view class="rule-name">什么是活动入口</view>
+                <view class="rule-badge badge-testing">测试中</view>
+              </view>
+              <view class="rule-desc">活动区和普通展示区承担的作用并不一样</view>
+            </view>
+            <view class="rule-arrow">›</view>
+          </view>
+        </view>
+      </view>
+
+      <button class="main-btn" bindtap="goBack">我知道了</button>
+    </view>
+  </scroll-view>
+</view>

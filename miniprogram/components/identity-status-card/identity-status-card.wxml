@@ -1,0 +1,30 @@
+<view class="identity-card">
+  <view class="identity-card__pixel identity-card__pixel--tl"></view>
+  <view class="identity-card__pixel identity-card__pixel--tr"></view>
+  <view class="identity-card__pixel identity-card__pixel--bl"></view>
+  <view class="identity-card__pixel identity-card__pixel--br"></view>
+
+  <view class="identity-card__head">
+    <view class="identity-card__tag">{{panelTag}}</view>
+    <view class="identity-card__state {{verified ? 'identity-card__state--verified' : 'identity-card__state--waiting'}}">
+      {{panelState}}
+    </view>
+  </view>
+
+  <view class="identity-card__title">{{title}}</view>
+  <view class="identity-card__status">{{statusText}}</view>
+
+  <view wx:if="{{statusDesc}}" class="identity-card__desc">
+    {{statusDesc}}
+  </view>
+
+  <view wx:if="{{buttonText}}" class="identity-card__footer">
+    <view class="identity-card__button" bindtap="handlePrimaryTap">
+      {{buttonText}}
+    </view>
+
+    <view wx:if="{{buttonSubText}}" class="identity-card__button-sub">
+      {{buttonSubText}}
+    </view>
+  </view>
+</view>

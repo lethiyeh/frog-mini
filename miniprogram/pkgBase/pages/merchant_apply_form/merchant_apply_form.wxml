@@ -1,0 +1,77 @@
+<view class="merchant-page">
+  <view class="merchant-header">
+    <view class="merchant-title">入驻申请</view>
+    <view class="merchant-desc">一套主流程，根据商家类型补充不同资料。</view>
+  </view>
+
+  <view class="form-panel">
+    <view class="form-field">
+      <view class="form-label">商家类型</view>
+      <picker
+        value="{{typeIndex}}"
+        range="{{merchantTypes}}"
+        bindchange="handleTypeChange"
+      >
+        <view class="form-picker">{{form.merchantType}}</view>
+      </picker>
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">店铺名称</view>
+      <input
+        class="form-input"
+        value="{{form.shopName}}"
+        placeholder="请输入店铺名称"
+        data-field="shopName"
+        bindinput="handleInput"
+      />
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">联系方式</view>
+      <input
+        class="form-input"
+        value="{{form.contact}}"
+        placeholder="请输入联系方式"
+        data-field="contact"
+        bindinput="handleInput"
+      />
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">所在城市</view>
+      <input
+        class="form-input"
+        value="{{form.city}}"
+        placeholder="请输入所在城市"
+        data-field="city"
+        bindinput="handleInput"
+      />
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">经营类目</view>
+      <input
+        class="form-input"
+        value="{{form.category}}"
+        placeholder="请输入经营类目"
+        data-field="category"
+        bindinput="handleInput"
+      />
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">申请说明</view>
+      <textarea
+        class="form-textarea"
+        value="{{form.reason}}"
+        placeholder="简单说明你的店铺计划"
+        data-field="reason"
+        bindinput="handleInput"
+      />
+    </view>
+  </view>
+
+  <button class="merchant-button" bindtap="handleSubmit">提交申请</button>
+  <button class="merchant-button merchant-button--secondary" bindtap="handleBackApply">返回入驻入口</button>
+</view>

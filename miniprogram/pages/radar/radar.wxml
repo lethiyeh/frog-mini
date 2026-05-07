@@ -1,0 +1,182 @@
+<view class="page">
+  <view class="page-header">
+    <fc-header
+      title="Radar"
+      mode="hub"
+      showBack="{{false}}"
+      background="#f3f5f2"
+    />
+  </view>
+
+  <scroll-view
+    scroll-y
+    class="page-scroll"
+    scroll-with-animation
+    refresher-enabled
+    refresher-triggered="{{radarRefreshing}}"
+    refresher-background="#f3f5f2"
+    bindrefresherrefresh="handleRadarRefresherRefresh"
+  >
+    <view class="radar-page">
+      <view class="radar-toolbar">
+        <view class="radar-search">
+          <view class="radar-search__icon"></view>
+          <input
+            class="radar-search__input"
+            value="{{searchKeyword}}"
+            placeholder="扫描活动信号"
+            confirm-type="search"
+            bindinput="handleSearchInput"
+            bindconfirm="handleTopSearch"
+          />
+        </view>
+
+        <view class="radar-actions">
+          <view
+            class="radar-action"
+            bindtap="handlePublishTap"
+            aria-label="发布活动"
+            hover-class="radar-action--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="pixel-plus"></view>
+          </view>
+          <view
+            class="radar-action"
+            bindtap="handleMyRadarTap"
+            aria-label="我的雷达"
+            hover-class="radar-action--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="pixel-user">
+              <view wx:if="{{myActivitySignalVisible}}" class="pixel-user__signal pixel-user__signal--{{myActivitySignalTone}}"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <scroll-view
+        scroll-x
+        enable-flex
+        class="category-scroll"
+      >
+        <view class="category-track">
+        <view
+          wx:for="{{signalFilters}}"
+          wx:key="id"
+          class="category-item {{selectedFilter === item.id ? 'category-item--active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="handleFilterTap"
+          hover-class="category-item--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="category-icon category-icon--{{item.tone}}">
+            <view class="category-icon__grid"></view>
+            <image
+              wx:if="{{item.icon}}"
+              class="category-icon__image"
+              src="{{item.icon}}"
+              mode="aspectFit"
+            />
+          </view>
+          <view class="category-label">{{item.name}}</view>
+        </view>
+        </view>
+      </scroll-view>
+
+      <view wx:if="{{groupedActivities.length > 0}}" class="timeline">
+        <view
+          wx:for="{{groupedActivities}}"
+          wx:key="key"
+          class="timeline-group"
+        >
+          <view class="timeline-date">
+            <view class="timeline-date__dot"></view>
+            <view class="timeline-date__meta">SIGNAL {{index + 1}}</view>
+            <view class="timeline-date__text">{{item.title}}</view>
+          </view>
+
+          <view class="timeline-list">
+            <view
+              wx:for="{{item.items}}"
+              wx:for-item="activity"
+              wx:key="signalOccurrenceId"
+              class="activity-card"
+              data-id="{{activity.id}}"
+              bindtap="handleActivityTap"
+              hover-class="activity-card--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >
+              <view class="activity-cover">
+                <image
+                  wx:if="{{activity.signalImage}}"
+                  class="activity-cover__image"
+                  src="{{activity.signalImage}}"
+                  mode="aspectFill"
+                />
+                <view wx:else class="activity-cover__fallback">
+                  <view class="activity-cover__grid"></view>
+                  <view class="activity-cover__text">{{activity.signalCoverText}}</view>
+                </view>
+              </view>
+
+              <view class="activity-cabin">
+                <view class="activity-title">{{activity.signalTitle}}</view>
+                <view class="activity-meta">
+                  <image class="activity-meta__icon-img" src="/images/radar/radar-time.png" mode="aspectFit" />
+                  <view class="activity-meta__text">{{activity.signalTime}}</view>
+                </view>
+                <view class="activity-meta">
+                  <image class="activity-meta__icon-img" src="/images/radar/radar-organizer.png" mode="aspectFit" />
+                  <view class="activity-meta__text">{{activity.signalOrganizer}}</view>
+                </view>
+                <view class="activity-footer">
+                  <view class="activity-stats">
+                    <view class="activity-stat">
+                      <image class="activity-stat__icon-img" src="/images/radar/radar-stat-heart.png" mode="aspectFit" />
+                      <text class="activity-stat__value">{{activity.heatDisplay}}</text>
+                    </view>
+                    <view wx:if="{{activity.participationStatVisible}}" class="activity-stat">
+                      <image class="activity-stat__icon-img" src="/images/radar/radar-stat-user.png" mode="aspectFit" />
+                      <text class="activity-stat__value">{{activity.participationDisplay}}</text>
+                    </view>
+                    <view class="activity-stat">
+                      <image class="activity-stat__icon-img" src="/images/radar/radar-stat-like.png" mode="aspectFit" />
+                      <text class="activity-stat__value">{{activity.recommendDisplay}}</text>
+                    </view>
+                  </view>
+                  <view class="activity-action activity-action--{{activity.feeBadgeTone}}">{{activity.feeBadgeText}}</view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:else class="empty-state">
+        <view class="empty-state__title">今天暂时没有新的活动信号</view>
+      </view>
+
+      <view class="radar-end">
+        <view class="radar-end__title">这就是现在的全部内容。</view>
+        <view class="radar-end__text">共创开发团队名单</view>
+        <view
+          class="radar-end__refresh"
+          bindtap="handleTopSearch"
+          aria-label="刷新"
+          hover-class="radar-end__refresh--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="radar-end__refresh-icon"></view>
+        </view>
+      </view>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+</view>

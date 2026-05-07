@@ -1,0 +1,107 @@
+.merchant-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 48rpx 32rpx;
+  background: #f7f8fa;
+  color: #2E2E34;
+}
+
+.merchant-header {
+  margin-bottom: 28rpx;
+}
+
+.merchant-title {
+  font-size: 42rpx;
+  font-weight: 700;
+}
+
+.merchant-desc {
+  margin-top: 12rpx;
+  font-size: 28rpx;
+  line-height: 1.6;
+  color: #667085;
+}
+
+.store-card,
+.tool-card,
+.empty-state,
+.note-card {
+  box-sizing: border-box;
+  margin-bottom: 24rpx;
+  padding: 28rpx;
+  border-radius: 8rpx;
+  background: #ffffff;
+}
+
+.store-card__label {
+  font-size: 24rpx;
+  color: #667085;
+}
+
+.store-card__name {
+  margin-top: 8rpx;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.store-card__meta,
+.tool-card__desc,
+.empty-state__desc,
+.note-card {
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: #667085;
+}
+
+.store-card__meta {
+  margin-top: 8rpx;
+}
+
+.tool-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.tool-card__title,
+.empty-state__title {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.tool-card__desc,
+.empty-state__desc {
+  margin-top: 10rpx;
+}
+
+.tool-card__status {
+  flex-shrink: 0;
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+  background: #edf1f7;
+  color: #475467;
+  font-size: 22rpx;
+}
+
+.card-button {
+  width: 100%;
+  height: 72rpx;
+  line-height: 72rpx;
+  margin-top: 22rpx;
+  border-radius: 8rpx;
+  background: #2E2E34;
+  color: #ffffff;
+  font-size: 26rpx;
+}
+
+.merchant-button {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  margin-top: 28rpx;
+  border-radius: 8rpx;
+  background: #2E2E34;
+  color: #ffffff;
+  font-size: 30rpx;
+}

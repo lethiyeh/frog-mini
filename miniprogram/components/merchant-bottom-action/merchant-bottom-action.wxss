@@ -1,0 +1,58 @@
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  padding: 20rpx 32rpx calc(env(safe-area-inset-bottom) + 20rpx);
+  box-sizing: border-box;
+  background: rgba(244, 250, 241, 0.96);
+  display: flex;
+  gap: 18rpx;
+  z-index: 40;
+}
+
+.ghost-btn,
+.main-btn {
+  min-height: 96rpx;
+  border-radius: 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  font-weight: 800;
+  box-sizing: border-box;
+  line-height: 1;
+}
+
+.ghost-btn {
+  flex: 1;
+  border: 3rpx solid #2E2E34;
+  background: #ffffff;
+  color: #2E2E34;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
+}
+
+.main-btn {
+  border: 3rpx solid #2E2E34;
+  background: #1FAD83;
+  color: #2E2E34;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
+}
+
+.ghost-btn--pressed,
+.main-btn--pressed {
+  transform: translateY(9rpx) scale(0.982);
+  box-shadow:
+    2rpx 2rpx 0 #2E2E34,
+    inset 0 5rpx 0 rgba(31, 36, 48, 0.10);
+  opacity: 0.96;
+}
+
+.main-btn--with-secondary {
+  flex: 1;
+}
+
+.main-btn--full {
+  width: 100%;
+}

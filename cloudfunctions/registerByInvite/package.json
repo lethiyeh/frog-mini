@@ -1,0 +1,9 @@
+{
+  "name": "registerByInvite",
+  "version": "1.0.0",
+  "description": "Register FC identity by verified invite",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

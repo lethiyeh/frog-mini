@@ -1,0 +1,32 @@
+<view class="newbie-module-shell">
+  <view class="newbie-task-stack">
+    <block wx:for="{{items}}" wx:key="key">
+      <view
+        class="newbie-task-row newbie-task-row--{{item.rowTone}} {{item.isViewed ? 'newbie-task-row--done' : ''}}"
+        data-index="{{index}}"
+        bindtap="handleItemTap"
+      >
+        <view class="newbie-task-row__copy">
+          <view class="newbie-task-row__title">{{item.title}}</view>
+          <view class="newbie-task-row__meta">
+            <view class="newbie-task-row__status {{item.isViewed ? 'newbie-task-row__status--done' : ''}}">
+              {{item.statusText}}
+            </view>
+            <view
+              wx:if="{{item.canRestart}}"
+              class="newbie-task-row__restart"
+              data-index="{{index}}"
+              catchtap="handleRestartTap"
+            >
+              {{item.restartText}}
+            </view>
+            <view wx:else class="newbie-task-row__check {{item.isViewed ? 'newbie-task-row__check--done' : ''}}">
+              <view wx:if="{{item.isViewed}}" class="newbie-task-row__tick">✓</view>
+            </view>
+          </view>
+        </view>
+
+      </view>
+    </block>
+  </view>
+</view>

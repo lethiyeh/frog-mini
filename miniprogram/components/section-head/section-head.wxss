@@ -1,0 +1,17 @@
+.section-head {
+  margin-bottom: 16rpx;
+}
+
+.section-tag {
+  font-size: 22rpx;
+  color: #1FAD83;
+  font-weight: 800;
+  margin-bottom: 8rpx;
+}
+
+.section-title {
+  font-size: 36rpx;
+  line-height: 1.2;
+  font-weight: 900;
+  color: #2E2E34;
+}

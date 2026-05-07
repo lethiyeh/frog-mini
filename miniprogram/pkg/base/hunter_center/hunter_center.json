@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "backgroundColor": "#f5f6ef",
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "fc-header": "/components/fc-header/fc-header",
+    "custom-tab-bar": "/custom-tab-bar/index"
+  }
+}

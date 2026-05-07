@@ -1,0 +1,180 @@
+<view class="my-activities-page">
+  <view class="page-header">
+    <fc-header
+      title="我的活动"
+      mode="detail"
+      showBack="{{true}}"
+      background="#f3f5f2"
+    />
+  </view>
+
+  <scroll-view scroll-y class="page-scroll">
+    <view class="page-body">
+      <view class="hero-block">
+        <view class="hero-subtitle">查看参与订单和自己发布的线下活动。</view>
+      </view>
+
+      <view class="tab-panel">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="id"
+          class="tab-item {{activeTab === item.id ? 'tab-item--active' : ''}}"
+          data-tab="{{item.id}}"
+          bindtap="switchTab"
+          hover-class="tab-item--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          {{item.text}}
+        </view>
+      </view>
+
+      <view wx:if="{{activeTab === 'joined'}}" class="list-section">
+        <view wx:if="{{loadingJoined}}" class="loading-card">正在读取我的活动...</view>
+
+        <view wx:elif="{{joinedOrders.length}}" class="card-list">
+          <view wx:for="{{joinedOrders}}" wx:key="id" class="activity-card">
+            <view class="card-head">
+              <view class="card-title">{{item.activityTitle}}</view>
+            </view>
+
+            <view class="meta-grid">
+              <view class="meta-item">
+                <view class="meta-label">参与方式</view>
+                <view class="meta-value">{{item.participationTypeText}}</view>
+              </view>
+              <view class="meta-item">
+                <view class="meta-label">金额</view>
+                <view class="meta-value">{{item.amountText}}</view>
+              </view>
+              <view class="meta-item">
+                <view class="meta-label">{{item.confirmStatusLabel}}</view>
+                <view class="meta-value">{{item.confirmStatusText}}</view>
+              </view>
+              <view class="meta-item">
+                <view class="meta-label">创建时间</view>
+                <view class="meta-value">{{item.createdAtText}}</view>
+              </view>
+            </view>
+
+            <view class="card-actions">
+              <view
+                class="card-button card-button--secondary"
+                data-id="{{item.activityId}}"
+                bindtap="handleViewDetail"
+                hover-class="card-button--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >查看详情</view>
+              <view
+                wx:if="{{item.showConfirmCodeButton}}"
+                class="card-button card-button--primary"
+                data-id="{{item.id}}"
+                bindtap="handleShowVerifyCode"
+                hover-class="card-button--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >{{item.confirmCodeButtonText}}</view>
+              <view
+                wx:else
+                class="card-button card-button--muted"
+              >无需核销</view>
+              <view
+                wx:if="{{item.showRefundButton}}"
+                class="card-button card-button--{{item.refundButtonTone}}"
+                data-id="{{item.id}}"
+                bindtap="handleRefundRequest"
+                hover-class="card-button--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >{{item.refundButtonText}}</view>
+              <view
+                wx:if="{{item.canDeleteOrder}}"
+                class="card-button card-button--{{item.deleteOrderTone}}"
+                data-id="{{item.id}}"
+                bindtap="handleDeleteOrder"
+                hover-class="card-button--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >删除订单</view>
+            </view>
+          </view>
+        </view>
+
+        <view wx:else class="empty-card">
+          <view class="empty-title">还没有参与过活动</view>
+          <view class="empty-text">报名、接龙或预售购买后，会在这里看到记录。</view>
+        </view>
+      </view>
+
+      <view wx:if="{{activeTab === 'published'}}" class="list-section">
+        <view wx:if="{{loadingPublished}}" class="loading-card">正在读取我的发布...</view>
+
+        <view wx:elif="{{publishedActivities.length}}" class="card-list">
+          <view wx:for="{{publishedActivities}}" wx:key="id" class="activity-card">
+            <view class="card-head">
+              <view class="card-title">{{item.title}}</view>
+              <view class="status-chip {{item.isDraft ? 'status-chip--draft' : ''}}">{{item.status}}</view>
+            </view>
+
+            <view class="meta-grid">
+              <view class="meta-item meta-item--wide">
+                <view class="meta-label">活动时间</view>
+                <view class="meta-value">{{item.timeText}}</view>
+              </view>
+              <view class="meta-item meta-item--wide">
+                <view class="meta-label">活动地点</view>
+                <view class="meta-value">{{item.location}}</view>
+              </view>
+              <view class="meta-item">
+                <view class="meta-label">参与方式</view>
+                <view class="meta-value">{{item.participationTypeText}}</view>
+              </view>
+              <view class="meta-item">
+                <view class="meta-label">价格</view>
+                <view class="meta-value">{{item.priceText}}</view>
+              </view>
+            </view>
+
+            <view class="card-actions card-actions--single">
+              <view
+                class="card-button card-button--primary"
+                data-id="{{item.activityId}}"
+                bindtap="handleManageActivity"
+                hover-class="card-button--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >{{item.actionText}}</view>
+            </view>
+          </view>
+        </view>
+
+        <view wx:else class="empty-card">
+          <view class="empty-title">还没有发布过活动</view>
+          <view class="empty-text">发布线下活动后，会在这里看到管理入口。</view>
+        </view>
+      </view>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{verifyPanelVisible}}" class="verify-mask" bindtap="closeVerifyPanel">
+    <view class="verify-panel" catchtap="stopVerifyPanelTap">
+      <view class="verify-panel__handle"></view>
+      <view class="verify-panel__title">{{activeVerifyOrder.confirmPanelTitle}}</view>
+      <view class="verify-activity-title">{{activeVerifyOrder.activityTitle}}</view>
+      <canvas canvas-id="verifyQrCanvas" class="verify-qrcode"></canvas>
+      <view class="verify-tip">请让主办方扫码核销</view>
+      <view class="verify-backup-label">备用数字核销码</view>
+      <view class="verify-code">{{activeVerifyOrder.verifyCode}}</view>
+      <view
+        class="verify-close"
+        bindtap="closeVerifyPanel"
+        hover-class="verify-close--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >关闭</view>
+    </view>
+  </view>
+</view>

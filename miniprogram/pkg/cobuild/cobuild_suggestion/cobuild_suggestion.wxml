@@ -1,0 +1,85 @@
+<view class="page">
+  <fc-header
+    title="提交建议"
+    mode="detail"
+    showBack="{{true}}"
+    background="#f5f8f2"
+  ></fc-header>
+
+  <view class="bg-grid">
+    <view class="pixel p1"></view>
+    <view class="pixel p2"></view>
+    <view class="pixel p3"></view>
+    <view class="pixel p4"></view>
+    <view class="pixel p5"></view>
+    <view class="pixel p6"></view>
+  </view>
+
+  <view class="page-body">
+    <view class="hero-shell">
+      <view class="shell-corner tl"></view>
+      <view class="shell-corner tr"></view>
+      <view class="shell-corner bl"></view>
+      <view class="shell-corner br"></view>
+
+      <view class="hero-card">
+        <view class="top-tag">IDEA INPUT</view>
+        <view class="hero-title">把你的想法留在这里</view>
+        <view class="hero-desc">
+          <text>你可以提交产品建议、规则建议、体验优化建议。</text>
+          <text>优质建议后续有机会获得积分奖励，重要建议也可能进入长期共建名单。</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-shell">
+      <view class="form-corner tl"></view>
+      <view class="form-corner tr"></view>
+      <view class="form-corner bl"></view>
+      <view class="form-corner br"></view>
+
+      <view class="form-card">
+        <view class="field">
+          <view class="label">提交人</view>
+          <view class="value">{{nickname || "未登录用户"}} / {{userId || "未绑定ID"}}</view>
+        </view>
+
+        <view class="field">
+          <view class="label">联系方式</view>
+          <input
+            class="input"
+            placeholder="请填写手机号或微信号"
+            placeholder-class="input-placeholder"
+            value="{{contact}}"
+            bindinput="onContactInput"
+          />
+        </view>
+
+        <view class="field">
+          <view class="label">建议主题</view>
+          <input
+            class="input"
+            placeholder="例如：消息模块建议 / 商家规则建议"
+            placeholder-class="input-placeholder"
+            value="{{title}}"
+            bindinput="onTitleInput"
+          />
+        </view>
+
+        <view class="field no-border">
+          <view class="label">建议内容</view>
+          <textarea
+            class="textarea"
+            placeholder="请尽量写清楚你的建议内容、原因和你希望的改进方式"
+            placeholder-class="textarea-placeholder"
+            value="{{content}}"
+            bindinput="onContentInput"
+            maxlength="1000"
+          ></textarea>
+        </view>
+
+        <button class="main-btn" bindtap="submitSuggestion">提交建议</button>
+      </view>
+    </view>
+  </view>
+</view>

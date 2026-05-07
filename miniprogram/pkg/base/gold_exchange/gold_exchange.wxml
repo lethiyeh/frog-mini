@@ -1,0 +1,46 @@
+<view class="page">
+  <fc-header title="金币兑换处" showBack="{{true}}" background="#f5f5f5" />
+
+  <scroll-view scroll-y class="page-scroll">
+    <view class="page-body">
+      <view class="hero-panel">
+        <view class="hero-tag">GOLD EXCHANGE</view>
+        <view class="hero-title">把金币花在真正想换的东西上</view>
+        <view class="hero-desc">
+          这里以后会放商家限次、限量、限单品的金币商品。先把入口搭起来，后面再接真实规则。
+        </view>
+      </view>
+
+      <view class="exchange-section">
+        <section-head tag="当前规则" title="兑换规则占位" />
+
+        <view class="rule-card">
+          <view class="rule-item">每个商家每月 1 次机会</view>
+          <view class="rule-item">每次最多上 3 个单品</view>
+          <view class="rule-item">每个单品最多 100 个</view>
+          <view class="rule-item">第一版采用 现金 + 金币</view>
+        </view>
+      </view>
+
+      <view class="exchange-section">
+        <section-head tag="金币商品" title="当前可兑换内容" />
+
+        <view class="goods-grid">
+          <exchange-goods-card
+            badge="占位"
+            name="后面放金币商品"
+            price="50元 + 50金币"
+          />
+
+          <exchange-goods-card
+            badge="占位"
+            name="后面接真实商家单品"
+            price="99元 + 100金币"
+          />
+        </view>
+      </view>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+</view>

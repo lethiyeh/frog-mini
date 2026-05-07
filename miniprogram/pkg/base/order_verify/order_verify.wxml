@@ -1,0 +1,86 @@
+<view class="order-verify-page">
+  <merchant-page-nav
+    title="核销凭证"
+    bind:backtap="goBack"
+  />
+
+  <view class="verify-body">
+    <view class="verify-card">
+      <view class="verify-top">
+        <image
+          wx:if="{{goodsCover}}"
+          class="goods-cover"
+          src="{{goodsCover}}"
+          mode="aspectFill"
+        />
+        <view wx:else class="goods-cover goods-cover--empty">券</view>
+
+        <view class="goods-main">
+          <view class="goods-title">{{goodsTitle}}</view>
+          <view class="shop-name">{{shopName}}</view>
+          <view class="status-chip status-chip--{{statusTone}}">{{statusText}}</view>
+        </view>
+      </view>
+
+      <view class="info-block">
+        <view class="info-label">核销地点</view>
+        <view class="info-value">{{verifyLocation || '待补充'}}</view>
+      </view>
+
+      <view class="info-block">
+        <view class="info-label">核销时间</view>
+        <view class="info-value">{{verifyTime || '待补充'}}</view>
+      </view>
+
+      <view class="info-block">
+        <view class="info-label">使用说明</view>
+        <view class="info-value">{{verifyDesc || '待补充'}}</view>
+      </view>
+
+      <view class="info-block">
+        <view class="info-label">有效期</view>
+        <view class="info-value">{{expireText || '待补充'}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{statusText === '待核销'}}" class="code-card code-card--pending">
+      <view class="code-top">核销码</view>
+      <view class="code-box" bindtap="handleShowCode">
+        <view class="code-text">{{verifyCode || 'FCV000000'}}</view>
+      </view>
+      <view class="code-tip">到店后向商家出示这个核销码</view>
+    </view>
+
+    <view wx:elif="{{statusText === '已核销'}}" class="code-card code-card--verified">
+      <view class="code-top">核销结果</view>
+      <view class="code-box">
+        <view class="code-text">已核销</view>
+      </view>
+      <view class="code-tip">这张核销凭证已经使用完成，无需再次出示。</view>
+    </view>
+
+    <view wx:elif="{{statusText === '已退款'}}" class="code-card code-card--refunded">
+      <view class="code-top">核销结果</view>
+      <view class="code-box">
+        <view class="code-text">已退款</view>
+      </view>
+      <view class="code-tip">这笔订单已经退款，当前核销凭证已失效。</view>
+    </view>
+
+    <view wx:elif="{{statusText === '已过期'}}" class="code-card code-card--expired">
+      <view class="code-top">核销结果</view>
+      <view class="code-box">
+        <view class="code-text">已过期</view>
+      </view>
+      <view class="code-tip">这张核销凭证已经超过可使用时间，请联系商家处理。</view>
+    </view>
+
+    <view wx:else class="code-card code-card--default">
+      <view class="code-top">当前状态</view>
+      <view class="code-box">
+        <view class="code-text">{{statusText || '处理中'}}</view>
+      </view>
+      <view class="code-tip">当前凭证状态已更新，请以页面显示结果为准。</view>
+    </view>
+  </view>
+</view>

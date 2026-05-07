@@ -1,0 +1,8 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "fc-header": "/components/fc-header/fc-header",
+    "task-tabs": "/components/task-tabs/index",
+    "task-list": "/components/task-list/index"
+  }
+}

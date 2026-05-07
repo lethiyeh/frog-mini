@@ -1,0 +1,117 @@
+<view class="page">
+  <fc-header title="订单" showBack="{{true}}" background="#F3F5F2" />
+
+  <scroll-view scroll-y class="page-scroll">
+    <view class="page-body">
+      <scroll-view scroll-x class="order-tab-scroll" show-scrollbar="{{false}}">
+        <view class="order-tab-row">
+          <block wx:for="{{orderTabs}}" wx:key="key">
+            <view
+              class="order-tab {{currentOrderTab === item.key ? 'active' : ''}}"
+              data-key="{{item.key}}"
+              bindtap="switchOrderTab"
+            >
+              {{item.text}}
+            </view>
+          </block>
+        </view>
+      </scroll-view>
+
+      <view wx:if="{{currentOrderTab === 'history'}}" class="history-search-wrap">
+        <view class="history-search-box">
+          <input
+            class="history-search-input"
+            type="text"
+            confirm-type="search"
+            placeholder="搜索商品、店铺、订单号"
+            value="{{historySearchValue}}"
+            bindinput="onHistorySearchInput"
+          />
+          <view
+            wx:if="{{historySearchValue}}"
+            class="history-search-clear"
+            bindtap="clearHistorySearch"
+          >
+            清空
+          </view>
+        </view>
+      </view>
+
+      <view class="order-list">
+        <block wx:if="{{visibleOrders.length}}">
+          <block wx:for="{{visibleOrders}}" wx:key="id">
+            <view
+              class="order-card"
+              data-id="{{item.id}}"
+              bindtap="openOrderDetail"
+            >
+              <view class="order-top">
+                <view class="order-shop">{{item.shopName}}</view>
+                <view class="order-status order-status--{{item.statusTone}}">
+                  {{item.statusText}}
+                </view>
+              </view>
+
+              <view class="order-main">
+                <image
+                  class="order-img"
+                  src="{{item.image}}"
+                  mode="aspectFill"
+                />
+
+                <view class="order-info">
+                  <view class="order-title">{{item.title}}</view>
+                  <view class="order-sub">{{item.sub}}</view>
+                  <view class="order-price">{{item.price}}</view>
+                </view>
+              </view>
+
+              <view wx:if="{{currentOrderTab === 'history'}}" class="order-bottom">
+                <view class="order-time">{{item.timeText}}</view>
+
+                <view class="order-actions">
+                  <view
+                    class="order-btn order-btn--outline"
+                    data-id="{{item.id}}"
+                    catchtap="openOrderReviewEdit"
+                  >
+                    {{item.reviewActionText}}
+                  </view>
+
+                  <view
+                    class="order-btn {{item.actionTone === 'primary' ? 'order-btn--primary' : ''}}"
+                    data-id="{{item.id}}"
+                    catchtap="openOrderAction"
+                  >
+                    {{item.actionText}}
+                  </view>
+                </view>
+              </view>
+
+              <view wx:else class="order-bottom">
+                <view class="order-time">{{item.timeText}}</view>
+
+                <view
+                  class="order-btn {{item.actionTone === 'primary' ? 'order-btn--primary' : ''}}"
+                  data-id="{{item.id}}"
+                  catchtap="openOrderAction"
+                >
+                  {{item.actionText}}
+                </view>
+              </view>
+            </view>
+          </block>
+        </block>
+
+        <view wx:else class="order-empty">
+          <view class="empty-title">
+            {{currentOrderTab === 'history' ? '没搜到对应历史订单' : '这里暂时还没有订单'}}
+          </view>
+          <view class="empty-desc">
+            {{currentOrderTab === 'history' ? '换个商品名、店铺名或订单号再试试。' : '等你第一次下单，这里就会热闹起来。'}}
+          </view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

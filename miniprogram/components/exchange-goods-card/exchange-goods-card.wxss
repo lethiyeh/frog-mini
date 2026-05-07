@@ -1,0 +1,40 @@
+.exchange-goods-card {
+  min-height: 220rpx;
+  background: #ffffff;
+  border-radius: 26rpx;
+  padding: 22rpx;
+  box-sizing: border-box;
+  box-shadow: 0 14rpx 30rpx rgba(20, 30, 40, 0.06);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.exchange-goods-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40rpx;
+  padding: 0 16rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 196, 0, 0.16);
+  color: #b8860b;
+  font-size: 20rpx;
+  font-weight: 800;
+  align-self: flex-start;
+}
+
+.exchange-goods-name {
+  margin-top: 18rpx;
+  font-size: 30rpx;
+  line-height: 1.35;
+  font-weight: 900;
+  color: #2E2E34;
+}
+
+.exchange-goods-price {
+  margin-top: 18rpx;
+  font-size: 26rpx;
+  line-height: 1.3;
+  font-weight: 800;
+  color: #1FAD83;
+}

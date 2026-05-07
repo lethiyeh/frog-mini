@@ -1,0 +1,118 @@
+<view class="page">
+  <fc-header
+    title="实名认证"
+    mode="detail-dark"
+    showBack="{{true}}"
+    background="#141922"
+  />
+
+  <view class="page-body">
+    <view class="status-row">
+      <view class="status-pill">
+        <view class="status-pill__dot"></view>
+        <text class="status-pill__text">REALNAME VERIFY</text>
+      </view>
+
+      <view class="status-chip">
+        <view class="status-chip__dot"></view>
+        <text class="status-chip__text">{{verifyStatus === 'pending' ? 'PENDING' : 'IDENTITY CHECK'}}</text>
+      </view>
+    </view>
+
+    <view class="panel-card">
+      <view class="panel-card__glow"></view>
+
+      <view class="panel-head">
+        <view class="panel-tag">VERIFY NODE</view>
+
+        <view class="panel-state">
+          <view class="panel-state__dot"></view>
+          <text>{{verifyStatus === 'pending' ? 'WAITING' : 'READY'}}</text>
+        </view>
+      </view>
+
+      <view class="hero-title">
+        {{verifyStatus === 'pending' ? '实名信息已提交' : '先完成实名认证'}}
+      </view>
+
+      <view class="hero-desc">
+        {{verifyStatus === 'pending'
+          ? '你的实名信息已经进入待审核状态。'
+          : '完成实名后，才能开启后续重要权限。'}}
+      </view>
+
+      <block wx:if="{{verifyStatus !== 'pending'}}">
+        <view class="form-block">
+          <view class="label">真实姓名</view>
+          <input
+            class="input-field"
+            placeholder="请输入真实姓名"
+            placeholder-class="placeholder"
+            value="{{realname}}"
+            bindinput="onRealnameInput"
+          />
+        </view>
+
+        <view class="form-block">
+          <view class="label">身份证号</view>
+          <input
+            class="input-field"
+            placeholder="请输入身份证号"
+            placeholder-class="placeholder"
+            value="{{idNumber}}"
+            bindinput="onIdInput"
+          />
+        </view>
+
+        <view class="form-block">
+          <view class="label">再次确认身份证号</view>
+          <input
+            class="input-field"
+            placeholder="请再次输入身份证号"
+            placeholder-class="placeholder"
+            value="{{idNumberConfirm}}"
+            bindinput="onIdConfirmInput"
+          />
+        </view>
+
+        <view class="mini-note">
+          <view class="mini-note__title">认证提示</view>
+          <view class="mini-note__line">提交后会进入审核，不会立即通过。</view>
+          <view class="mini-note__line">请确认姓名与身份证号真实一致。</view>
+        </view>
+
+        <view class="agree-row" bindtap="toggleAgree">
+          <view class="agree-box {{agree ? 'checked' : ''}}">
+            <text wx:if="{{agree}}" class="agree-mark">✓</text>
+          </view>
+          <text class="agree-text">我确认信息真实有效</text>
+        </view>
+
+        <button class="main-btn" bindtap="submitVerification">
+          <text class="btn-main">提交认证</text>
+          <text class="btn-sub">SUBMIT</text>
+        </button>
+      </block>
+
+      <block wx:if="{{verifyStatus === 'pending'}}">
+        <view class="pending-box">
+          <view class="pending-box__title">当前提交信息</view>
+          <view class="pending-item">
+            <text class="pending-item__label">姓名</text>
+            <text class="pending-item__value">{{realname}}</text>
+          </view>
+          <view class="pending-item">
+            <text class="pending-item__label">证件</text>
+            <text class="pending-item__value">{{idMasked}}</text>
+          </view>
+          <view class="pending-tip">审核通过前，你仍可以修改信息。</view>
+        </view>
+
+        <button class="main-btn" bindtap="editPendingInfo">
+          <text class="btn-main">修改提交信息</text>
+          <text class="btn-sub">EDIT</text>
+        </button>
+      </block>
+    </view>
+  </view>
+</view>

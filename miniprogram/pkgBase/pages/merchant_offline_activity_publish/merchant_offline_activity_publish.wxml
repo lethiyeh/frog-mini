@@ -1,0 +1,716 @@
+<view class="publish-page">
+  <view class="publish-nav">
+    <view class="publish-nav__side publish-nav__side--left">
+      <view
+        class="publish-back"
+        bindtap="handleBackTap"
+        aria-label="返回"
+        hover-class="publish-back--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="publish-back__arrow"></view>
+      </view>
+    </view>
+    <view class="publish-title">{{pageTitle}}</view>
+    <view class="publish-nav__side publish-nav__side--right"></view>
+  </view>
+
+  <scroll-view scroll-y class="publish-scroll">
+    <view class="publish-body">
+      <view wx:if="{{isEditMode}}" class="edit-mode-tip">
+        你正在编辑当前活动。如果已有参与记录，价格和参与方式将被保护。
+      </view>
+      <view wx:if="{{isActivityNatureLocked}}" class="edit-mode-tip edit-mode-tip--locked">
+        免费/收费类型发布后不可修改，活动商品编号将保持不变。
+      </view>
+      <view wx:if="{{editHasOrders}}" class="edit-mode-tip edit-mode-tip--warning">
+        已有参与记录，价格和参与方式暂不允许修改。
+      </view>
+
+      <view class="section-card cover-section">
+        <view class="section-head">
+          <view class="section-title">活动封面图</view>
+          <view class="section-code">1:1 COVER</view>
+        </view>
+        <view class="cover-uploader" bindtap="handleChooseCover">
+          <image wx:if="{{coverImage}}" class="cover-preview" src="{{coverImage}}" mode="aspectFill" />
+          <view wx:if="{{coverImage}}" class="cover-recrop">点击重新裁剪</view>
+          <view wx:else class="cover-empty">
+            <view class="cover-empty__plus"></view>
+            <view class="cover-empty__title">上传活动海报</view>
+            <view class="cover-empty__hint">建议 1080×1080</view>
+          </view>
+        </view>
+        <view class="cover-note">上传一张正方形活动封面，系统会自动用于活动卡片和分享海报。</view>
+      </view>
+
+      <view class="section-title section-title--outside">基本信息</view>
+      <view class="section-card basic-info-card">
+        <view class="field-block basic-info-field">
+          <input
+            class="text-input {{invalidFieldMap.title ? 'form-invalid' : ''}}"
+            data-field="title"
+            value="{{title}}"
+            bindinput="handleTextInput"
+            placeholder="活动名称 *"
+            placeholder-class="text-input__placeholder"
+          />
+        </view>
+
+        <view class="field-block basic-info-field">
+          <input
+            class="text-input {{invalidFieldMap.organizerName ? 'form-invalid' : ''}}"
+            data-field="organizerName"
+            value="{{organizerName}}"
+            bindinput="handleTextInput"
+            placeholder="发布者名称 *"
+            placeholder-class="text-input__placeholder"
+          />
+        </view>
+
+        <view class="field-block basic-info-field contact-grid">
+          <view class="contact-field">
+            <input
+              class="text-input"
+              data-field="contactPhone"
+              value="{{contactPhone}}"
+              bindinput="handleTextInput"
+              placeholder="联系电话"
+              placeholder-class="text-input__placeholder"
+            />
+          </view>
+
+          <view class="contact-field">
+            <input
+              class="text-input"
+              data-field="contactWechat"
+              value="{{contactWechat}}"
+              bindinput="handleTextInput"
+              placeholder="微信号"
+              placeholder-class="text-input__placeholder"
+            />
+          </view>
+        </view>
+      </view>
+
+      <view class="section-title section-title--outside">活动分类</view>
+      <view class="section-card category-card">
+        <view class="field-block field-block--last category-field">
+          <view class="category-grid">
+            <view
+              wx:for="{{categoryOptions}}"
+              wx:key="id"
+              class="category-chip {{selectedCategory === item.id ? 'category-chip--active' : ''}} {{isActivityNatureLocked ? 'category-chip--locked' : ''}}"
+              data-id="{{item.id}}"
+              bindtap="handleCategoryTap"
+            >
+              {{item.text}}
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section-title section-title--outside">时间和地点</view>
+      <view class="section-card time-location-card">
+        <view class="time-panel">
+          <view class="time-line {{invalidFieldMap.startTime ? 'form-invalid form-invalid--soft' : ''}}" data-target="start" bindtap="openDateTimePicker">
+            <view class="time-dot time-dot--solid"></view>
+            <view class="time-label">开始</view>
+            <view class="time-value">{{startDate}}</view>
+            <view class="time-value time-value--clock {{startTimeValue ? '' : 'time-value--placeholder'}}">{{startTimeValue || 'HH:mm'}}</view>
+          </view>
+          <view class="time-line {{invalidFieldMap.endTime ? 'form-invalid form-invalid--soft' : ''}}" data-target="end" bindtap="openDateTimePicker">
+            <view class="time-dot"></view>
+            <view class="time-label">结束</view>
+            <view class="time-value">{{endDate}}</view>
+            <view class="time-value time-value--clock {{endTimeValue ? '' : 'time-value--placeholder'}}">{{endTimeValue || 'HH:mm'}}</view>
+          </view>
+        </view>
+
+        <view class="field-block field-block--last">
+          <input
+            class="text-input {{invalidFieldMap.location ? 'form-invalid' : ''}}"
+            data-field="location"
+            value="{{location}}"
+            bindinput="handleTextInput"
+            placeholder="活动地点 *"
+            placeholder-class="text-input__placeholder"
+          />
+        </view>
+      </view>
+
+      <view class="section-title section-title--outside">添加描述</view>
+      <view class="section-card description-card">
+        <view class="field-block field-block--last">
+          <view class="editor-shell">
+            <editor
+              id="activityDetailEditor"
+              class="detail-editor"
+              style="min-height: {{editorHeight}}rpx;"
+              placeholder="活动亮点、流程、注意事项"
+              show-img-size
+              show-img-toolbar
+              show-img-resize
+              bindready="onEditorReady"
+              bindinput="handleEditorInput"
+              bindfocus="handleEditorFocus"
+            ></editor>
+          </view>
+          <view class="editor-action-area">
+            <view class="editor-insert-bar">
+              <view class="detail-tool detail-tool--image" catchtap="handleChooseDetailImage">插入图片</view>
+            </view>
+            <view wx:if="{{detailImages.length}}" class="detail-image-list">
+              <view wx:for="{{detailImages}}" wx:key="id" class="detail-image-item">
+                <image class="detail-image-thumb" src="{{item.src}}" mode="aspectFill" />
+                <view class="detail-image-remove" data-id="{{item.id}}" bindtap="handleRemoveDetailImage">X</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section-title section-title--outside">参与方式</view>
+      <view class="section-card participation-card">
+        <view class="participation-block">
+          <view class="participation-grid">
+            <view
+              wx:for="{{participationTypeOptions}}"
+              wx:key="id"
+              class="participation-choice participation-choice--{{item.tone}} {{participationType === item.id ? 'participation-choice--active' : ''}} {{participationType === item.id && item.tone === 'free' ? 'participation-choice--active-free' : ''}} {{participationType === item.id && item.tone === 'paid' ? 'participation-choice--active-paid' : ''}} {{isActivityNatureLocked ? 'participation-choice--locked' : ''}}"
+              data-value="{{item.id}}"
+              bindtap="handleParticipationTypeTap"
+              hover-class="participation-choice--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >
+              {{item.text}}
+            </view>
+          </view>
+          <view class="option-hint participation-hint">{{participationTypeHintText}}</view>
+          <view wx:if="{{isActivityNatureLocked}}" class="option-hint participation-lock-hint">发布后不可修改</view>
+
+          <view wx:if="{{participationType === 'presale'}}" class="price-input">
+            <view class="paid-ticket-fields">
+              <view wx:for="{{ticketItems}}" wx:key="id" class="paid-ticket-card {{invalidTicketItemIndex === index ? 'paid-ticket-card--invalid' : ''}}">
+                <view class="paid-ticket-head">
+                  <view class="paid-ticket-title">{{item.label}}</view>
+                  <view
+                    wx:if="{{ticketItems.length > 1 && !isActivityNatureLocked}}"
+                    class="paid-ticket-remove"
+                    data-id="{{item.id}}"
+                    bindtap="handleRemoveTicketItem"
+                  >
+                    删除
+                  </view>
+                </view>
+                <view class="price-ticket">
+                  <view class="price-input__label">收费项 <text class="required-star">*</text></view>
+                  <input
+                    class="text-input {{invalidTicketItemIndex === index ? 'form-invalid' : ''}}"
+                    data-index="{{index}}"
+                    data-key="model"
+                    value="{{item.model}}"
+                    disabled="{{isActivityNatureLocked}}"
+                    bindinput="handleTicketItemInput"
+                    placeholder="填写活动收费项或具体规格名称"
+                    placeholder-class="text-input__placeholder"
+                  />
+                </view>
+                <view class="paid-ticket-row">
+                  <view class="price-ticket">
+                    <view class="price-input__label">价格 <text class="required-star">*</text></view>
+                    <view class="input-with-unit">
+                      <input
+                        class="text-input price-input__control {{invalidTicketItemIndex === index ? 'form-invalid' : ''}}"
+                        type="digit"
+                        data-index="{{index}}"
+                        data-key="price"
+                        value="{{item.price}}"
+                        disabled="{{isActivityNatureLocked}}"
+                        bindinput="handleTicketItemInput"
+                        placeholder="请填写商品价格"
+                        placeholder-class="text-input__placeholder"
+                      />
+                      <view class="price-input__suffix">元</view>
+                    </view>
+                  </view>
+                  <view class="price-ticket">
+                    <view class="price-input__label">单位 <text class="required-star">*</text></view>
+                    <input
+                      class="text-input {{invalidTicketItemIndex === index ? 'form-invalid' : ''}}"
+                      data-index="{{index}}"
+                      data-key="unit"
+                      value="{{item.unit}}"
+                      disabled="{{isActivityNatureLocked}}"
+                      bindinput="handleTicketItemInput"
+                      placeholder="张 / 位 / 份"
+                      placeholder-class="text-input__placeholder"
+                    />
+                  </view>
+                </view>
+                <view class="price-ticket">
+                  <view class="price-input__label">库存 <text class="required-star">*</text></view>
+                  <input
+                    class="text-input {{invalidTicketItemIndex === index ? 'form-invalid' : ''}}"
+                    type="number"
+                    data-index="{{index}}"
+                    data-key="stock"
+                    value="{{item.stock}}"
+                    disabled="{{isActivityNatureLocked}}"
+                    bindinput="handleTicketItemInput"
+                    placeholder="请填写可售库存"
+                    placeholder-class="text-input__placeholder"
+                  />
+                </view>
+              </view>
+              <view
+                wx:if="{{!isActivityNatureLocked}}"
+                class="paid-ticket-add"
+                bindtap="handleAddTicketItem"
+                hover-class="paid-ticket-add--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >
+                添加收费项
+              </view>
+            </view>
+            <view class="reward-panel">
+              <view class="price-input__label">设置推荐奖励 <text class="required-star">*</text></view>
+              <view class="segmented-control reward-type-control">
+                <view
+                  class="segmented-control__item {{rewardType === 'percent' ? 'segmented-control__item--active' : ''}}"
+                  data-value="percent"
+                  bindtap="handleRewardTypeTap"
+                >
+                  百分比
+                </view>
+                <view
+                  class="segmented-control__item {{rewardType === 'fixed' ? 'segmented-control__item--active' : ''}}"
+                  data-value="fixed"
+                  bindtap="handleRewardTypeTap"
+                >
+                  固定金额
+                </view>
+              </view>
+
+              <view wx:if="{{rewardType === 'percent'}}" class="reward-input">
+                <view class="input-with-unit">
+                  <input
+                    class="text-input price-input__control {{invalidFieldMap.rewardValue ? 'form-invalid' : ''}}"
+                    type="digit"
+                    data-field="rewardValue"
+                    value="{{rewardValue}}"
+                    disabled="{{isActivityNatureLocked}}"
+                    bindinput="handleTextInput"
+                    placeholder="请输入奖励比例"
+                  />
+                  <view class="price-input__suffix">%</view>
+                </view>
+              </view>
+
+              <view wx:if="{{rewardType === 'fixed'}}" class="reward-input">
+                <view class="input-with-unit">
+                  <input
+                    class="text-input price-input__control {{invalidFieldMap.rewardValue ? 'form-invalid' : ''}}"
+                    type="digit"
+                    data-field="rewardValue"
+                    value="{{rewardValue}}"
+                    disabled="{{isActivityNatureLocked}}"
+                    bindinput="handleTextInput"
+                    placeholder="请输入奖励金额"
+                  />
+                  <view class="price-input__suffix">元</view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section-title section-title--outside">活动选项</view>
+      <view class="section-card activity-options-card">
+        <view
+          class="option-picker-row"
+          data-type="visibility"
+          bindtap="openOptionDrawer"
+          hover-class="option-picker-row--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="option-picker-row__label">展示范围</view>
+          <view class="option-picker-row__value">{{visibility === 'private' ? '私密' : '公开'}}</view>
+          <view class="option-picker-row__arrow"></view>
+        </view>
+
+        <view
+          class="option-picker-row {{invalidFieldMap.capacityLimit ? 'form-invalid form-invalid--soft' : ''}}"
+          data-type="capacity"
+          bindtap="openOptionDrawer"
+          hover-class="option-picker-row--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="option-picker-row__label">人数限制</view>
+          <view class="option-picker-row__value">{{hasCapacityLimit ? (capacityLimit ? '限制 ' + capacityLimit + ' 人' : '限制') : '不限人数'}}</view>
+          <view class="option-picker-row__arrow"></view>
+        </view>
+
+        <view
+          class="option-picker-row {{invalidFieldMap.registrationFields ? 'form-invalid form-invalid--soft' : ''}}"
+          data-type="registration"
+          bindtap="openOptionDrawer"
+          hover-class="option-picker-row--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="option-picker-row__label">报名信息</view>
+          <view class="option-picker-row__value">{{registrationStatusText}}</view>
+          <view class="option-picker-row__arrow"></view>
+        </view>
+
+        <view
+          wx:if="{{participationType === 'presale'}}"
+          class="option-picker-row"
+        >
+          <view class="option-picker-row__label">核销方式</view>
+          <view class="option-picker-row__value">到场扫码核销</view>
+        </view>
+
+        <view
+          wx:if="{{participationType === 'presale'}}"
+          class="option-picker-row option-picker-row--last"
+          data-type="refund"
+          bindtap="openOptionDrawer"
+          hover-class="option-picker-row--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="option-picker-row__label">退款规则</view>
+          <view class="option-picker-row__value">{{refundPolicyText}}</view>
+          <view class="option-picker-row__arrow"></view>
+        </view>
+
+        <view
+          wx:if="{{participationType !== 'presale'}}"
+          class="option-picker-row option-picker-row--last"
+          data-type="completion"
+          bindtap="openOptionDrawer"
+          hover-class="option-picker-row--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="option-picker-row__label">完成确认</view>
+          <view class="option-picker-row__value">{{completionMethodText}}</view>
+          <view class="option-picker-row__arrow"></view>
+        </view>
+      </view>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+
+  <view class="publish-footer">
+    <view wx:if="{{!isEditMode || isDraftEdit}}" class="footer-secondary-row">
+      <button
+        class="preview-button"
+        bindtap="handlePreviewTap"
+        hover-class="preview-button--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >预览</button>
+      <button
+        class="draft-button"
+        bindtap="handleSaveDraftTap"
+        hover-class="draft-button--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >保存草稿</button>
+    </view>
+    <button
+      class="submit-button"
+      bindtap="handleSubmit"
+      hover-class="submit-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >{{submitButtonText}}</button>
+  </view>
+
+  <view wx:if="{{dateTimePickerVisible}}" class="datetime-mask" bindtap="closeDateTimePicker">
+    <view class="datetime-panel" catchtap="stopDateTimePickerTap">
+      <view class="datetime-panel__handle"></view>
+      <view class="datetime-panel__head">
+        <view class="datetime-panel__cancel" bindtap="closeDateTimePicker">取消</view>
+        <view class="datetime-panel__title">{{dateTimePickerTitle}}</view>
+        <view class="datetime-panel__confirm" bindtap="confirmDateTimePicker">确定</view>
+      </view>
+      <view class="datetime-panel__preview">{{dateTimePickerPreview}}</view>
+      <picker-view
+        class="datetime-picker-view"
+        value="{{dateTimePickerValue}}"
+        bindchange="handleDateTimePickerChange"
+        indicator-class="datetime-picker-indicator"
+      >
+        <picker-view-column>
+          <view wx:for="{{dateTimeDateOptions}}" wx:key="value" class="datetime-picker-item">{{item.label}}</view>
+        </picker-view-column>
+        <picker-view-column>
+          <view wx:for="{{dateTimeHourOptions}}" wx:key="*this" class="datetime-picker-item">{{item}}</view>
+        </picker-view-column>
+        <picker-view-column>
+          <view wx:for="{{dateTimeMinuteOptions}}" wx:key="*this" class="datetime-picker-item">{{item}}</view>
+        </picker-view-column>
+      </picker-view>
+    </view>
+  </view>
+
+  <view wx:if="{{optionDrawerVisible}}" class="option-drawer-mask" bindtap="closeOptionDrawer">
+    <view class="option-drawer" catchtap="stopOptionDrawerTap">
+      <view class="option-drawer__handle"></view>
+      <view class="option-drawer__title">{{optionDrawerTitle}}</view>
+      <view class="option-drawer-list">
+        <block wx:if="{{optionDrawerType === 'visibility'}}">
+          <view
+            class="option-drawer-item"
+            data-value="public"
+            bindtap="handleOptionDrawerSelect"
+            hover-class="option-drawer-item--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="option-drawer-item__text">公开</view>
+            <view class="drawer-check {{visibility === 'public' ? 'drawer-check--active' : ''}}">
+              <view wx:if="{{visibility === 'public'}}" class="drawer-check__mark"></view>
+            </view>
+          </view>
+          <view
+            class="option-drawer-item"
+            data-value="private"
+            bindtap="handleOptionDrawerSelect"
+            hover-class="option-drawer-item--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="option-drawer-item__text">私密</view>
+            <view class="drawer-check {{visibility === 'private' ? 'drawer-check--active' : ''}}">
+              <view wx:if="{{visibility === 'private'}}" class="drawer-check__mark"></view>
+            </view>
+          </view>
+
+        </block>
+
+        <block wx:if="{{optionDrawerType === 'capacity'}}">
+          <view
+            class="option-drawer-item"
+            data-value="unlimited"
+            bindtap="handleOptionDrawerSelect"
+            hover-class="option-drawer-item--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="option-drawer-item__text">不限人数</view>
+            <view class="drawer-check {{!hasCapacityLimit ? 'drawer-check--active' : ''}}">
+              <view wx:if="{{!hasCapacityLimit}}" class="drawer-check__mark"></view>
+            </view>
+          </view>
+          <view
+            class="option-drawer-item"
+            data-value="limited"
+            bindtap="handleOptionDrawerSelect"
+            hover-class="option-drawer-item--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="option-drawer-item__text">限制</view>
+            <view class="drawer-check {{hasCapacityLimit ? 'drawer-check--active' : ''}}">
+              <view wx:if="{{hasCapacityLimit}}" class="drawer-check__mark"></view>
+            </view>
+          </view>
+
+          <view wx:if="{{hasCapacityLimit}}" class="capacity-drawer-input">
+            <view class="price-input__label">最大人数限制 <text class="required-star">*</text></view>
+            <view class="input-with-unit">
+              <input
+                class="text-input price-input__control {{invalidFieldMap.capacityLimit ? 'form-invalid' : ''}}"
+                type="number"
+                data-field="capacityLimit"
+                value="{{capacityLimit}}"
+                bindinput="handleTextInput"
+                placeholder="请输入最大人数"
+                placeholder-class="text-input__placeholder"
+              />
+              <view class="price-input__suffix">人</view>
+            </view>
+          </view>
+        </block>
+
+        <block wx:if="{{optionDrawerType === 'completion' && participationType !== 'presale'}}">
+          <view
+            wx:for="{{completionMethodOptions}}"
+            wx:key="id"
+            class="option-drawer-item option-drawer-item--completion"
+            data-value="{{item.id}}"
+            bindtap="handleOptionDrawerSelect"
+            hover-class="option-drawer-item--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="option-drawer-item__main">
+              <view class="option-drawer-item__text">{{item.text}}</view>
+              <view class="option-drawer-item__desc">{{item.desc}}</view>
+            </view>
+            <view class="drawer-check {{completionMethod === item.id ? 'drawer-check--active' : ''}}">
+              <view wx:if="{{completionMethod === item.id}}" class="drawer-check__mark"></view>
+            </view>
+          </view>
+        </block>
+
+        <block wx:if="{{optionDrawerType === 'refund' && participationType === 'presale'}}">
+          <view
+            wx:for="{{refundPolicyOptions}}"
+            wx:key="id"
+            class="option-drawer-item option-drawer-item--completion"
+            data-value="{{item.id}}"
+            bindtap="handleOptionDrawerSelect"
+            hover-class="option-drawer-item--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="option-drawer-item__main">
+              <view class="option-drawer-item__text">{{item.text}}</view>
+              <view class="option-drawer-item__desc">{{item.desc}}</view>
+            </view>
+            <view class="drawer-check {{refundPolicy === item.id ? 'drawer-check--active' : ''}}">
+              <view wx:if="{{refundPolicy === item.id}}" class="drawer-check__mark"></view>
+            </view>
+          </view>
+        </block>
+
+        <block wx:if="{{optionDrawerType === 'registration'}}">
+          <view
+            class="option-drawer-item"
+            data-value="none"
+            bindtap="handleOptionDrawerSelect"
+            hover-class="option-drawer-item--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="option-drawer-item__text">不需要</view>
+            <view class="drawer-check {{!registrationRequired ? 'drawer-check--active' : ''}}">
+              <view wx:if="{{!registrationRequired}}" class="drawer-check__mark"></view>
+            </view>
+          </view>
+          <view
+            class="option-drawer-item"
+            data-value="required"
+            bindtap="handleOptionDrawerSelect"
+            hover-class="option-drawer-item--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="option-drawer-item__text">需要</view>
+            <view class="drawer-check {{registrationRequired ? 'drawer-check--active' : ''}}">
+              <view wx:if="{{registrationRequired}}" class="drawer-check__mark"></view>
+            </view>
+          </view>
+
+          <view wx:if="{{registrationRequired}}" class="registration-drawer-fields">
+            <view class="registration-drawer-title">选择填写项</view>
+            <view
+              wx:for="{{registrationFieldOptions}}"
+              wx:key="key"
+              class="option-drawer-item registration-field-item"
+              data-key="{{item.key}}"
+              bindtap="handleRegistrationFieldToggle"
+              hover-class="option-drawer-item--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >
+              <view class="option-drawer-item__text">{{item.label}}</view>
+              <view class="drawer-check {{item.selected ? 'drawer-check--active' : ''}}">
+                <view wx:if="{{item.selected}}" class="drawer-check__mark"></view>
+              </view>
+            </view>
+
+            <view class="registration-drawer-title registration-drawer-title--custom">自定义字段</view>
+            <view wx:if="{{registrationCustomFields.length}}" class="registration-custom-list">
+              <view wx:for="{{registrationCustomFields}}" wx:key="id" class="registration-custom-row">
+                <input
+                  class="registration-custom-input"
+                  data-id="{{item.id}}"
+                  value="{{item.label}}"
+                  maxlength="12"
+                  bindinput="handleRegistrationCustomInput"
+                  placeholder="字段名称"
+                  placeholder-class="text-input__placeholder"
+                />
+                <view
+                  class="registration-custom-remove"
+                  data-id="{{item.id}}"
+                  bindtap="handleRemoveRegistrationCustomField"
+                  hover-class="registration-custom-remove--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >X</view>
+              </view>
+            </view>
+            <view
+              class="registration-custom-add"
+              bindtap="handleAddRegistrationCustomField"
+              hover-class="registration-custom-add--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >添加自定义字段</view>
+          </view>
+
+          <view
+            class="registration-drawer-save"
+            bindtap="closeOptionDrawer"
+            hover-class="registration-drawer-save--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >完成</view>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <view
+    wx:if="{{participationSettingDrawerVisible}}"
+    class="participation-setting-mask"
+    bindtap="closeParticipationSettingDrawer"
+  >
+    <view class="participation-setting-drawer" catchtap="stopParticipationSettingDrawerTap">
+      <view class="participation-setting-drawer__handle"></view>
+      <view class="participation-setting-drawer__title">参与设置</view>
+      <view class="participation-setting-list">
+        <view
+          class="participation-setting-item"
+          bindtap="handleNeedCheckinTap"
+          hover-class="participation-setting-item--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="drawer-check {{needCheckin ? 'drawer-check--active' : ''}}">
+            <view wx:if="{{needCheckin}}" class="drawer-check__mark"></view>
+          </view>
+          <view class="participation-setting-item__text">是否需要现场签到确认</view>
+        </view>
+
+        <view
+          class="participation-setting-item"
+          bindtap="handleParticipantsVisibleTap"
+          hover-class="participation-setting-item--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="drawer-check {{participantsVisibleToAll ? 'drawer-check--active' : ''}}">
+            <view wx:if="{{participantsVisibleToAll}}" class="drawer-check__mark"></view>
+          </view>
+          <view class="participation-setting-item__text">是否全员可见</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

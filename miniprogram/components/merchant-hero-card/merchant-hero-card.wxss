@@ -1,0 +1,57 @@
+.hero-card {
+  background: #ffffff;
+  border-radius: 32rpx;
+  box-shadow: 0 16rpx 36rpx rgba(0, 0, 0, 0.04);
+  padding: 34rpx 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 46rpx;
+  padding: 0 18rpx;
+  border-radius: 999rpx;
+  background: #eef8e8;
+  color: #1FAD83;
+  font-size: 22rpx;
+  font-weight: 700;
+  margin-bottom: 18rpx;
+}
+
+.hero-title {
+  font-size: 46rpx;
+  line-height: 1.22;
+  font-weight: 800;
+  color: #2E2E34;
+  margin-bottom: 14rpx;
+}
+
+.hero-desc {
+  font-size: 28rpx;
+  line-height: 1.7;
+  color: #6b7280;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 999rpx;
+  background: #fff7e6;
+  margin-top: 24rpx;
+}
+
+.status-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+
+.status-text {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #b7791f;
+}

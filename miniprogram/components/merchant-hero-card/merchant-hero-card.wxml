@@ -1,0 +1,10 @@
+<view class="hero-card">
+  <view class="hero-tag" wx:if="{{tag}}">{{tag}}</view>
+  <view class="hero-title" wx:if="{{title}}">{{title}}</view>
+  <view class="hero-desc" wx:if="{{desc}}">{{desc}}</view>
+
+  <view class="status-badge" wx:if="{{showStatus}}">
+    <view class="status-dot"></view>
+    <view class="status-text">{{statusText}}</view>
+  </view>
+</view>

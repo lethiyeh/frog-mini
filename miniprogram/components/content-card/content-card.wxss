@@ -1,0 +1,39 @@
+.content-card {
+  min-height: 240rpx;
+  padding: 22rpx;
+  box-sizing: border-box;
+  background: #ffffff;
+  border-radius: 26rpx;
+  box-shadow: 0 14rpx 30rpx rgba(20, 30, 40, 0.06);
+}
+
+.content-card.big {
+  min-height: 280rpx;
+}
+
+.content-card-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40rpx;
+  padding: 0 16rpx;
+  border-radius: 999rpx;
+  background: rgba(31, 173, 131, 0.12);
+  color: #4ea900;
+  font-size: 20rpx;
+  font-weight: 800;
+}
+
+.content-card-title {
+  margin-top: 16rpx;
+  font-size: 34rpx;
+  line-height: 1.32;
+  font-weight: 900;
+  color: #2E2E34;
+}
+
+.content-card-desc {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #6f7a89;
+}

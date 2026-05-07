@@ -1,0 +1,9 @@
+{
+  "name": "offlineActivityService",
+  "version": "1.0.0",
+  "description": "FC offline activity cloud service",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

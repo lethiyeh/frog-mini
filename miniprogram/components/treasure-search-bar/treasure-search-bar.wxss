@@ -1,0 +1,108 @@
+.top-block {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-sizing: border-box;
+  background: transparent;
+  box-shadow: none;
+}
+
+.top-block::before {
+  display: none;
+}
+
+.top-block-label {
+  display: none;
+}
+
+.top-search-bar {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 88rpx;
+  padding: 0 22rpx;
+  border: 4rpx solid #d9e5df;
+  border-radius: 0;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 6rpx 0 #e7efeb,
+    inset 0 2rpx 0 rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.08s ease;
+}
+
+.top-search-bar--pressed {
+  transform: translateY(9rpx) scale(0.982);
+  box-shadow: 1rpx 1rpx 0 #2E2E34, inset 0 8rpx 0 rgba(31, 36, 48, 0.14);
+  opacity: 0.96;
+}
+
+.top-search-icon {
+  position: relative;
+  width: 34rpx;
+  height: 34rpx;
+  flex-shrink: 0;
+}
+
+.top-search-icon__ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22rpx;
+  height: 22rpx;
+  border: 4rpx solid #7f909d;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.top-search-icon__handle {
+  position: absolute;
+  right: 0;
+  bottom: 2rpx;
+  width: 12rpx;
+  height: 4rpx;
+  background: #7f909d;
+  transform: rotate(45deg);
+  transform-origin: center;
+}
+
+.top-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 80rpx;
+  font-size: 28rpx;
+  line-height: 80rpx;
+  color: #2E2E34;
+  font-weight: 700;
+}
+
+.top-search-input-placeholder {
+  color: #9aa8b5;
+  font-weight: 700;
+}
+
+.top-search-clear {
+  width: 44rpx;
+  height: 44rpx;
+  border: 3rpx solid #d8e4de;
+  border-radius: 12rpx;
+  box-sizing: border-box;
+  background: #f3f6f5;
+  color: #7f8a99;
+  font-size: 28rpx;
+  line-height: 38rpx;
+  font-weight: 900;
+  text-align: center;
+  flex-shrink: 0;
+  box-shadow: 0 4rpx 0 #e6eeea;
+}
+
+.top-search-clear--pressed {
+  transform: translateY(5rpx) scale(0.98);
+  box-shadow: 1rpx 1rpx 0 #2E2E34, inset 0 4rpx 0 rgba(31, 36, 48, 0.10);
+}

@@ -1,0 +1,54 @@
+<view class="page">
+  <fc-header
+    title="{{pageTitle}}"
+    mode="detail"
+    showBack="{{true}}"
+    background="#f5f8f2"
+  ></fc-header>
+
+  <view class="bg-grid">
+    <view class="pixel p1"></view>
+    <view class="pixel p2"></view>
+    <view class="pixel p3"></view>
+    <view class="pixel p4"></view>
+    <view class="pixel p5"></view>
+    <view class="pixel p6"></view>
+  </view>
+
+  <scroll-view class="page-scroll" scroll-y="true">
+    <view class="page-body">
+      <view class="hero-shell">
+        <view class="shell-corner tl"></view>
+        <view class="shell-corner tr"></view>
+        <view class="shell-corner bl"></view>
+        <view class="shell-corner br"></view>
+
+        <view class="hero-card">
+          <view class="top-tag">{{tagText}}</view>
+          <view class="hero-title">{{articleTitle}}</view>
+          <view class="hero-desc">{{articleIntro}}</view>
+        </view>
+      </view>
+
+      <view class="content-shell">
+        <view class="content-corner tl"></view>
+        <view class="content-corner tr"></view>
+        <view class="content-corner bl"></view>
+        <view class="content-corner br"></view>
+
+        <view class="content-card">
+          <block wx:for="{{sections}}" wx:key="title">
+            <view class="section">
+              <view class="section-title">{{item.title}}</view>
+              <block wx:for="{{item.paragraphs}}" wx:key="*this">
+                <view class="section-text">{{item}}</view>
+              </block>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <button class="main-btn" bindtap="goBack">返回规则目录</button>
+    </view>
+  </scroll-view>
+</view>

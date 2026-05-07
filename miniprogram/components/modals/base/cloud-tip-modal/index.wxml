@@ -1,0 +1,96 @@
+<view wx:if="{{showTip}}" class="cloud-tip">
+  <view class="cloud-tip__mask" bindtap="onMaskTap"></view>
+
+  <view class="cloud-tip__panel cloud-tip__panel--{{mergedConfig.mode}} cloud-tip__panel--{{mergedConfig.theme}}">
+    <view
+      wx:if="{{mergedConfig.showClose}}"
+      class="cloud-tip__close"
+      bindtap="onCloseTap"
+    >×</view>
+
+    <view wx:if="{{mergedConfig.characterMode}}" class="cloud-tip__character-card">
+      <view class="cloud-tip__character-head">
+        <image
+          wx:if="{{mergedConfig.image}}"
+          class="cloud-tip__character-avatar"
+          src="{{mergedConfig.image}}"
+          mode="aspectFit"
+        />
+        <view class="cloud-tip__character-meta">
+          <view wx:if="{{mergedConfig.title}}" class="cloud-tip__character-title">
+            {{mergedConfig.title}}
+          </view>
+          <view wx:if="{{mergedConfig.subtitle}}" class="cloud-tip__character-subtitle">
+            {{mergedConfig.subtitle}}
+          </view>
+        </view>
+      </view>
+
+      <view class="cloud-tip__character-body">
+        <block wx:for="{{mergedConfig.lines}}" wx:key="index">
+          <view wx:if="{{item === ''}}" class="cloud-tip__character-gap"></view>
+          <text wx:else class="cloud-tip__character-line">
+            {{item}}
+          </text>
+        </block>
+      </view>
+    </view>
+
+    <block wx:else>
+      <image
+        wx:if="{{mergedConfig.image}}"
+        class="cloud-tip__image"
+        src="{{mergedConfig.image}}"
+        mode="aspectFit"
+      />
+
+      <view wx:if="{{mergedConfig.badge}}" class="cloud-tip__badge">
+        {{mergedConfig.badge}}
+      </view>
+
+      <view wx:if="{{mergedConfig.title}}" class="cloud-tip__title">
+        {{mergedConfig.title}}
+      </view>
+
+      <view wx:if="{{mergedConfig.subtitle}}" class="cloud-tip__subtitle">
+        {{mergedConfig.subtitle}}
+      </view>
+
+      <view wx:if="{{mergedConfig.content}}" class="cloud-tip__content">
+        {{mergedConfig.content}}
+      </view>
+
+      <view wx:if="{{mergedConfig.lines && mergedConfig.lines.length}}" class="cloud-tip__lines">
+        <text
+          wx:for="{{mergedConfig.lines}}"
+          wx:key="index"
+          class="cloud-tip__line"
+        >
+          {{item}}
+        </text>
+      </view>
+    </block>
+
+    <slot name="body"></slot>
+
+    <view
+      wx:if="{{mergedConfig.showActions}}"
+      class="cloud-tip__actions cloud-tip__actions--{{mergedConfig.mode}}"
+    >
+      <button
+        wx:if="{{mergedConfig.showCancel}}"
+        class="cloud-tip__btn cloud-tip__btn--ghost"
+        bindtap="onCancelTap"
+      >
+        {{mergedConfig.cancelText}}
+      </button>
+
+      <button
+        class="cloud-tip__btn cloud-tip__btn--primary cloud-tip__btn--{{mergedConfig.theme}}"
+        bindtap="onConfirmTap"
+      >
+        {{mergedConfig.confirmText}}
+      </button>
+    </view>
+  </view>
+</view>

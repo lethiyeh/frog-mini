@@ -1,0 +1,323 @@
+<view class="merchant-page">
+  <view class="page-header">
+    <fc-header
+      title="店铺装修"
+      mode="detail"
+      showBack="{{true}}"
+      background="#FFFDF7"
+    />
+  </view>
+
+  <scroll-view class="merchant-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+    <view class="merchant-content">
+      <view class="section-kicker">MEMBER STORE</view>
+      <view class="preview-card">
+        <view class="preview-main">
+          <view class="preview-logo">
+            <image wx:if="{{logoPreviewUrl}}" class="preview-logo__image" src="{{logoPreviewUrl}}" mode="aspectFill" />
+            <text wx:else>{{avatarText}}</text>
+          </view>
+          <view class="preview-copy">
+            <view class="preview-name">{{form.shopName || '未命名会员店'}}</view>
+            <view class="preview-meta">
+              <text>{{form.city || '未填写城市'}}</text>
+              <text class="preview-dot"></text>
+              <text>{{form.category || '未填写类目'}}</text>
+            </view>
+            <view class="preview-joined">{{joinedDateText ? joinedDateText + ' 入驻' : '入驻时间待同步'}}</view>
+          </view>
+        </view>
+
+        <view class="preview-stats">
+          <view class="preview-stat" wx:for="{{storeMetrics}}" wx:key="key">
+            <view class="preview-stat__label">{{item.label}}</view>
+            <view class="preview-stat__value">{{item.value}}</view>
+          </view>
+        </view>
+
+        <view class="preview-actions">
+          <view
+            class="preview-action preview-action--favorite"
+            bindtap="handleFavoriteStoreTap"
+            hover-class="preview-action--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="preview-action__icon preview-action__icon--favorite">+</view>
+            <view class="preview-action__text">加入收藏</view>
+          </view>
+          <view
+            class="preview-action"
+            bindtap="handleContactStoreTap"
+            hover-class="preview-action--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="preview-action__icon preview-action__icon--contact"></view>
+            <view class="preview-action__text">联系</view>
+          </view>
+        </view>
+
+        <view
+          class="preview-notice"
+          bindtap="openStoreDetailPanel"
+          hover-class="preview-notice--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="preview-notice__head">
+            <text class="preview-notice__title">会员店详情</text>
+            <text class="preview-notice__date">今天</text>
+            <text class="preview-notice__arrow">›</text>
+          </view>
+          <view class="preview-notice__text">{{form.intro || '介绍这家会员店的特色、服务、发货说明和想让用户知道的事。'}}</view>
+        </view>
+      </view>
+
+      <view class="panel-tabs">
+        <view
+          class="panel-tab {{activePanel === 'info' ? 'panel-tab--active' : ''}}"
+          data-panel="info"
+          bindtap="handlePanelChange"
+        >店铺信息</view>
+        <view
+          class="panel-tab {{activePanel === 'modules' ? 'panel-tab--active' : ''}}"
+          data-panel="modules"
+          bindtap="handlePanelChange"
+        >门面模块</view>
+      </view>
+
+      <block wx:if="{{activePanel === 'info'}}">
+        <view class="section-title">店铺信息</view>
+        <view class="decorate-list">
+          <view
+            wx:for="{{decorationItems}}"
+            wx:key="key"
+            class="decorate-row"
+            data-key="{{item.key}}"
+            data-type="{{item.type}}"
+            bindtap="handleItemTap"
+            hover-class="decorate-row--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="decorate-label">{{item.label}}</view>
+            <picker
+              wx:if="{{item.key === 'city'}}"
+              class="decorate-picker"
+              value="{{cityIndex}}"
+              range="{{cityOptions}}"
+              bindchange="handleCityChange"
+            >
+              <view class="decorate-side">
+                <text class="decorate-value">{{item.value}}</text>
+                <text class="decorate-arrow">›</text>
+              </view>
+            </picker>
+            <view wx:else class="decorate-side">
+              <image wx:if="{{item.previewUrl}}" class="decorate-thumb {{item.key === 'coverUrl' ? 'decorate-thumb--cover' : ''}}" src="{{item.previewUrl}}" mode="aspectFill" />
+              <view wx:elif="{{item.type === 'image'}}" class="decorate-thumb decorate-thumb--empty {{item.key === 'coverUrl' ? 'decorate-thumb--cover' : ''}}">{{item.key === 'logoUrl' ? '标' : '封'}}</view>
+              <text class="decorate-value {{item.state === 'local' ? 'decorate-value--warn' : ''}}">{{item.value}}</text>
+              <text class="decorate-arrow">›</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="privacy-note">
+          电话和微信只用于用户主动联系店家、后台经营与订单协作。
+        </view>
+      </block>
+
+      <block wx:else>
+        <view class="section-title">插入模块</view>
+        <view class="module-category-list">
+          <view
+            wx:for="{{moduleCategories}}"
+            wx:key="key"
+            class="module-category {{activeModuleCategory === item.key ? 'module-category--active' : ''}}"
+            data-category="{{item.key}}"
+            bindtap="handleModuleCategoryTap"
+          >{{item.label}}</view>
+        </view>
+
+        <view class="module-grid">
+          <view
+            wx:for="{{moduleCatalog}}"
+            wx:key="key"
+            class="module-card {{item.selected ? 'module-card--selected' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="handleModuleToggle"
+            hover-class="module-card--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="module-card__head">
+              <view>
+                <view class="module-card__title">{{item.title}}</view>
+                <view class="module-card__desc">{{item.desc}}</view>
+              </view>
+              <view class="module-card__button">{{item.selected ? '已选' : '选择'}}</view>
+            </view>
+            <view class="module-card__mock module-card__mock--{{item.category}}">
+              <view class="module-mock-block module-mock-block--wide"></view>
+              <view class="module-mock-row">
+                <view class="module-mock-block"></view>
+                <view class="module-mock-block"></view>
+                <view class="module-mock-block"></view>
+              </view>
+            </view>
+            <view wx:if="{{item.premium}}" class="module-card__tag">高级模块</view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </scroll-view>
+
+  <view class="bottom-action">
+    <button
+      class="merchant-button"
+      bindtap="handleSave"
+      hover-class="merchant-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+      disabled="{{uploadStatus === 'uploading'}}"
+    >
+      <view class="button-pixel button-pixel--tl"></view>
+      <view class="button-pixel button-pixel--tr"></view>
+      <view class="button-pixel button-pixel--bl"></view>
+      <view class="button-pixel button-pixel--br"></view>
+      <text class="button-text">{{uploadStatus === 'uploading' ? '正在保存' : '保存装修'}}</text>
+    </button>
+  </view>
+
+  <view wx:if="{{introEditorVisible}}" class="editor-mask">
+    <view class="intro-editor">
+      <view class="intro-editor__head">
+        <view class="intro-editor__back" bindtap="handleCancelIntroEditor">‹</view>
+        <view class="intro-editor__title">店铺介绍</view>
+        <view class="intro-editor__done" bindtap="handleConfirmIntroEditor">完成</view>
+      </view>
+      <scroll-view class="intro-editor__body" scroll-y enhanced show-scrollbar="{{false}}">
+        <view class="intro-editor__shell">
+          <editor
+            id="storeIntroEditor"
+            class="intro-editor__rich"
+            placeholder="介绍店铺故事、发货说明、特色服务，也可以插入图片。"
+            show-img-size
+            show-img-toolbar
+            show-img-resize
+            bindready="handleIntroEditorReady"
+            bindinput="handleIntroDraftInput"
+          ></editor>
+        </view>
+        <view
+          class="intro-insert-button"
+          bindtap="handleInsertIntroImage"
+          hover-class="intro-insert-button--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >插入图片</view>
+        <view class="intro-image-manager" wx:if="{{introImageDrafts.length}}">
+          <view class="intro-image-manager__title">已插入图片</view>
+          <view class="intro-image-manager__grid">
+            <view class="intro-image-manager__item" wx:for="{{introImageDrafts}}" wx:key="*this">
+              <image class="intro-image-manager__thumb" src="{{item}}" mode="aspectFill" />
+              <view
+                class="intro-image-manager__remove"
+                data-src="{{item}}"
+                bindtap="handleRemoveIntroImage"
+              >×</view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="intro-editor__actions">
+        <button class="intro-editor__button intro-editor__button--secondary" bindtap="handleCancelIntroEditor">取消</button>
+        <button class="intro-editor__button" bindtap="handleConfirmIntroEditor">完成</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{detailPanelVisible}}" class="detail-mask" bindtap="closeStoreDetailPanel">
+    <view class="detail-panel" catchtap="stopStoreDetailPanelTap">
+      <view class="detail-panel__handle"></view>
+      <view class="detail-panel__head">
+        <view class="detail-panel__title">会员店详情</view>
+        <view class="detail-panel__close" bindtap="closeStoreDetailPanel">×</view>
+      </view>
+      <scroll-view class="detail-panel__body" scroll-y enhanced show-scrollbar="{{false}}">
+        <rich-text
+          wx:if="{{form.introHtml}}"
+          class="detail-panel__rich"
+          nodes="{{form.introHtml}}"
+        />
+        <block wx:else>
+          <image
+            wx:for="{{form.introImages}}"
+            wx:key="*this"
+            class="detail-panel__image"
+            src="{{item}}"
+            mode="widthFix"
+          />
+          <view class="detail-panel__text">{{form.intro || '这家会员店还没有填写详细介绍。'}}</view>
+        </block>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view wx:if="{{contactPanelVisible}}" class="contact-mask" bindtap="closeStoreContactPanel">
+    <view class="contact-panel" catchtap="stopStoreContactPanelTap">
+      <view class="contact-panel__handle"></view>
+      <view class="contact-panel__title">联系店家</view>
+
+      <view class="contact-row">
+        <view class="contact-row__icon contact-row__icon--phone"></view>
+        <view class="contact-row__main">
+          <view class="contact-row__label">电话：</view>
+          <view class="contact-row__value">{{storeContactInfo.phoneText}}</view>
+        </view>
+        <view
+          class="contact-row__action {{storeContactInfo.phone ? '' : 'contact-row__action--disabled'}}"
+          bindtap="handleCallStorePhone"
+        >打电话</view>
+      </view>
+
+      <view class="contact-row">
+        <view class="contact-row__icon contact-row__icon--wechat"></view>
+        <view class="contact-row__main">
+          <view class="contact-row__label">微信：</view>
+          <view class="contact-row__value">{{storeContactInfo.wechatText}}</view>
+        </view>
+        <view
+          class="contact-row__action {{storeContactInfo.wechat ? '' : 'contact-row__action--disabled'}}"
+          bindtap="handleCopyStoreWechat"
+        >加微信</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{categoryPanelVisible}}" class="category-mask" bindtap="closeCategoryPanel">
+    <view class="category-panel" catchtap="stopCategoryPanelTap">
+      <view class="category-panel__handle"></view>
+      <view class="category-panel__title">选择经营类目</view>
+      <scroll-view class="category-panel__body" scroll-y enhanced show-scrollbar="{{false}}">
+        <view
+          wx:for="{{storeCategoryOptions}}"
+          wx:key="name"
+          class="category-choice {{form.category === item.name ? 'category-choice--active' : ''}}"
+          data-index="{{index}}"
+          bindtap="handleStoreCategorySelect"
+          hover-class="category-choice--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="category-choice__main">
+            <view class="category-choice__name">{{item.name}}</view>
+            <view class="category-choice__desc">{{item.desc}}</view>
+          </view>
+          <view class="category-choice__check">{{form.category === item.name ? '✓' : ''}}</view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

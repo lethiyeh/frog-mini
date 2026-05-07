@@ -1,0 +1,19 @@
+<view class="page">
+  <fc-header title="情报详情" showBack="{{true}}" background="#F3F5F2" />
+
+  <scroll-view scroll-y class="page-scroll">
+    <view class="page-body">
+      <view wx:if="{{detail}}" class="detail-card">
+        <view class="detail-top">
+          <view class="detail-badge badge-{{detail.type}}">
+            {{detail.badge}}
+          </view>
+          <view class="detail-time">{{detail.time}}</view>
+        </view>
+
+        <view class="detail-title">{{detail.title}}</view>
+        <view class="detail-desc">{{detail.desc}}</view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

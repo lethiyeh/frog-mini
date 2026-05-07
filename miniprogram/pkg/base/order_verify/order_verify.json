@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "merchant-page-nav": "/components/merchant-page-nav/merchant-page-nav",
+    "merchant-bottom-action": "/components/merchant-bottom-action/merchant-bottom-action"
+  }
+}

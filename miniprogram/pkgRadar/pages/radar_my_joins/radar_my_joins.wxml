@@ -1,0 +1,25 @@
+<view class="my-page">
+  <view class="page-header">
+    <view class="page-title">我的活动</view>
+    <view class="page-subtitle">只展示当前用户已参与的商家线下活动记录</view>
+  </view>
+
+  <view class="join-list">
+    <view wx:for="{{joins}}" wx:key="id" class="join-card">
+      <view class="join-title">{{item.title}}</view>
+      <view class="join-meta">活动时间：{{item.time}}</view>
+      <view class="join-meta">参与状态：{{item.statusText}}</view>
+      <button
+        class="detail-button"
+        data-id="{{item.activityId}}"
+        bindtap="handleDetailTap"
+      >
+        查看详情
+      </button>
+    </view>
+  </view>
+
+  <view wx:if="{{joins.length === 0}}" class="empty-state">
+    还没有参与记录。
+  </view>
+</view>

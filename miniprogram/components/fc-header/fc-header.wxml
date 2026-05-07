@@ -1,0 +1,46 @@
+<!--
+  FC 顶部公共组件
+
+  使用规则：
+  1. 普通二级功能页用 mode="detail"
+     - 显示绿色返回箭头
+     - 适合：邀请名片、评价任务、个人资料、提交建议等
+
+  2. 模块主页入口页用 mode="hub"
+     - 不显示返回箭头
+     - 适合：我的、宝藏、模块入口页等
+
+  3. 深色功能页用 mode="detail-dark"
+     - 显示绿色返回箭头
+     - 标题白色
+     - 适合：深色背景的二级页
+
+  4. 深色模块主页入口页用 mode="hub-dark"
+     - 不显示返回箭头
+     - 标题白色
+
+  5. 页面标题只允许出现一次
+  6. 顶部标题、返回按钮、右上胶囊按钮要保持同一水平线
+-->
+<view class="fc-header fc-header--{{mode}}" style="background: {{background}};">
+  <view class="fc-statusbar" style="height: {{statusBarHeight}}px;"></view>
+
+  <view class="fc-navbar">
+    <view class="fc-left">
+      <view
+        wx:if="{{(mode === 'detail' || mode === 'detail-dark') && showBack}}"
+        class="fc-back"
+        bindtap="onBackTap"
+        hover-class="fc-back--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="fc-back-arrow"></view>
+      </view>
+    </view>
+
+    <view class="fc-title">{{title}}</view>
+
+    <view class="fc-right"></view>
+  </view>
+</view>

@@ -1,0 +1,298 @@
+<view class="detail-page">
+  <view class="detail-header">
+    <fc-header
+      title="活动详情"
+      mode="detail"
+      showBack="{{true}}"
+      background="#f2f7f0"
+    />
+  </view>
+
+  <view wx:if="{{isPreviewMode}}" class="preview-tip">预览模式：这是用户将看到的活动详情页，当前不能呱呱或生成订单。</view>
+
+  <scroll-view scroll-y class="detail-scroll" wx:if="{{activity && detail}}">
+    <view class="hero">
+      <image
+        wx:if="{{detail.coverImage}}"
+        class="hero__image"
+        src="{{detail.coverImage}}"
+        mode="aspectFill"
+      />
+      <view wx:else class="hero__fallback">
+        <view class="hero__grid"></view>
+        <view class="hero__fallback-text">{{detail.coverText}}</view>
+      </view>
+    </view>
+
+    <view class="quick-actions">
+      <view
+        class="quick-action quick-action--recommend"
+        bindtap="handleRecommendTap"
+        hover-class="quick-action--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="quick-action__icon quick-action__icon--recommend">↑</view>
+        <view class="quick-action__text">推荐</view>
+      </view>
+      <view
+        class="quick-action"
+        bindtap="handleContactHost"
+        hover-class="quick-action--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="quick-action__icon quick-action__icon--contact"></view>
+        <view class="quick-action__text">联系</view>
+      </view>
+      <view
+        class="quick-action"
+        bindtap="handleMoreTap"
+        hover-class="quick-action--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="quick-action__icon quick-action__icon--more">...</view>
+        <view class="quick-action__text">更多</view>
+      </view>
+    </view>
+
+    <view class="content">
+      <view class="title-block">
+        <view class="activity-title">{{detail.title}}</view>
+
+        <view class="info-line">
+          <image class="info-icon" src="/images/radar/radar-time.png" mode="aspectFit" />
+          <view class="info-text">{{detail.timeText}}</view>
+        </view>
+        <view class="info-line">
+          <image class="info-icon" src="/images/radar/radar-location.png" mode="aspectFit" />
+          <view class="info-text">{{detail.location}}</view>
+        </view>
+        <view class="info-line">
+          <image class="info-icon" src="/images/radar/radar-organizer.png" mode="aspectFit" />
+          <view class="info-text">{{detail.organizerName}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{detail.isPaid}}" class="pay-note">
+        <view class="pay-note__label">选择呱呱项目</view>
+        <view class="ticket-choice-list">
+          <view
+            wx:for="{{detail.ticketItems}}"
+            wx:key="id"
+            class="ticket-choice {{detail.selectedTicketItemId === item.id ? 'ticket-choice--active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="handleTicketItemSelect"
+            hover-class="ticket-choice--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="ticket-choice__main">
+              <view class="ticket-choice__name">{{item.displayName}}</view>
+              <view wx:if="{{item.stock}}" class="ticket-choice__stock">库存 {{item.stock}}</view>
+            </view>
+            <view class="ticket-choice__price">{{item.priceText}}</view>
+            <view class="ticket-choice__check">{{detail.selectedTicketItemId === item.id ? '✓' : ''}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:else class="detail-section activity-rule-section">
+        <view class="section-title">参与方式</view>
+        <view class="rule-list">
+          <view class="rule-row">
+            <view class="rule-row__label">信号类型</view>
+            <view class="rule-row__value">{{detail.participationText}}</view>
+          </view>
+          <view class="rule-row">
+            <view class="rule-row__label">完成确认</view>
+            <view class="rule-row__value">{{detail.completionMethodText}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{isPreviewMode}}" class="detail-section preview-config-section">
+        <view class="section-title">报名信息</view>
+        <view wx:if="{{detail.registrationRequired && detail.registrationFields.length}}" class="preview-field-list">
+          <view wx:for="{{detail.registrationFields}}" wx:key="id" class="preview-field-item">
+            <view class="preview-field-item__label">{{item.title}}</view>
+            <view class="preview-field-item__type">{{item.type === 'gender' ? '选择项' : '填写项'}}</view>
+          </view>
+        </view>
+        <view wx:else class="preview-empty-text">不需要填写报名信息</view>
+        <view class="preview-readonly-tip">预览模式仅展示配置，不能填写或提交。</view>
+      </view>
+
+      <view class="detail-section detail-section--about">
+        <view class="section-title">关于活动</view>
+        <rich-text
+          wx:if="{{detail.detailHtml}}"
+          class="about-rich"
+          nodes="{{detail.detailHtml}}"
+        />
+        <view wx:else class="about-text">{{detail.detailText}}</view>
+      </view>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+
+  <view class="detail-loading" wx:elif="{{detailLoading}}"></view>
+
+  <view class="detail-empty" wx:else>
+    <view class="empty-state">活动不存在或暂不可用。</view>
+  </view>
+
+  <view wx:if="{{activity && detail && detail.joinButtonVisible && !isPreviewMode}}" class="detail-footer">
+    <button
+      class="detail-footer__button {{detail.joinDisabled ? 'detail-footer__button--disabled' : ''}}"
+      bindtap="handlePrimaryTap"
+      hover-class="detail-footer__button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >{{detail.primaryActionText}}</button>
+  </view>
+
+  <view wx:if="{{joinPanelVisible}}" class="join-mask" bindtap="closeJoinPanel">
+    <view class="join-panel" catchtap="stopJoinPanelTap">
+      <view class="join-panel__handle"></view>
+      <view
+        class="join-panel__close"
+        bindtap="closeJoinPanel"
+        hover-class="join-panel__close--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >X</view>
+      <view class="join-panel__title">{{detail.joinModalTitle}}</view>
+      <view class="join-panel__desc">请填写呱呱信息，用于生成本次记录。</view>
+
+      <view wx:for="{{signupFields}}" wx:key="id" class="join-field">
+        <view class="join-label">{{item.title}} <text wx:if="{{item.required}}" class="required-star">*</text></view>
+        <view wx:if="{{item.description}}" class="join-field__desc">{{item.description}}</view>
+        <input
+          wx:if="{{item.type !== 'textarea' && item.type !== 'gender'}}"
+          class="join-input"
+          type="{{item.type === 'number' ? 'number' : 'text'}}"
+          data-id="{{item.id}}"
+          value="{{item.value}}"
+          bindinput="handleSignupFieldInput"
+          placeholder="请填写{{item.title}}"
+          placeholder-class="join-placeholder"
+        />
+        <view wx:elif="{{item.type === 'gender'}}" class="gender-choice-grid">
+          <view
+            class="gender-choice {{item.value === '男' ? 'gender-choice--active' : ''}}"
+            data-id="{{item.id}}"
+            data-value="男"
+            bindtap="handleRegistrationGenderTap"
+            hover-class="gender-choice--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >男</view>
+          <view
+            class="gender-choice {{item.value === '女' ? 'gender-choice--active' : ''}}"
+            data-id="{{item.id}}"
+            data-value="女"
+            bindtap="handleRegistrationGenderTap"
+            hover-class="gender-choice--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >女</view>
+          <view
+            class="gender-choice {{item.value === '不方便说' ? 'gender-choice--active' : ''}}"
+            data-id="{{item.id}}"
+            data-value="不方便说"
+            bindtap="handleRegistrationGenderTap"
+            hover-class="gender-choice--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >不方便说</view>
+        </view>
+        <textarea
+          wx:else
+          class="join-textarea"
+          data-id="{{item.id}}"
+          value="{{item.value}}"
+          bindinput="handleSignupFieldInput"
+          placeholder="请填写{{item.title}}"
+          placeholder-class="join-placeholder"
+        />
+      </view>
+
+      <view wx:if="{{joinSubmitting}}" class="join-status">正在生成呱呱记录...</view>
+
+      <view class="join-actions">
+        <button
+          class="join-button join-button--primary"
+          loading="{{joinSubmitting}}"
+          bindtap="handleJoinConfirm"
+          hover-class="join-button--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >{{detail.relayConfirmText}}</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{contactPanelVisible}}" class="contact-mask" bindtap="closeContactPanel">
+    <view class="contact-panel" catchtap="stopContactPanelTap">
+      <view class="contact-panel__handle"></view>
+      <view class="contact-panel__title">联系主办方</view>
+
+      <view class="contact-row">
+        <view class="contact-row__icon contact-row__icon--phone"></view>
+        <view class="contact-row__main">
+          <view class="contact-row__label">电话：</view>
+          <view class="contact-row__value">{{detail.contactPhone}}</view>
+        </view>
+        <view class="contact-row__action {{detail.contactPhone ? '' : 'contact-row__action--disabled'}}" bindtap="handleCallPhone">打电话</view>
+      </view>
+
+      <view class="contact-row">
+        <view class="contact-row__icon contact-row__icon--wechat"></view>
+        <view class="contact-row__main">
+          <view class="contact-row__label">微信：</view>
+          <view class="contact-row__value">{{detail.contactWechat}}</view>
+        </view>
+        <view class="contact-row__action {{detail.contactWechat ? '' : 'contact-row__action--disabled'}}" bindtap="handleCopyWechat">加微信</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{recommendPanelVisible}}" class="contact-mask" bindtap="closeRecommendPanel">
+    <view class="contact-panel recommend-panel" catchtap="stopRecommendPanelTap">
+      <view class="contact-panel__handle"></view>
+      <view class="contact-panel__title">推荐这个活动</view>
+      <view wx:if="{{detail.isPaid}}" class="recommend-panel__desc">朋友通过你的推荐进入并完成呱呱，核销后会生成推荐奖励记录。</view>
+      <view wx:else class="recommend-panel__desc">朋友可以通过你的推荐进入这个活动，免费活动不用参与也可以推荐。</view>
+      <view wx:if="{{detail.isPaid}}" class="recommend-panel__reward">
+        <view class="recommend-panel__label">推荐奖励</view>
+        <view class="recommend-panel__value">
+          {{detail.rewardType === 'percent' ? detail.rewardValue + '%' : '￥' + detail.rewardValue}}
+        </view>
+      </view>
+      <button
+        class="recommend-share-button"
+        open-type="share"
+        hover-class="recommend-share-button--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >分享给朋友</button>
+    </view>
+  </view>
+
+  <view wx:if="{{morePanelVisible}}" class="contact-mask" bindtap="closeMorePanel">
+    <view class="contact-panel more-panel" catchtap="stopMorePanelTap">
+      <view class="contact-panel__handle"></view>
+      <view
+        class="more-panel__item"
+        bindtap="handleLikeActivity"
+        hover-class="more-panel__item--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >喜欢+收藏</view>
+      <view class="more-panel__item" bindtap="handleReportActivity">举报活动</view>
+    </view>
+  </view>
+</view>

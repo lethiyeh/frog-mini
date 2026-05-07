@@ -1,0 +1,116 @@
+<view class="page">
+  <fc-header
+    title="问与答"
+    mode="detail"
+    showBack="{{true}}"
+    background="#f5f8f2"
+  ></fc-header>
+
+  <view class="bg-grid">
+    <view class="pixel p1"></view>
+    <view class="pixel p2"></view>
+    <view class="pixel p3"></view>
+    <view class="pixel p4"></view>
+    <view class="pixel p5"></view>
+    <view class="pixel p6"></view>
+  </view>
+
+  <scroll-view class="page-scroll" scroll-y="true">
+    <view class="page-body">
+      <view class="hero-shell">
+        <view class="shell-corner tl"></view>
+        <view class="shell-corner tr"></view>
+        <view class="shell-corner bl"></view>
+        <view class="shell-corner br"></view>
+
+        <view class="hero-card">
+          <view class="top-tag">FAQ</view>
+          <view class="hero-title">先看大家最常问的问题</view>
+          <view class="hero-desc">
+            <text>这里会用更轻、更好懂的方式解释一些高频问题。</text>
+            <text>如果你想看更正式的表达，再回到规则说明页慢慢看。</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="notice-shell">
+        <view class="notice-corner tl"></view>
+        <view class="notice-corner tr"></view>
+        <view class="notice-corner bl"></view>
+        <view class="notice-corner br"></view>
+
+        <view class="notice-card">
+          <view class="notice-title">阅读建议</view>
+          <view class="notice-text">这里更像“人话解释版”。如果你想看更正式的表达，可以再去规则说明页。</view>
+        </view>
+      </view>
+
+      <view class="faq-shell">
+        <view class="faq-corner tl"></view>
+        <view class="faq-corner tr"></view>
+        <view class="faq-corner bl"></view>
+        <view class="faq-corner br"></view>
+
+        <view class="faq-card">
+          <view class="faq-item">
+            <view class="faq-topline">
+              <view class="faq-q">为什么现在很多规则都像“还在补”？</view>
+              <view class="faq-badge badge-first">先看</view>
+            </view>
+            <view class="faq-a">因为平台还在测试期，很多规则已经有方向，但前台会先放出安全版、好理解版，再慢慢补完整。</view>
+          </view>
+
+          <view class="faq-item">
+            <view class="faq-topline">
+              <view class="faq-q">为什么有些内容我能看见，但一下子又找不到？</view>
+              <view class="faq-badge badge-faq">常问</view>
+            </view>
+            <view class="faq-a">因为不同入口承担的作用不一样。有的负责探索，有的负责确认，有的负责阶段性展示，所以节奏不会完全一致。</view>
+          </view>
+
+          <view class="faq-item">
+            <view class="faq-topline">
+              <view class="faq-q">为什么平台不把所有规则一次性写清楚？</view>
+              <view class="faq-badge badge-important">重要</view>
+            </view>
+            <view class="faq-a">因为有些规则还在继续校准，而且前台更适合讲你该知道的部分，不适合把所有底层机制都直接公开。</view>
+          </view>
+
+          <view class="faq-item">
+            <view class="faq-topline">
+              <view class="faq-q">提交反馈和建议以后，会不会就石沉大海？</view>
+              <view class="faq-badge badge-faq">常问</view>
+            </view>
+            <view class="faq-a">不会。平台会逐步查看、记录和更新状态。写得越清楚，越容易被真正处理和吸收。</view>
+          </view>
+
+          <view class="faq-item">
+            <view class="faq-topline">
+              <view class="faq-q">为什么平台这么重视身份和记录？</view>
+              <view class="faq-badge badge-important">重要</view>
+            </view>
+            <view class="faq-a">因为平台希望做的不是一次性碰运气，而是能让参与、评价、反馈和信任慢慢沉淀下来的长期关系。</view>
+          </view>
+
+          <view class="faq-item">
+            <view class="faq-topline">
+              <view class="faq-q">我可以自己主动注册 FC 吗？</view>
+              <view class="faq-badge badge-important">重要</view>
+            </view>
+            <view class="faq-a">当前阶段不可以。FC 采用邀请制进入，新用户需要通过已注册用户的专属邀请入口进入。没有有效邀请来源时，只能查看说明或使用已有身份登录，不能直接生成正式 FC-ID。</view>
+          </view>
+
+          <view class="faq-item">
+            <view class="faq-topline">
+              <view class="faq-q">活动入口、精选入口、普通展示入口为什么看起来不一样？</view>
+              <view class="faq-badge badge-testing">测试中</view>
+            </view>
+            <view class="faq-a">因为它们本来就不是同一种位置。不同入口有不同任务，所以看到的内容、节奏和感觉也会不同。</view>
+          </view>
+        </view>
+      </view>
+
+      <button class="main-btn" bindtap="goRules">去看规则说明</button>
+    </view>
+  </scroll-view>
+</view>

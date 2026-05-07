@@ -1,0 +1,57 @@
+<view class="merchant-page">
+  <view class="merchant-header">
+    <view class="merchant-title">老客户专享</view>
+    <view class="merchant-desc">为本店商品开启老客户可见权益和参与权益。</view>
+  </view>
+
+  <view wx:if="{{!hasStoreContext}}" class="empty-state">
+    <view class="empty-state__title">请先选择一家会员店</view>
+    <view class="empty-state__desc">老客户专享配置必须按当前锁定的 store_id 执行。</view>
+    <button class="merchant-button" bindtap="handleGoStoreList">去店铺列表</button>
+  </view>
+
+  <block wx:else>
+    <view class="summary-card">
+      <view class="summary-title">老客户定义</view>
+      <view class="summary-desc">同一家店完成 2 次及以上有效购买，并且有真实支付金额；退款单不计入。当前阶段不做专享价。</view>
+    </view>
+
+    <view wx:if="{{!goodsList.length && !loading}}" class="empty-state">
+      <view class="empty-state__title">暂无可配置商品</view>
+      <view class="empty-state__desc">请先准备商品列表 / 经营区或在售商品。</view>
+    </view>
+
+    <view
+      class="goods-card"
+      wx:for="{{goodsList}}"
+      wx:key="id"
+    >
+      <view class="goods-title">{{item.name}}</view>
+      <view class="goods-meta">{{item.priceText}} · {{item.statusText}}</view>
+
+      <view class="switch-row">
+        <view>
+          <view class="switch-title">老客户可见</view>
+          <view class="switch-desc">开启后预留为老客户可见权益。</view>
+        </view>
+        <switch checked="{{item.visibleChecked}}" data-index="{{index}}" bindchange="handleVisibleChange" />
+      </view>
+
+      <view class="switch-row">
+        <view>
+          <view class="switch-title">老客户可参与</view>
+          <view class="switch-desc">开启后预留为老客户参与权益。</view>
+        </view>
+        <switch checked="{{item.accessChecked}}" data-index="{{index}}" bindchange="handleAccessChange" />
+      </view>
+
+      <button
+        class="card-button"
+        data-index="{{index}}"
+        bindtap="handleSave"
+      >保存配置</button>
+    </view>
+
+    <button class="merchant-button" bindtap="handleBackGuide">返回销售宝典</button>
+  </block>
+</view>

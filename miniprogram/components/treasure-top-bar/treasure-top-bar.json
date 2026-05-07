@@ -1,0 +1,6 @@
+{
+  "component": true,
+  "usingComponents": {
+    "treasure-search-bar": "/components/treasure-search-bar/treasure-search-bar"
+  }
+}

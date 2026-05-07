@@ -1,0 +1,435 @@
+page {
+  height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 24%, rgba(243, 211, 107, 0.14) 0%, rgba(243, 211, 107, 0) 32%),
+    radial-gradient(circle at 82% 18%, rgba(31, 173, 131, 0.10) 0%, rgba(31, 173, 131, 0) 30%),
+    radial-gradient(circle at 50% 78%, rgba(143, 201, 240, 0.10) 0%, rgba(143, 201, 240, 0) 34%),
+    linear-gradient(180deg, #F6EEDD 0%, #FFFDF7 46%, #EAF4ED 100%);
+}
+
+.mine-page {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 18% 24%, rgba(243, 211, 107, 0.14) 0%, rgba(243, 211, 107, 0) 32%),
+    radial-gradient(circle at 82% 18%, rgba(31, 173, 131, 0.10) 0%, rgba(31, 173, 131, 0) 30%),
+    radial-gradient(circle at 50% 78%, rgba(143, 201, 240, 0.10) 0%, rgba(143, 201, 240, 0) 34%),
+    linear-gradient(180deg, #F6EEDD 0%, #FFFDF7 46%, #EAF4ED 100%);
+  overflow: hidden;
+}
+
+.page-header {
+  position: relative;
+  z-index: 30;
+  flex-shrink: 0;
+}
+
+.mine-scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.mine-body {
+  position: relative;
+  min-height: 100%;
+  padding: 18rpx 24rpx 180rpx;
+  box-sizing: border-box;
+  z-index: 2;
+}
+
+.mine-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(46, 46, 52, 0.026) 1rpx, transparent 1rpx),
+    linear-gradient(90deg, rgba(46, 46, 52, 0.026) 1rpx, transparent 1rpx);
+  background-size: 24rpx 24rpx;
+  pointer-events: none;
+  opacity: 0.18;
+}
+
+.mine-glow {
+  position: absolute;
+  border-radius: 999rpx;
+  filter: blur(26rpx);
+  pointer-events: none;
+}
+
+.mine-glow--yellow {
+  width: 420rpx;
+  height: 420rpx;
+  left: -120rpx;
+  top: 220rpx;
+  background: radial-gradient(circle, rgba(243, 211, 107, 0.22) 0%, rgba(243, 211, 107, 0) 72%);
+}
+
+.mine-glow--green {
+  width: 540rpx;
+  height: 540rpx;
+  right: -180rpx;
+  top: 90rpx;
+  background: radial-gradient(circle, rgba(31, 173, 131, 0.16) 0%, rgba(31, 173, 131, 0) 72%);
+}
+
+.mine-glow--blue {
+  width: 520rpx;
+  height: 520rpx;
+  left: -180rpx;
+  bottom: 160rpx;
+  background: radial-gradient(circle, rgba(143, 201, 240, 0.16) 0%, rgba(143, 201, 240, 0) 72%);
+}
+
+/* 顶部 */
+.base-topbar {
+  display: grid;
+  grid-template-columns: 84rpx 1fr 84rpx;
+  align-items: center;
+  column-gap: 18rpx;
+  margin: 8rpx 0 22rpx;
+}
+
+.base-topbar__avatar {
+  position: relative;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 14rpx;
+  background: transparent;
+  overflow: visible;
+  border: 2rpx solid rgba(46, 46, 52, 0.72);
+  background: #CFE7F7;
+  box-shadow: 0 8rpx 18rpx rgba(46, 46, 52, 0.10);
+}
+
+.base-topbar__avatar-default {
+  position: absolute;
+  inset: 0;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.base-topbar__avatar-image {
+  position: absolute;
+  inset: 0;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 12rpx;
+  display: block;
+}
+
+.base-topbar__avatar-letter {
+  font-size: 52rpx;
+  line-height: 1;
+  font-weight: 800;
+  color: #F6EEDD;
+  transform: translateY(-2rpx);
+}
+
+.base-topbar__avatar--hover {
+  transform: translateY(7rpx) scale(0.972);
+  box-shadow: 1rpx 1rpx 0 rgba(46, 46, 52, 0.72), inset 0 5rpx 0 rgba(31, 36, 48, 0.10);
+  opacity: 0.96;
+}
+
+.base-topbar__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 84rpx;
+}
+
+.base-topbar__mark {
+  font-size: 20rpx;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 3rpx;
+  color: #8A949E;
+  text-transform: uppercase;
+  margin-bottom: 8rpx;
+}
+
+.base-topbar__hint {
+  font-size: 24rpx;
+  line-height: 1.2;
+  color: #8A949E;
+}
+
+.base-topbar__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.base-topbar__icon-btn {
+  position: relative;
+  width: 96rpx;
+  height: 96rpx;
+  min-width: 96rpx;
+  min-height: 96rpx;
+  border-radius: 14rpx;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3rpx solid #2E2E34;
+  background: #F6EEDD;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
+  flex-shrink: 0;
+}
+
+.base-topbar__icon-btn--hover {
+  transform: translateY(8rpx) scale(0.984);
+  box-shadow: 1rpx 1rpx 0 #2E2E34, inset 0 7rpx 0 rgba(31, 36, 48, 0.12);
+  opacity: 0.96;
+}
+
+.base-topbar__icon-image {
+  width: 56rpx;
+  height: 56rpx;
+  display: block;
+}
+
+.base-topbar__settings-svg {
+  position: relative;
+  z-index: 2;
+  width: 84rpx;
+  height: 84rpx;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg%20enable-background%3D%22new%200%200%20960%20960%22%20height%3D%22512%22%20viewBox%3D%220%200%20960%20960%22%20width%3D%22512%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cg%20id%3D%22stroke%22%20display%3D%22none%22%3E%3Cg%20display%3D%22inline%22%3E%3Cpath%20d%3D%22m450%20540h90v30h-90z%22%2F%3E%3Cpath%20d%3D%22m450%20660h90v30h-90z%22%2F%3E%3Cpath%20d%3D%22m540%20570h30v90h-30z%22%2F%3E%3Cpath%20d%3D%22m420%20570h30v90h-30z%22%2F%3E%3Cpath%20d%3D%22m450%20390h30v90h-30z%22%2F%3E%3Cpath%20d%3D%22m450%20750h30v90h-30z%22%2F%3E%3Cpath%20d%3D%22m510%20390h30v90h-30z%22%2F%3E%3Cpath%20d%3D%22m510%20750h30v90h-30z%22%2F%3E%3Cpath%20d%3D%22m480%20390h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m660%20540h30v90h-30z%22%20transform%3D%22matrix%280%201%20-1%200%201260%20-90%29%22%2F%3E%3Cpath%20d%3D%22m660%20600h30v90h-30z%22%20transform%3D%22matrix%280%201%20-1%200%201320%20-30%29%22%2F%3E%3Cpath%20d%3D%22m690%20600h30v30h-30z%22%20transform%3D%22matrix%280%201%20-1%200%201320%20-90%29%22%2F%3E%3Cpath%20d%3D%22m540%20450h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m570%20480h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m600%20510h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m630%20540h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m600%20450h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m630%20480h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m540%20750h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m510%20810h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m570%20720h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m480%20810h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m600%20690h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m630%20660h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m600%20750h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m630%20720h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m300%20540h30v90h-30z%22%20transform%3D%22matrix%280%201%20-1%200%20900%20270%29%22%2F%3E%3Cpath%20d%3D%22m300%20600h30v90h-30z%22%20transform%3D%22matrix%280%201%20-1%200%20960%20330%29%22%2F%3E%3Cpath%20d%3D%22m270%20600h30v30h-30z%22%20transform%3D%22matrix%280%201%20-1%200%20900%20330%29%22%2F%3E%3Cpath%20d%3D%22m420%20450h30v30h-30z%22%20transform%3D%22matrix%28-1%200%200%20-1%20870%20930%29%22%2F%3E%3Cpath%20d%3D%22m390%20480h30v30h-30z%22%20transform%3D%22matrix%28-1%200%200%20-1%20810%20990%29%22%2F%3E%3Cpath%20d%3D%22m360%20510h30v30h-30z%22%20transform%3D%22matrix%28-1%200%200%20-1%20750%201050%29%22%2F%3E%3Cpath%20d%3D%22m330%20540h30v30h-30z%22%20transform%3D%22matrix%28-1%200%200%20-1%20690%201110%29%22%2F%3E%3Cpath%20d%3D%22m360%20450h30v30h-30z%22%20transform%3D%22matrix%28-1%200%200%20-1%20750%20930%29%22%2F%3E%3Cpath%20d%3D%22m330%20480h30v30h-30z%22%20transform%3D%22matrix%28-1%200%200%20-1%20690%20990%29%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22m120%20780h210v30h-210z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m660%20780h210v30h-210z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m90%20750h30v30h-30z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m90%20150h30v30h-30z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m60%20180h30v570h-30z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m870%20150h30v30h-30z%22%20display%3D%22inline%22%20transform%3D%22matrix%28-1%200%200%20-1%201770%20330%29%22%2F%3E%3Cpath%20d%3D%22m870%20750h30v30h-30z%22%20display%3D%22inline%22%20transform%3D%22matrix%28-1%200%200%20-1%201770%201530%29%22%2F%3E%3Cpath%20d%3D%22m900%20180h30v570h-30z%22%20display%3D%22inline%22%20transform%3D%22matrix%28-1%200%200%20-1%201830%20930%29%22%2F%3E%3Cpath%20d%3D%22m120%20120h750v30h-750z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m150%20180h30v30h-30z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m120%20210h30v30h-30z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m180%20210h30v30h-30z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m150%20240h30v30h-30z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m240%20210h30v30h-30z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m270%20180h30v30h-30z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m300%20210h30v30h-30z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m270%20240h30v30h-30z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m360%20210h30v30h-30z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m390%20180h30v30h-30z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m420%20210h30v30h-30z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m390%20240h30v30h-30z%22%20display%3D%22inline%22%2F%3E%3Cpath%20d%3D%22m90%20300h810v30h-810z%22%20display%3D%22inline%22%2F%3E%3C%2Fg%3E%3Cg%20id%3D%22outline%22%20display%3D%22none%22%3E%3Cpath%20d%3D%22m540%20570h-90v-30h90zm-90%20120h90v-30h-90zm120-120h-30v90h30zm-150%200v90h30v-90zm60-90v-60h30v60h30%2030v-30h-30v-60h-30-30-30v60h-30v30h30zm30%20270v60h-30v-60h-30-30v30h30v60h30%2030%2030v-30-30h30v-30h-30zm120-150h60v30h-60v30%2030h30v-30h60v-30-30-30h-60v-30h-30v30zm-30-90v-30h-30v30zm0%2030h30v-30h-30zm30-90h-30v30h30zm30%2060v-30h-30v30zm-90%20210v30h30v-30zm30%200h30v-30h-30zm0%2060h30v-30h-30zm60-60h-30v30h30zm-300-90h-60v-30h60v-30-30h-30v30h-60v30%2030%2030h60v30h30v-30zm60-120v-30h-30v30zm-30%200h-30v30h30zm0-60h-30v30h30zm-60%2030v30h30v-30zm60%20240v30h30v-30zm0-30h-30v30h30zm-30%2090h30v-30h-30zm-30-60v30h30v-30zm0%2090v-30h-210v30zm330%200h210v-30h-210zm-540-30v-30h-30v30zm0-630h-30v30h30zm780%2030v-30h-30v30zm-30%20600h30v-30h-30zm30-480h-810v-120h-30v570h30v-420h810v420h30v-570h-30zm-30-180h-750v30h750zm-690%2060h-30v30h30zm-30%2030h-30v30h30zm60%2030v-30h-30v30zm-60%2030h30v-30h-30zm120-60h-30v30h30zm30-30h-30v30h30zm30%2060v-30h-30v30zm-60%2030h30v-30h-30zm120-60h-30v30h30zm30-30h-30v30h30zm30%2060v-30h-30v30zm-60%2030h30v-30h-30z%22%20display%3D%22inline%22%2F%3E%3C%2Fg%3E%3Cg%20id%3D%22colored_x5F_line%22%3E%3Cpath%20d%3D%22m870%20180v-30h-750v30h-30v120h810v-120z%22%20fill%3D%22%23a8b8c2%22%2F%3E%3Cpath%20d%3D%22m120%20780h210v30h-210z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m660%20780h210v30h-210z%22%20fill%3D%22%23524b62%22%2F%3E%3Cpath%20d%3D%22m90%20750h30v30h-30z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m90%20150h30v30h-30z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m60%20180h30v570h-30z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m870%20150h30v30h-30z%22%20fill%3D%22%23738794%22%20transform%3D%22matrix%28-1%200%200%20-1%201770%20330%29%22%2F%3E%3Cpath%20d%3D%22m870%20750h30v30h-30z%22%20fill%3D%22%23524b62%22%20transform%3D%22matrix%28-1%200%200%20-1%201770%201530%29%22%2F%3E%3Cpath%20d%3D%22m900%20660h30v90h-30z%22%20fill%3D%22%23524b62%22%20transform%3D%22matrix%28-1%200%200%20-1%201830%201410%29%22%2F%3E%3Cg%20fill%3D%22%23738794%22%3E%3Cpath%20d%3D%22m120%20120h750v30h-750z%22%2F%3E%3Cpath%20d%3D%22m150%20180h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m120%20210h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m180%20210h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m150%20240h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m240%20210h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m270%20180h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m300%20210h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m270%20240h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m360%20210h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m390%20180h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m420%20210h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m390%20240h30v30h-30z%22%2F%3E%3Cpath%20d%3D%22m90%20300h810v30h-810z%22%2F%3E%3C%2Fg%3E%3Cg%3E%3Cpath%20d%3D%22m630%20600v-60h-30v-30h-30v-30h-60v-60h-30v60h-60v30h-30v30h-30v60h-60v30h60v60h30v30h30v30h60v60h30v-60h30%2030v-30h30v-30h30v-30-30h60v-30zm-90%2060v30h-90v-30h-30v-90h30v-30h90v30h30v90z%22%20fill%3D%22%23a8b8c2%22%2F%3E%3Cpath%20d%3D%22m450%20540h90v30h-90z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m450%20660h90v30h-90z%22%20fill%3D%22%23524b62%22%2F%3E%3Cpath%20d%3D%22m540%20570h30v90h-30z%22%20fill%3D%22%23524b62%22%2F%3E%3Cpath%20d%3D%22m420%20570h30v90h-30z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m450%20390h30v90h-30z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m450%20750h30v90h-30z%22%20fill%3D%22%23524b62%22%2F%3E%3Cpath%20d%3D%22m510%20390h30v90h-30z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m510%20750h30v90h-30z%22%20fill%3D%22%23524b62%22%2F%3E%3Cpath%20d%3D%22m480%20390h30v30h-30z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m660%20540h30v90h-30z%22%20fill%3D%22%23524b62%22%20transform%3D%22matrix%280%201%20-1%200%201260%20-90%29%22%2F%3E%3Cpath%20d%3D%22m660%20600h30v90h-30z%22%20fill%3D%22%23524b62%22%20transform%3D%22matrix%280%201%20-1%200%201320%20-30%29%22%2F%3E%3Cpath%20d%3D%22m690%20600h30v30h-30z%22%20fill%3D%22%23524b62%22%20transform%3D%22matrix%280%201%20-1%200%201320%20-90%29%22%2F%3E%3Cpath%20d%3D%22m540%20450h30v30h-30z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m570%20480h30v30h-30z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m600%20510h30v30h-30z%22%20fill%3D%22%23524b62%22%2F%3E%3Cpath%20d%3D%22m630%20540h30v30h-30z%22%20fill%3D%22%23524b62%22%2F%3E%3Cpath%20d%3D%22m600%20450h30v30h-30z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m630%20480h30v30h-30z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m540%20750h30v30h-30z%22%20fill%3D%22%23524b62%22%2F%3E%3Cpath%20d%3D%22m510%20810h30v30h-30z%22%20fill%3D%22%23524b62%22%2F%3E%3Cpath%20d%3D%22m570%20720h30v30h-30z%22%20fill%3D%22%23524b62%22%2F%3E%3Cpath%20d%3D%22m480%20810h30v30h-30z%22%20fill%3D%22%23524b62%22%2F%3E%3Cpath%20d%3D%22m600%20690h30v30h-30z%22%20fill%3D%22%23524b62%22%2F%3E%3Cpath%20d%3D%22m630%20660h30v30h-30z%22%20fill%3D%22%23524b62%22%2F%3E%3Cpath%20d%3D%22m600%20750h30v30h-30z%22%20fill%3D%22%23524b62%22%2F%3E%3Cpath%20d%3D%22m630%20720h30v30h-30z%22%20fill%3D%22%23524b62%22%2F%3E%3Cg%20fill%3D%22%23738794%22%3E%3Cpath%20d%3D%22m300%20540h30v90h-30z%22%20transform%3D%22matrix%280%201%20-1%200%20900%20270%29%22%2F%3E%3Cpath%20d%3D%22m300%20600h30v90h-30z%22%20transform%3D%22matrix%280%201%20-1%200%20960%20330%29%22%2F%3E%3Cpath%20d%3D%22m270%20600h30v30h-30z%22%20transform%3D%22matrix%280%201%20-1%200%20900%20330%29%22%2F%3E%3Cpath%20d%3D%22m420%20450h30v30h-30z%22%20transform%3D%22matrix%28-1%200%200%20-1%20870%20930%29%22%2F%3E%3Cpath%20d%3D%22m390%20480h30v30h-30z%22%20transform%3D%22matrix%28-1%200%200%20-1%20810%20990%29%22%2F%3E%3Cpath%20d%3D%22m360%20510h30v30h-30z%22%20transform%3D%22matrix%28-1%200%200%20-1%20750%201050%29%22%2F%3E%3Cpath%20d%3D%22m330%20540h30v30h-30z%22%20transform%3D%22matrix%28-1%200%200%20-1%20690%201110%29%22%2F%3E%3Cpath%20d%3D%22m360%20450h30v30h-30z%22%20transform%3D%22matrix%28-1%200%200%20-1%20750%20930%29%22%2F%3E%3Cpath%20d%3D%22m330%20480h30v30h-30z%22%20transform%3D%22matrix%28-1%200%200%20-1%20690%20990%29%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22m420%20750h30v30h-30z%22%20fill%3D%22%23524b62%22%20transform%3D%22matrix%28-1%200%200%20-1%20870%201530%29%22%2F%3E%3Cpath%20d%3D%22m390%20720h30v30h-30z%22%20fill%3D%22%23524b62%22%20transform%3D%22matrix%28-1%200%200%20-1%20810%201470%29%22%2F%3E%3Cpath%20d%3D%22m360%20690h30v30h-30z%22%20fill%3D%22%23524b62%22%20transform%3D%22matrix%28-1%200%200%20-1%20750%201410%29%22%2F%3E%3Cpath%20d%3D%22m330%20660h30v30h-30z%22%20fill%3D%22%23738794%22%20transform%3D%22matrix%28-1%200%200%20-1%20690%201350%29%22%2F%3E%3Cpath%20d%3D%22m360%20750h30v30h-30z%22%20fill%3D%22%23524b62%22%20transform%3D%22matrix%28-1%200%200%20-1%20750%201530%29%22%2F%3E%3Cpath%20d%3D%22m330%20720h30v30h-30z%22%20fill%3D%22%23524b62%22%20transform%3D%22matrix%28-1%200%200%20-1%20690%201470%29%22%2F%3E%3Cpath%20d%3D%22m360%20480h30v30h-30z%22%20fill%3D%22%23a8b8c2%22%2F%3E%3Cpath%20d%3D%22m600%20480h30v30h-30z%22%20fill%3D%22%23a8b8c2%22%2F%3E%3Cpath%20d%3D%22m600%20720h30v30h-30z%22%20fill%3D%22%23a8b8c2%22%2F%3E%3Cpath%20d%3D%22m360%20720h30v30h-30z%22%20fill%3D%22%23a8b8c2%22%2F%3E%3Cpath%20d%3D%22m480%20750h30v60h-30z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m510%20720h60v30h-60z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m600%20720h30v30h-30z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m570%20690h30v30h-30z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m600%20630h30v60h-30z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m600%20540h30v60h-30z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m630%20600h60v30h-60z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m420%20720h60v30h-60z%22%20fill%3D%22%23738794%22%2F%3E%3Cpath%20d%3D%22m300%20600h60v30h-60z%22%20fill%3D%22%23c7dbde%22%2F%3E%3Cpath%20d%3D%22m360%20540h30v60h-30z%22%20fill%3D%22%23c7dbde%22%2F%3E%3Cpath%20d%3D%22m360%20630h30v60h-30z%22%20fill%3D%22%23c7dbde%22%2F%3E%3Cpath%20d%3D%22m360%20480h30v30h-30z%22%20fill%3D%22%23c7dbde%22%2F%3E%3Cpath%20d%3D%22m390%20510h30v30h-30z%22%20fill%3D%22%23c7dbde%22%2F%3E%3Cpath%20d%3D%22m420%20480h60v30h-60z%22%20fill%3D%22%23c7dbde%22%2F%3E%3Cpath%20d%3D%22m480%20420h30v60h-30z%22%20fill%3D%22%23c7dbde%22%2F%3E%3Cpath%20d%3D%22m510%20480h60v30h-60z%22%20fill%3D%22%23c7dbde%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22m150%20210h30v30h-30z%22%20fill%3D%22%23e0eded%22%2F%3E%3Cpath%20d%3D%22m270%20210h30v30h-30z%22%20fill%3D%22%23e0eded%22%2F%3E%3Cpath%20d%3D%22m390%20210h30v30h-30z%22%20fill%3D%22%23e0eded%22%2F%3E%3Cpath%20d%3D%22m900%20180h30v480h-30z%22%20fill%3D%22%23738794%22%2F%3E%3C%2Fg%3E%3Cg%20id%3D%22glyph%22%20display%3D%22none%22%3E%3Cpath%20d%3D%22m120%20810v-30h210v30zm540%200h210v-30h-210zm-540-30v-30h-30v30zm750%200h30v-30h-30zm-690-540v-30h-30v30zm90%200h30v-30h-30zm120%200h30v-30h-30zm540-60v480%2090h-30v-90-330h-810v420h-30v-570h30v-30h30v-30h750v30h30v30zm-630%2030v-30h-30v30h-30v30h30v30h30v-30h30v-30zm120%200v-30h-30v30h-30v30h30v30h30v-30h30v-30zm-300%200v30h30v30h30v-30h30v-30h-30v-30h-30v30zm180%20420v-30h60v-60h-30v30h-60v30%2030%2030h60v30h30v-60zm360-120v-30h-30v30zm-30-60h-30v30h30zm60%20150v30h-30v30h60v-30-30-30h-60v30zm-300-150h-30v30h30zm210%2060v-30h-30v30zm-270-30v30h30v-30zm30%20300h30v-30h-30zm-30-60v30h30v-30zm210%2030h30v30h-30v30%2030h-30-30-30v-60h30v30h30v-30h-30v-30h-30v30h-30v-30h-30v-30h30v-30h-30v-60h-30v-30h30v-60h30v-30h60v-30h30v30h60v30h30v-30h30v30h30v30h-30v30h30v30h-30v30h30v30h-30v30h-30v-30h-30v30h-30zm0-90v-90h-90v90zm30%2060v30h30v-30zm30%2060h30v-30h-30zm60-60h-30v30h30zm-180-300h30v60h60v-30h-30v-60h-30-30-30v60h-30v30h60zm-90%2090h-30v30h30zm30%200v-30h-30v30zm-30%20180h-30v30h30z%22%20display%3D%22inline%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+}
+
+/* 中台 */
+.base-console {
+  margin-top: 38rpx;
+  position: relative;
+  padding: 16rpx;
+  border: 2rpx solid rgba(46, 46, 52, 0.22);
+  border-radius: 20rpx;
+  background:
+    linear-gradient(rgba(46, 46, 52, 0.022) 1rpx, transparent 1rpx),
+    linear-gradient(90deg, rgba(46, 46, 52, 0.022) 1rpx, transparent 1rpx),
+    rgba(255, 253, 247, 0.84);
+  background-size: 24rpx 24rpx;
+  box-shadow: 0 16rpx 34rpx rgba(46, 46, 52, 0.065);
+}
+
+.base-console__shell {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16rpx;
+  padding: 22rpx 0 24rpx;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(247, 215, 218, 0.28) 0%, transparent 28%),
+    radial-gradient(circle at 82% 24%, rgba(168, 213, 194, 0.28) 0%, transparent 30%),
+    linear-gradient(180deg, rgba(246, 238, 221, 0.70) 0%, rgba(207, 231, 247, 0.34) 100%);
+  box-shadow:
+    inset 0 0 0 2rpx rgba(46, 46, 52, 0.07),
+    inset 0 2rpx 0 rgba(255, 255, 255, 0.88);
+  border: 0;
+}
+
+.base-console__frame {
+  position: absolute;
+  inset: 10rpx;
+  border-radius: 14rpx;
+  border: 2rpx dashed rgba(46, 46, 52, 0.065);
+  pointer-events: none;
+}
+
+.base-console__frame-inner {
+  position: absolute;
+  inset: 18rpx;
+  border-radius: 10rpx;
+  border: 2rpx solid rgba(46, 46, 52, 0.045);
+  pointer-events: none;
+}
+
+.base-console__halo {
+  position: absolute;
+  border-radius: 999rpx;
+  filter: blur(24rpx);
+  pointer-events: none;
+}
+
+.base-console__halo--left {
+  width: 240rpx;
+  height: 240rpx;
+  left: -80rpx;
+  top: 220rpx;
+  background: radial-gradient(circle, rgba(248, 201, 168, 0.30) 0%, rgba(248, 201, 168, 0) 72%);
+}
+
+.base-console__halo--right {
+  width: 260rpx;
+  height: 260rpx;
+  right: -90rpx;
+  top: 180rpx;
+  background: radial-gradient(circle, rgba(143, 201, 240, 0.24) 0%, rgba(143, 201, 240, 0) 72%);
+}
+
+.base-console__halo--bottom {
+  width: 340rpx;
+  height: 180rpx;
+  left: 50%;
+  bottom: -70rpx;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(46, 46, 52, 0.08) 0%, rgba(46, 46, 52, 0) 72%);
+}
+
+.base-stage {
+  position: relative;
+  margin-top: 2rpx;
+}
+
+.base-color-wall {
+  position: relative;
+  height: 1040rpx;
+  width: 100%;
+}
+
+.base-color-wall__item {
+  box-sizing: border-box;
+  padding: 112rpx 20rpx 276rpx;
+}
+
+.base-swatch-card {
+  position: relative;
+  height: 626rpx;
+  border-radius: 18rpx;
+  border: 3rpx solid #2E2E34;
+  box-sizing: border-box;
+  overflow: hidden;
+  box-shadow:
+    7rpx 7rpx 0 rgba(46, 46, 52, 0.88),
+    inset 0 0 0 4rpx rgba(255, 253, 247, 0.16),
+    inset 0 -14rpx 0 rgba(46, 46, 52, 0.045);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+}
+
+.base-swatch-card__inner {
+  position: absolute;
+  inset: 18rpx;
+  border-radius: 12rpx;
+  border: 2rpx solid rgba(255, 253, 247, 0.18);
+  box-shadow: inset 0 0 0 2rpx rgba(46, 46, 52, 0.045);
+  pointer-events: none;
+}
+
+.base-swatch-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(255, 253, 247, 0.08) 1rpx, transparent 1rpx),
+    linear-gradient(90deg, rgba(255, 253, 247, 0.07) 1rpx, transparent 1rpx);
+  background-size: 22rpx 22rpx;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.base-swatch-card--function {
+  display: flex;
+  align-items: flex-end;
+}
+
+.base-swatch-card--empty {
+  pointer-events: none;
+}
+
+.base-swatch-card--pressed {
+  transform: translateY(9rpx) scale(0.982);
+  box-shadow:
+    1rpx 1rpx 0 #2E2E34,
+    inset 0 8rpx 0 rgba(31, 36, 48, 0.14),
+    inset 0 0 0 4rpx rgba(255, 253, 247, 0.20);
+  opacity: 0.94;
+}
+
+.base-swatch-card__content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 0 36rpx 56rpx;
+  box-sizing: border-box;
+  color: #FFFDF7;
+  text-shadow: 0 2rpx 0 rgba(46, 46, 52, 0.24);
+}
+
+.base-swatch-card__title {
+  font-size: 56rpx;
+  line-height: 1.05;
+  font-weight: 900;
+  color: #FFFDF7;
+}
+
+.base-swatch-card__desc {
+  margin-top: 14rpx;
+  max-width: 520rpx;
+  font-size: 30rpx;
+  line-height: 1.35;
+  font-weight: 700;
+  color: rgba(255, 253, 247, 0.88);
+}
+
+.base-swatch-card__button {
+  margin-top: 118rpx;
+  width: 248rpx;
+  height: 78rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  background: #FFFDF7;
+  box-shadow: 5rpx 5rpx 0 #2E2E34;
+  color: #2E2E34;
+  font-size: 28rpx;
+  line-height: 1;
+  font-weight: 900;
+  text-shadow: none;
+}
+
+.base-swatch-progress {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 154rpx);
+  z-index: 24;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  margin-top: 0;
+  pointer-events: none;
+}
+
+.base-swatch-progress__block {
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 4rpx;
+  border: 2rpx solid rgba(46, 46, 52, 0.38);
+  box-sizing: border-box;
+  opacity: 0.42;
+  box-shadow: inset 0 2rpx 0 rgba(255, 253, 247, 0.22);
+}
+
+.base-swatch-progress__block--active {
+  opacity: 1;
+  border-color: #2E2E34;
+  transform: translateY(-2rpx);
+  box-shadow:
+    3rpx 3rpx 0 #2E2E34,
+    inset 0 2rpx 0 rgba(255, 253, 247, 0.32);
+}
+
+.bottom-space {
+  height: 28rpx;
+}

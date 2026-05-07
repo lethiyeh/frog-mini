@@ -1,0 +1,84 @@
+<view class="page">
+  <fc-header
+    title="支付认证"
+    mode="detail-dark"
+    showBack="{{true}}"
+    background="#141922"
+  />
+
+  <view class="page-body">
+    <view class="status-row">
+      <view class="status-pill">
+        <view class="status-pill__dot"></view>
+        <text class="status-pill__text">PAYMENT VERIFY</text>
+      </view>
+
+      <view class="status-chip">
+        <view class="status-chip__dot"></view>
+        <text class="status-chip__text">{{paymentVerified ? 'READY' : 'VERIFY'}}</text>
+      </view>
+    </view>
+
+    <view class="panel-card">
+      <view class="panel-card__glow"></view>
+
+      <view class="panel-head">
+        <view class="panel-tag">PAYMENT NODE</view>
+
+        <view class="panel-state">
+          <view class="panel-state__dot"></view>
+          <text>{{paymentVerified ? 'ACTIVE' : 'WAITING'}}</text>
+        </view>
+      </view>
+
+      <view class="hero-title">
+        {{paymentVerified ? '支付认证已完成' : '先完成支付认证'}}
+      </view>
+
+      <view class="hero-desc">
+        {{paymentVerified
+          ? '当前账号已具备支付认证状态，可用于后续提现、结算与权限判断。'
+          : '完成支付认证后，后续结算与重要权限才能继续开启。'}}
+      </view>
+
+      <block wx:if="{{paymentVerified}}">
+        <view class="info-box">
+          <view class="info-item">
+            <text class="info-item__label">当前状态</text>
+            <text class="info-item__value">已开通</text>
+          </view>
+
+          <view class="info-item">
+            <text class="info-item__label">认证时间</text>
+            <text class="info-item__value">{{paymentVerifyTime || '刚刚完成'}}</text>
+          </view>
+        </view>
+
+        <button class="main-btn main-btn--light" bindtap="handleResetTap">
+          <text class="btn-main btn-main--dark">重新认证</text>
+          <text class="btn-sub btn-sub--dark">RESET</text>
+        </button>
+      </block>
+
+      <block wx:else>
+        <view class="mini-note">
+          <view class="mini-note__title">认证提示</view>
+          <view class="mini-note__line">当前阶段先做基础认证状态开通。</view>
+          <view class="mini-note__line">后续可继续接入更完整的支付能力校验。</view>
+        </view>
+
+        <view class="agree-row" bindtap="toggleAgree">
+          <view class="agree-box {{agree ? 'checked' : ''}}">
+            <text wx:if="{{agree}}" class="agree-mark">✓</text>
+          </view>
+          <text class="agree-text">我已确认开启支付认证</text>
+        </view>
+
+        <button class="main-btn" bindtap="submitPaymentVerify" loading="{{saving}}">
+          <text class="btn-main">完成支付认证</text>
+          <text class="btn-sub">CONFIRM</text>
+        </button>
+      </block>
+    </view>
+  </view>
+</view>

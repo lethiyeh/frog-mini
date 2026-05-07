@@ -1,0 +1,139 @@
+<view class="verify-page">
+  <fc-header
+    title="核销"
+    mode="detail"
+    showBack="{{true}}"
+    background="transparent"
+  />
+
+  <view class="verify-body">
+    <view class="mode-tabs">
+      <block wx:for="{{modeTabs}}" wx:key="key">
+        <view
+          class="mode-tab {{currentMode === item.key ? 'mode-tab--active' : ''}}"
+          data-mode="{{item.key}}"
+          bindtap="switchMode"
+        >
+          {{item.text}}
+          <text wx:if="{{item.key === 'user' && userPendingCountText}}" class="mode-tab__badge">
+            {{userPendingCountText}}
+          </text>
+          <text wx:if="{{item.key === 'merchant' && merchantPendingCountText}}" class="mode-tab__badge">
+            {{merchantPendingCountText}}
+          </text>
+        </view>
+      </block>
+    </view>
+
+    <view wx:if="{{currentMode === 'user'}}">
+      <view class="hero-card">
+        <view class="hero-mark">MY VERIFY LIST</view>
+        <view class="hero-title">我的待核销</view>
+        <view class="hero-desc">
+          {{userPendingCount > 0 ? ('你还有 ' + userPendingCountText + ' 单待核销') : '你当前没有待核销订单'}}
+        </view>
+      </view>
+
+      <view wx:if="{{userPendingList.length > 0}}" class="pending-list">
+        <block wx:for="{{userPendingList}}" wx:key="id">
+          <view class="pending-card" data-id="{{item.id}}" bindtap="openUserVerifyVoucher">
+            <view class="pending-card__main">
+              <view class="pending-card__title">{{item.title}}</view>
+              <view class="pending-card__shop">{{item.shopName}}</view>
+              <view class="pending-card__meta">有效期：{{item.expireText}}</view>
+            </view>
+            <view class="pending-card__action">出示核销码</view>
+          </view>
+        </block>
+      </view>
+
+      <view wx:else class="empty-card">
+        <view class="empty-card__title">暂时没有待核销内容</view>
+        <view class="empty-card__desc">等你买了需要到店使用的商品，这里就会显示出来。</view>
+      </view>
+    </view>
+
+    <view wx:if="{{currentMode === 'merchant'}}">
+      <view class="hero-card">
+        <view class="hero-mark">VERIFY CENTER</view>
+        <view class="hero-title">扫码核销</view>
+        <view class="hero-desc">
+          {{merchantPendingCount > 0 ? ('当前还有 ' + merchantPendingCountText + ' 单待核销') : '当前没有待核销订单'}}
+        </view>
+
+        <button class="scan-btn" bindtap="handleScanTap">开始扫码</button>
+      </view>
+
+      <view wx:if="{{merchantPendingList.length > 0}}" class="pending-list">
+        <block wx:for="{{merchantPendingList}}" wx:key="id">
+          <view class="pending-card" data-id="{{item.id}}" bindtap="openMerchantVerifyOrder">
+            <view class="pending-card__main">
+              <view class="pending-card__title">{{item.title}}</view>
+              <view class="pending-card__shop">{{item.shopName}}</view>
+              <view class="pending-card__meta">订单号：{{item.orderNo}} · {{item.expireText}}</view>
+            </view>
+            <view class="pending-card__action">查看订单</view>
+          </view>
+        </block>
+      </view>
+
+      <view wx:else class="empty-card">
+        <view class="empty-card__title">当前没有待核销订单</view>
+        <view class="empty-card__desc">顾客下单了需要到店核销的商品后，这里就会显示出来。</view>
+      </view>
+
+      <view class="info-card">
+        <view class="info-card__mark">HOW IT WORKS</view>
+        <view class="info-card__title">核销说明</view>
+
+        <view class="rule-list">
+          <view class="rule-row">
+            <view class="rule-dot"></view>
+            <view class="rule-text">顾客出示核销码后，再由商家扫码</view>
+          </view>
+
+          <view class="rule-row">
+            <view class="rule-dot"></view>
+            <view class="rule-text">扫码成功后，系统会自动校验订单归属和状态</view>
+          </view>
+
+          <view class="rule-row">
+            <view class="rule-dot"></view>
+            <view class="rule-text">已核销、已退款、已过期、非本店订单都会被拦截</view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{resultVisible}}" class="result-card result-card--{{resultTone}}">
+        <view class="result-card__mark">VERIFY RESULT</view>
+        <view class="result-card__title">{{resultTitle}}</view>
+        <view class="result-card__desc">{{resultDesc}}</view>
+
+        <view wx:if="{{resultOrderNo || resultGoodsTitle || resultShopName}}" class="result-detail">
+          <view wx:if="{{resultOrderNo}}" class="result-detail__row">
+            <view class="result-detail__label">订单号</view>
+            <view class="result-detail__value">{{resultOrderNo}}</view>
+          </view>
+
+          <view wx:if="{{resultGoodsTitle}}" class="result-detail__row">
+            <view class="result-detail__label">商品</view>
+            <view class="result-detail__value">{{resultGoodsTitle}}</view>
+          </view>
+
+          <view wx:if="{{resultShopName}}" class="result-detail__row">
+            <view class="result-detail__label">店铺</view>
+            <view class="result-detail__value">{{resultShopName}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{lastCode}}" class="result-card">
+        <view class="result-card__mark">LAST CODE</view>
+        <view class="result-card__title">最近一次扫码</view>
+        <view class="result-card__code">{{lastCode}}</view>
+      </view>
+    </view>
+
+    <view class="bottom-space"></view>
+  </view>
+</view>

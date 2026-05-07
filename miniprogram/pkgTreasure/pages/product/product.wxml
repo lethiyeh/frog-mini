@@ -1,0 +1,118 @@
+<view class="page">
+  <fc-header
+    title="宝藏详情"
+    mode="detail"
+    showBack="{{true}}"
+    background="transparent"
+  />
+
+  <scroll-view scroll-y class="page-scroll">
+    <view class="page-body">
+      <block wx:if="{{product}}">
+        <image
+          class="product-image"
+          src="{{product.image}}"
+          mode="aspectFill"
+        />
+
+        <view class="product-card">
+          <view class="shop-chip">{{product.shopName}}</view>
+
+          <view class="product-title">
+            {{product.title}}
+          </view>
+
+          <view class="product-desc">
+            {{product.desc}}
+          </view>
+
+          <view class="product-price">
+            ¥{{product.price}}
+          </view>
+        </view>
+
+        <view style="margin-top: 24rpx; background: #ffffff; border-radius: 30rpx; padding: 28rpx 24rpx; box-shadow: 0 10rpx 28rpx rgba(31,34,39,0.06);">
+          <view style="display: flex; align-items: flex-start; justify-content: space-between; gap: 20rpx;">
+            <view style="flex: 1; min-width: 0;">
+              <view style="font-size: 34rpx; font-weight: 700; color: #1f2227; line-height: 1.3;">
+                信任记录
+              </view>
+
+              <view style="margin-top: 8rpx; font-size: 24rpx; color: #7b818a; line-height: 1.5;">
+                {{product.sampleTip}}
+              </view>
+            </view>
+
+            <view
+              style="flex-shrink: 0; padding: 10rpx 18rpx; border-radius: 999rpx; font-size: 24rpx; font-weight: 700; background: {{product.trustToneBg}}; color: {{product.trustToneText}};"
+            >
+              {{product.trustStatusLabel}}
+            </view>
+          </view>
+
+          <view style="margin-top: 22rpx; font-size: 30rpx; font-weight: 700; color: #1f2227; line-height: 1.5;">
+            {{product.trustSummary}}
+          </view>
+
+          <view style="margin-top: 18rpx; display: flex; flex-wrap: wrap; gap: 12rpx;">
+            <view
+              wx:for="{{product.summaryBadges}}"
+              wx:key="*this"
+              style="padding: 12rpx 18rpx; border-radius: 999rpx; background: #f4f6f8; color: #4b525b; font-size: 24rpx; line-height: 1.2;"
+            >
+              {{item}}
+            </view>
+          </view>
+
+          <view style="margin-top: 26rpx; padding: 20rpx; border-radius: 24rpx; background: #f8faf9;">
+            <view style="font-size: 28rpx; font-weight: 700; color: #1f2227; line-height: 1.3;">
+              最近的真实判断
+            </view>
+
+            <block wx:if="{{product.recentReviews && product.recentReviews.length > 0}}">
+              <view
+                wx:for="{{product.recentReviews}}"
+                wx:key="id"
+                style="margin-top: 18rpx; padding-top: 18rpx; border-top: 2rpx solid rgba(31,34,39,0.06);"
+              >
+                <view style="display: flex; align-items: center; justify-content: space-between; gap: 12rpx;">
+                  <view style="font-size: 26rpx; font-weight: 700; color: #1f2227; line-height: 1.3;">
+                    {{item.levelLabel}}
+                  </view>
+
+                  <view style="font-size: 22rpx; color: #8a9099; line-height: 1.2;">
+                    {{item.timeText}}
+                  </view>
+                </view>
+
+                <view style="margin-top: 10rpx; font-size: 24rpx; color: #5d646d; line-height: 1.7;">
+                  {{item.comment}}
+                </view>
+              </view>
+            </block>
+
+            <view
+              wx:else
+              style="margin-top: 18rpx; font-size: 24rpx; color: #7b818a; line-height: 1.7;"
+            >
+              这件宝物还在等第一批完成体验的人留下判断。
+            </view>
+          </view>
+        </view>
+
+        <view class="buy-btn" bindtap="buyProduct">
+          立即购买
+        </view>
+      </block>
+
+      <view
+        wx:else
+        style="margin-top: 60rpx; background: #ffffff; border-radius: 30rpx; padding: 40rpx 28rpx; text-align: center; color: #7b818a; font-size: 28rpx; line-height: 1.6;"
+      >
+        这件商品暂时没有找到。
+      </view>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+</view>

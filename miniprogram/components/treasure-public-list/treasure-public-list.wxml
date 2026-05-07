@@ -1,0 +1,74 @@
+<view class="public-module">
+  <view
+    class="section-head section-head--link"
+    bindtap="handleTop100Tap"
+    hover-class="section-head--pressed"
+    hover-start-time="0"
+    hover-stay-time="100"
+  >
+    <view class="section-title">TOP100</view>
+
+    <view class="section-enter-wrap">
+      <view class="section-enter">
+        <text class="section-enter-text">查看全部</text>
+        <text class="section-enter-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="public-list">
+    <block wx:for="{{previewList}}" wx:key="key">
+      <view
+        class="feed-card feed-card--{{item.tone}}"
+        bindtap="handlePreviewTap"
+        data-item="{{item}}"
+        hover-class="feed-card--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="feed-head">
+          <view class="feed-shop">
+            <view class="feed-logo">{{item.logoText}}</view>
+
+            <view class="feed-shop-meta">
+              <view class="feed-shop-row">
+                <text class="feed-shop-name">{{item.shopName}}</text>
+              </view>
+              <text class="feed-shop-desc">{{item.shopDesc}}</text>
+            </view>
+          </view>
+
+          <view class="feed-rank">TOP {{item.rank}}</view>
+        </view>
+
+        <view class="feed-cover">
+          <view class="feed-cover-grid"></view>
+          <view class="feed-cover-glow"></view>
+
+          <text class="feed-cover-number">{{item.rank}}</text>
+          <view class="feed-cover-title">{{item.coverTitle}}</view>
+        </view>
+
+        <view class="feed-info">
+          <view class="feed-title">{{item.title}}</view>
+          <view class="feed-desc">{{item.desc}}</view>
+
+          <view class="feed-stats">
+            <view class="feed-stat">
+              <text class="feed-stat-value">{{item.recommendCount}}</text>
+              <text class="feed-stat-label">推荐</text>
+            </view>
+            <view class="feed-stat">
+              <text class="feed-stat-value">{{item.reviewCount}}</text>
+              <text class="feed-stat-label">评价</text>
+            </view>
+            <view class="feed-stat">
+              <text class="feed-stat-value">{{item.todayCount}}</text>
+              <text class="feed-stat-label">今日</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

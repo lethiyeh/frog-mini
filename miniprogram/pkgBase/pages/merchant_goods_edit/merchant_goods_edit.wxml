@@ -1,0 +1,131 @@
+<view class="merchant-page">
+  <view class="merchant-header">
+    <view class="merchant-title">编辑商品</view>
+    <view class="merchant-desc">当前商品 ID：{{goodsId || "demo"}} · 审核状态：{{goodsStatusLabel}}</view>
+  </view>
+
+  <view class="form-panel">
+    <view class="form-field">
+      <view class="form-label">商品名称</view>
+      <input
+        class="form-input"
+        value="{{form.name}}"
+        placeholder="请输入商品名称"
+        data-field="name"
+        bindinput="handleInput"
+      />
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">价格</view>
+      <input
+        class="form-input"
+        value="{{form.price}}"
+        type="digit"
+        placeholder="请输入价格"
+        data-field="price"
+        bindinput="handleInput"
+      />
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">库存</view>
+      <input
+        class="form-input"
+        value="{{form.stock}}"
+        type="number"
+        placeholder="请输入库存"
+        data-field="stock"
+        bindinput="handleInput"
+      />
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">分类</view>
+      <picker mode="selector" range="{{categoryOptions}}" value="{{categoryIndex}}" bindchange="handleCategoryChange">
+        <view class="form-picker">{{form.category}}</view>
+      </picker>
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">商品图</view>
+      <view class="image-grid">
+        <view class="image-cell" wx:for="{{form.imageUrls}}" wx:key="*this">
+          <image class="image-cell__img" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="chooseMainImage" />
+          <view wx:if="{{index == 0}}" class="image-cell__tag">主图</view>
+          <button class="image-cell__remove" data-index="{{index}}" bindtap="removeImage">删除</button>
+        </view>
+        <view wx:if="{{form.imageUrls.length < 5}}" class="image-cell image-cell--add" bindtap="chooseGoodsImages">
+          <view>上传商品图</view>
+          <view class="image-cell__hint">1~5 张</view>
+        </view>
+      </view>
+      <view class="field-hint">每张商品图都会先裁剪为正方形，第 1 张作为主图。</view>
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">可见范围</view>
+      <picker mode="selector" range="{{visibilityOptions}}" range-key="label" value="{{visibilityIndex}}" bindchange="handleVisibilityChange">
+        <view class="form-picker">{{visibilityLabel}}</view>
+      </picker>
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">发货方式</view>
+      <picker mode="selector" range="{{deliveryTypeOptions}}" range-key="label" value="{{deliveryTypeIndex}}" bindchange="handleDeliveryTypeChange">
+        <view class="form-picker">{{deliveryTypeLabel}}</view>
+      </picker>
+    </view>
+
+    <view class="form-field" wx:if="{{form.deliveryType === 'express'}}">
+      <view class="form-label">发货地区</view>
+      <input
+        class="form-input"
+        value="{{form.shippingRegion}}"
+        placeholder="请输入发货地区 / 快递范围"
+        data-field="shippingRegion"
+        bindinput="handleInput"
+      />
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">奖励类型</view>
+      <picker mode="selector" range="{{rewardTypeOptions}}" range-key="label" value="{{rewardTypeIndex}}" bindchange="handleRewardTypeChange">
+        <view class="form-picker">{{rewardTypeLabel}}</view>
+      </picker>
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">奖励金额</view>
+      <view class="input-with-suffix">
+      <input
+        class="form-input input-with-suffix__input"
+        value="{{form.bonusAmount}}"
+        type="digit"
+        placeholder="不设置奖励金额不能上架"
+        data-field="bonusAmount"
+        bindinput="handleInput"
+      />
+        <view class="input-with-suffix__suffix">{{rewardSuffix}}</view>
+      </view>
+    </view>
+
+    <view class="form-field">
+      <view class="form-label">简介</view>
+      <textarea
+        class="form-textarea"
+        value="{{form.intro}}"
+        placeholder="请输入商品简介"
+        data-field="intro"
+        bindinput="handleInput"
+      />
+    </view>
+  </view>
+
+  <button class="merchant-button merchant-button--secondary" bindtap="handleSaveDraft">保存草稿</button>
+  <button class="merchant-button" bindtap="handleSubmitReview">提交系统校验</button>
+  <button class="merchant-button merchant-button--secondary" bindtap="handleReviewStatus">查看审核状态</button>
+  <button class="merchant-button merchant-button--secondary" bindtap="handleBackToList">返回商品列表</button>
+  <button class="merchant-button merchant-button--secondary" bindtap="handleBackToWarehouse">返回仓库商品</button>
+  <button class="merchant-button merchant-button--danger" bindtap="handleDelete">删除</button>
+</view>

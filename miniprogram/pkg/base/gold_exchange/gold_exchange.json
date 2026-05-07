@@ -1,0 +1,8 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "fc-header": "/components/fc-header/fc-header",
+    "section-head": "/components/section-head/section-head",
+    "exchange-goods-card": "/components/exchange-goods-card/exchange-goods-card"
+  }
+}

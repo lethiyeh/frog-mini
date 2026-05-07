@@ -1,0 +1,94 @@
+<view class="page">
+  <view class="bg-grid">
+    <view class="pixel p1"></view>
+    <view class="pixel p2"></view>
+    <view class="pixel p3"></view>
+    <view class="pixel p4"></view>
+    <view class="line lx1"></view>
+    <view class="ring r1"></view>
+  </view>
+
+  <view class="safe-top"></view>
+
+  <view class="nav">
+    <view
+      class="back"
+      bindtap="goBack"
+      hover-class="back--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      返回
+    </view>
+    <view class="nav-space"></view>
+  </view>
+
+  <view class="signal-row">
+    <view class="signal-bar">
+      <view class="signal-dot"></view>
+      <text class="signal-text">HUNTER JOIN</text>
+    </view>
+
+    <view class="signal-chip">
+      <view class="chip-dot"></view>
+      <text>READY</text>
+    </view>
+  </view>
+
+  <view class="panel-shell">
+    <view class="shell-corner tl"></view>
+    <view class="shell-corner tr"></view>
+    <view class="shell-corner bl"></view>
+    <view class="shell-corner br"></view>
+
+    <view class="panel-card">
+      <view class="panel-head">
+        <view class="panel-tag">HUNTER NODE</view>
+      </view>
+
+      <view class="hero-title">加入寻宝猎人</view>
+      <view class="hero-desc">看懂规则，点头加入。</view>
+
+      <view class="rule-section">
+        <view class="rule-title">你要做什么</view>
+        <view class="rule-list">
+          <view class="rule-item">真实购买</view>
+          <view class="rule-item">真实体验</view>
+          <view class="rule-item">真实评价</view>
+          <view class="rule-item long">愿意帮助值得推荐的宝藏商家做真实推荐</view>
+        </view>
+      </view>
+
+      <view class="rule-section">
+        <view class="rule-title">你会得到什么</view>
+        <view class="rule-list">
+          <view class="rule-item">真实奖励</view>
+          <view class="rule-item">特殊身份</view>
+          <view class="rule-item">现在不告诉你</view>
+        </view>
+      </view>
+
+      <view class="warn-card">
+        <view class="warn-title">警告</view>
+        <view class="warn-text">乱搞会被青蛙丢进小黑屋，甚至被驱逐……</view>
+      </view>
+
+      <view class="agree-row" bindtap="toggleAgree">
+        <view class="agree-box {{agree ? 'checked' : ''}}">
+          <text wx:if="{{agree}}" class="agree-mark">✓</text>
+        </view>
+        <text class="agree-text">我看懂了，也愿意按猎人规则来。</text>
+      </view>
+
+      <button class="main-btn" bindtap="joinHunter">
+        <text class="btn-main">加入猎人</text>
+        <text class="btn-sub">JOIN</text>
+      </button>
+
+      <view class="sub-actions">
+        <view class="sub-link" bindtap="goBack">再想想</view>
+        <view class="sub-link highlight" bindtap="openHunterRules">查看完整寻宝猎人规则</view>
+      </view>
+    </view>
+  </view>
+</view>

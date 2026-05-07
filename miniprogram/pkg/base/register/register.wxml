@@ -1,0 +1,95 @@
+<view class="page">
+  <view class="bg-grid">
+    <view class="pixel p1"></view>
+    <view class="pixel p2"></view>
+    <view class="pixel p3"></view>
+    <view class="pixel p4"></view>
+    <view class="pixel p5"></view>
+
+    <view class="line lx1"></view>
+    <view class="line ly1"></view>
+
+    <view class="ring r1"></view>
+    <view class="ring r2"></view>
+  </view>
+
+  <fc-header
+    mode="detail"
+    title=""
+    background="transparent"
+    showBack="{{true}}"
+  />
+
+  <view class="page-body">
+    <view class="entry-badge">
+      <view class="entry-badge-dot"></view>
+      <text>FROG COMM TERMINAL</text>
+    </view>
+
+    <view class="hero-block">
+      <view class="hero-chip">NODE REGISTER</view>
+      <view class="hero-title">设置你的代号</view>
+    </view>
+
+    <view wx:if="{{inviterName}}" class="invite-info">
+      你正在通过 {{inviterName}} 的邀请加入
+    </view>
+
+    <view class="input-panel">
+      <view class="input-shell">
+        <input
+          class="nickname-input"
+          placeholder="输入你的代号"
+          placeholder-class="placeholder"
+          value="{{nickname}}"
+          bindinput="onInput"
+        />
+      </view>
+    </view>
+
+    <view class="agree-row" bindtap="toggleAgree">
+      <view class="agree-box {{agreeChecked ? 'checked' : ''}}">
+        <text class="agree-tick" wx:if="{{agreeChecked}}">✓</text>
+      </view>
+      <view class="agree-content">
+        <text class="agree-text">我已阅读并同意</text>
+        <text class="rules-link" catchtap="openRules">《社群规则》</text>
+      </view>
+    </view>
+
+    <view class="action-zone">
+      <button class="join-btn" bindtap="submitRegister" loading="{{loading}}">
+        确认加入
+      </button>
+    </view>
+
+    <view class="whisper-card">
+      <view class="frame-corner tl"></view>
+      <view class="frame-corner tr"></view>
+      <view class="frame-corner bl"></view>
+      <view class="frame-corner br"></view>
+
+      <view class="card-grid"></view>
+
+      <view class="whisper-head">
+        <view class="whisper-avatar-wrap">
+          <image
+            class="whisper-avatar"
+            src="cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/avatars/plain/charlie.png"
+            mode="aspectFit"
+          />
+        </view>
+
+        <view class="whisper-title-wrap">
+          <view class="whisper-title-row">
+            <text class="whisper-name">Charles 的悄悄话</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="whisper-copy">
+        <text>记住，这个世界所有的称呼都是唯一的。</text>
+      </view>
+    </view>
+  </view>
+</view>

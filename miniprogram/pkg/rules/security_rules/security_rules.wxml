@@ -1,0 +1,61 @@
+<view class="page">
+  <fc-header
+    title="安全规则"
+    mode="detail-dark"
+    showBack="{{true}}"
+    background="#141922"
+  />
+
+  <view class="page-body">
+    <view class="status-row">
+      <view class="status-pill">
+        <view class="status-pill__dot"></view>
+        <text class="status-pill__text">SECURITY RULES</text>
+      </view>
+
+      <view class="status-chip">
+        <view class="status-chip__dot"></view>
+        <text class="status-chip__text">RULEBOOK</text>
+      </view>
+    </view>
+
+    <view class="panel-card">
+      <view class="panel-card__glow"></view>
+
+      <view class="panel-head">
+        <view class="panel-tag">RULE NODE</view>
+
+        <view class="panel-state">
+          <view class="panel-state__dot"></view>
+          <text>ACTIVE</text>
+        </view>
+      </view>
+
+      <view class="hero-title">重要认证规则</view>
+      <view class="hero-desc">这里记录实名认证、银行卡认证、支付认证和资料变更的基础规则。</view>
+
+      <view class="rule-list">
+        <block wx:for="{{ruleCards}}" wx:key="key">
+          <view class="rule-card">
+            <view class="rule-card__top" data-key="{{item.key}}" bindtap="toggleRuleCard">
+              <view class="rule-card__left">
+                <view class="rule-card__mark">{{item.mark}}</view>
+                <view class="rule-card__title">{{item.title}}</view>
+              </view>
+
+              <view class="rule-card__arrow">
+                {{activeRuleKey === item.key ? '－' : '＋'}}
+              </view>
+            </view>
+
+            <view wx:if="{{activeRuleKey === item.key}}" class="rule-card__body">
+              <view wx:for="{{item.lines}}" wx:key="index" class="rule-card__line">
+                {{item}}
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+  </view>
+</view>

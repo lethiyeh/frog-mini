@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "backgroundColor": "#05070b",
+  "backgroundColorTop": "#05070b",
+  "backgroundColorBottom": "#05070b",
+  "usingComponents": {
+    "fc-header": "/components/fc-header/fc-header"
+  }
+}

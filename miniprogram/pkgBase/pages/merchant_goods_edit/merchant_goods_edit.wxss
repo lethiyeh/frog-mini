@@ -1,0 +1,194 @@
+.merchant-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 48rpx 32rpx;
+  background: #f7f8fa;
+  color: #2E2E34;
+}
+
+.merchant-header {
+  margin-bottom: 28rpx;
+}
+
+.merchant-title {
+  font-size: 42rpx;
+  font-weight: 700;
+}
+
+.merchant-desc {
+  margin-top: 12rpx;
+  font-size: 28rpx;
+  line-height: 1.6;
+  color: #667085;
+}
+
+.form-panel {
+  box-sizing: border-box;
+  padding: 28rpx;
+  border-radius: 8rpx;
+  background: #ffffff;
+}
+
+.form-field {
+  margin-bottom: 26rpx;
+}
+
+.form-field:last-child {
+  margin-bottom: 0;
+}
+
+.form-label {
+  margin-bottom: 12rpx;
+  font-size: 26rpx;
+  color: #344054;
+}
+
+.form-input,
+.form-textarea,
+.form-picker {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1rpx solid #d0d5dd;
+  border-radius: 8rpx;
+  background: #ffffff;
+  font-size: 28rpx;
+}
+
+.form-input,
+.form-picker {
+  height: 84rpx;
+  padding: 0 22rpx;
+}
+
+.form-picker {
+  line-height: 84rpx;
+  color: #2E2E34;
+}
+
+.form-picker--stacked {
+  margin-bottom: 16rpx;
+}
+
+.form-textarea {
+  min-height: 180rpx;
+  padding: 20rpx 22rpx;
+}
+
+.image-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.image-cell {
+  position: relative;
+  width: 180rpx;
+  height: 180rpx;
+  border: 1rpx solid #d0d5dd;
+  border-radius: 8rpx;
+  overflow: hidden;
+  background: #f2f4f7;
+}
+
+.image-cell__img {
+  width: 100%;
+  height: 100%;
+}
+
+.image-cell--add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 26rpx;
+  line-height: 1.5;
+  color: #667085;
+}
+
+.image-cell__hint {
+  font-size: 22rpx;
+}
+
+.image-cell__tag {
+  position: absolute;
+  left: 8rpx;
+  top: 8rpx;
+  padding: 4rpx 10rpx;
+  border-radius: 8rpx;
+  background: rgba(32, 33, 36, 0.72);
+  color: #ffffff;
+  font-size: 22rpx;
+}
+
+.image-cell__remove {
+  position: absolute;
+  right: 8rpx;
+  bottom: 8rpx;
+  min-width: 76rpx;
+  height: 44rpx;
+  line-height: 44rpx;
+  padding: 0 10rpx;
+  border-radius: 8rpx;
+  background: rgba(255, 255, 255, 0.88);
+  color: #2E2E34;
+  font-size: 22rpx;
+}
+
+.field-hint {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #667085;
+}
+
+.input-with-suffix {
+  position: relative;
+}
+
+.input-with-suffix__input {
+  padding-right: 88rpx;
+}
+
+.input-with-suffix__suffix {
+  position: absolute;
+  right: 22rpx;
+  top: 0;
+  height: 84rpx;
+  line-height: 84rpx;
+  font-size: 28rpx;
+  color: #667085;
+}
+
+.form-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 84rpx;
+  box-sizing: border-box;
+  padding: 0 22rpx;
+  border: 1rpx solid #d0d5dd;
+  border-radius: 8rpx;
+  background: #ffffff;
+  font-size: 28rpx;
+}
+
+.merchant-button {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  margin-top: 28rpx;
+  border-radius: 8rpx;
+  background: #2E2E34;
+  color: #ffffff;
+  font-size: 30rpx;
+}
+
+.merchant-button--secondary {
+  background: #edf1f7;
+  color: #2E2E34;
+}
+
+.merchant-button--danger {
+  background: #fff1f0;
+  color: #b42318;
+}

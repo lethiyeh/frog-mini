@@ -1,0 +1,98 @@
+<view class="page">
+  <view class="bg-grid"></view>
+
+  <view class="nav" style="height: {{navTotalHeight}}px; padding-top: {{navTop}}px;">
+    <view class="nav-inner" style="height: {{navHeight}}px;">
+      <view
+        class="back-btn"
+        style="width: {{navHeight}}px; height: {{navHeight}}px;"
+        bindtap="goBack"
+        hover-class="back-btn--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="back-arrow"></view>
+      </view>
+      <view class="title">选择头像</view>
+      <view class="nav-space"></view>
+    </view>
+  </view>
+
+  <view class="page-content" style="padding-top: {{contentTop}}px;">
+    <view class="section-head">
+      <view class="section-tag">YOUR AVATAR</view>
+      <view class="section-title">你的头像</view>
+    </view>
+
+    <view class="top-row">
+      <view
+        class="type-card"
+        bindtap="selectDefault"
+        hover-class="type-card--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="type-panel {{selectedAvatar === 'default' ? 'selected' : ''}}" style="background: {{defaultAvatarColor}};">
+          <text class="default-letter">{{firstLetter}}</text>
+        </view>
+        <view class="type-title">默认头像</view>
+        <view class="type-desc">名字首字头像</view>
+      </view>
+
+      <view
+        class="type-card"
+        bindtap="selectLocked"
+        hover-class="type-card--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="type-panel locked-panel">
+          <view class="lock-wrap">
+            <text class="lock-icon">🔒</text>
+            <text class="lock-text">未开启</text>
+          </view>
+        </view>
+        <view class="type-title muted">自定义头像</view>
+        <view class="type-desc">以后再开</view>
+      </view>
+    </view>
+
+    <view class="section-head role-head">
+      <view class="section-tag">OG ROLE AVATARS</view>
+      <view class="section-title">OG 角色头像</view>
+    </view>
+
+    <view class="role-grid">
+      <block wx:for="{{roleCards}}" wx:key="key">
+        <view
+          class="role-card {{selectedAvatar === item.key ? 'active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="selectRole"
+          hover-class="role-card--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="role-visual">
+            <image class="frog-image" src="{{item.image}}" mode="aspectFit"></image>
+          </view>
+
+          <view class="role-info">
+            <view class="name-row">
+              <text class="role-name">{{item.title}}</text>
+            </view>
+            <view class="role-eng">{{item.eng}}</view>
+            <view class="role-desc">{{item.desc}}</view>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <button
+      class="main-btn"
+      bindtap="confirmSelection"
+      hover-class="main-btn--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >确认选择</button>
+  </view>
+</view>

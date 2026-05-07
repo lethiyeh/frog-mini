@@ -1,0 +1,12 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "fc-header": "/components/fc-header/fc-header",
+    "task-tabs": "/components/task-tabs/index",
+    "task-list": "/components/task-list/index",
+    "fc-loading": "/components/fc-loading/index",
+    "task-guide-banner": "/components/task-guide-banner/index",
+    "newbie-task-list": "/components/task-newbie-list/index",
+    "newbie-guide-modal": "/components/task-newbie-guide-modal/index"
+  }
+}

@@ -1,0 +1,84 @@
+.page {
+  min-height: 100vh;
+  background: #f3f5f2;
+}
+
+.page-scroll {
+  height: calc(100vh - 88rpx);
+}
+
+.page-body {
+  padding: 22rpx 24rpx 140rpx;
+  box-sizing: border-box;
+}
+
+.detail-card {
+  padding: 24rpx 24rpx 28rpx;
+  border: 4rpx solid #dbe5dd;
+  border-radius: 24rpx;
+  background: #ffffff;
+  box-shadow:
+    0 10rpx 0 #d5ded7,
+    inset 0 2rpx 0 rgba(255, 255, 255, 0.88);
+  box-sizing: border-box;
+}
+
+.detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.detail-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40rpx;
+  padding: 0 14rpx;
+  border-radius: 12rpx;
+  box-sizing: border-box;
+  font-size: 20rpx;
+  font-weight: 900;
+}
+
+.badge-system {
+  background: #8f6bff;
+  color: #ffffff;
+}
+
+.badge-merchant {
+  background: #2f9f88;
+  color: #ffffff;
+}
+
+.badge-social {
+  background: #1cb0f6;
+  color: #ffffff;
+}
+
+.badge-group {
+  background: #ff6b6b;
+  color: #ffffff;
+}
+
+.detail-time {
+  font-size: 22rpx;
+  color: #98a4a9;
+  font-weight: 700;
+}
+
+.detail-title {
+  margin-top: 20rpx;
+  font-size: 40rpx;
+  line-height: 1.28;
+  font-weight: 900;
+  color: #2E2E34;
+}
+
+.detail-desc {
+  margin-top: 16rpx;
+  font-size: 28rpx;
+  line-height: 1.72;
+  color: #6f7f84;
+  font-weight: 700;
+}

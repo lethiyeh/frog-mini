@@ -1,0 +1,41 @@
+.field-block {
+  margin-bottom: 30rpx;
+}
+
+.field-block:last-child {
+  margin-bottom: 0;
+}
+
+.field-label {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #2E2E34;
+  margin-bottom: 14rpx;
+}
+
+.field-input,
+.field-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 24rpx;
+  background: #f8fafc;
+  border: 2rpx solid #edf1f5;
+  color: #2E2E34;
+  font-size: 28rpx;
+  padding: 0 24rpx;
+}
+
+.field-input {
+  height: 92rpx;
+  line-height: 92rpx;
+}
+
+.field-textarea {
+  min-height: 180rpx;
+  padding-top: 22rpx;
+  padding-bottom: 22rpx;
+}
+
+.field-placeholder {
+  color: #9ca3af;
+}

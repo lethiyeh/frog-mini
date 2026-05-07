@@ -1,0 +1,40 @@
+page {
+  background: #eef3ea;
+}
+
+.bridge-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle at top center, rgba(31, 173, 131, 0.06) 0%, transparent 36%),
+    linear-gradient(180deg, #f5f8f2 0%, #eef3ea 58%, #e7eee1 100%);
+}
+
+.bridge-box {
+  width: 100%;
+  max-width: 620rpx;
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 40rpx 32rpx;
+  box-sizing: border-box;
+  box-shadow: 0 16rpx 30rpx rgba(39, 56, 32, 0.08);
+  text-align: center;
+}
+
+.bridge-title {
+  font-size: 36rpx;
+  line-height: 46rpx;
+  font-weight: 700;
+  color: #2E2E34;
+  margin-bottom: 14rpx;
+}
+
+.bridge-desc {
+  font-size: 28rpx;
+  line-height: 42rpx;
+  color: #6e796d;
+}

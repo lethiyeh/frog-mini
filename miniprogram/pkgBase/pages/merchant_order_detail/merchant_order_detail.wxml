@@ -1,0 +1,37 @@
+<view class="merchant-page">
+  <view class="merchant-header">
+    <view class="merchant-title">订单详情</view>
+    <view class="merchant-desc">第一批只展示占位详情，不接退款、核销或正式订单动作。</view>
+  </view>
+
+  <view class="detail-panel">
+    <view class="detail-row">
+      <view class="detail-label">订单编号</view>
+      <view class="detail-value">{{order.orderNo}}</view>
+    </view>
+    <view class="detail-row">
+      <view class="detail-label">商品名称</view>
+      <view class="detail-value">{{order.goodsName}}</view>
+    </view>
+    <view class="detail-row">
+      <view class="detail-label">买家名称</view>
+      <view class="detail-value">{{order.buyerName}}</view>
+    </view>
+    <view class="detail-row">
+      <view class="detail-label">订单状态</view>
+      <view class="detail-value">{{order.status}}</view>
+    </view>
+    <view class="detail-row">
+      <view class="detail-label">金额</view>
+      <view class="detail-value">¥{{order.amount}}</view>
+    </view>
+    <view class="detail-row">
+      <view class="detail-label">下单时间</view>
+      <view class="detail-value">{{order.orderTime}}</view>
+    </view>
+  </view>
+
+  <button class="merchant-button" bindtap="handleContactBuyer">联系买家</button>
+  <button class="merchant-button merchant-button--secondary" bindtap="handleMarkDone">标记已处理</button>
+  <button class="merchant-button merchant-button--secondary" bindtap="handleBackToOrders">返回订单列表</button>
+</view>

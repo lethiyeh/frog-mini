@@ -1,0 +1,172 @@
+<view class="store-settings-page">
+  <merchant-page-nav
+    title="店铺设置"
+    bind:backtap="goBack"
+  />
+
+  <view class="store-settings-body">
+    <view class="store-summary-card">
+      <view class="store-summary-card__cut store-summary-card__cut--tl"></view>
+      <view class="store-summary-card__cut store-summary-card__cut--tr"></view>
+      <view class="store-summary-card__cut store-summary-card__cut--bl"></view>
+      <view class="store-summary-card__cut store-summary-card__cut--br"></view>
+
+      <view class="store-summary-main">
+        <view class="store-logo-box" bindtap="handleChooseLogo">
+          <image
+            wx:if="{{logoUrl}}"
+            class="store-logo-image"
+            src="{{logoUrl}}"
+            mode="aspectFill"
+          />
+          <view wx:else class="store-logo-fallback">店</view>
+          <view class="store-logo-edit">换LOGO</view>
+        </view>
+
+        <view class="store-summary-info">
+          <view class="store-summary-name">{{shopName}}</view>
+
+          <view class="store-summary-pill-row">
+            <view class="store-pill {{isClosed ? 'store-pill--danger' : (isPaused ? 'store-pill--warn' : 'store-pill--success')}}">
+              {{statusText}}
+            </view>
+            <view class="store-pill store-pill--soft">
+              {{isVisible ? "对外展示中" : "暂不展示"}}
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view style="margin-top: 18rpx; font-size: 22rpx; line-height: 1.5; color: #7b8b97;">
+        LOGO 建议上传 1:1 正方形图片，推荐 512×512，最低 300×300。长方形图片会自动裁剪，重要内容尽量放中间。
+      </view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-title">基础资料</view>
+
+      <view class="setting-row" bindtap="openEditor" data-key="shopName" data-title="店铺名称">
+        <view class="setting-row__main">
+          <view class="setting-row__label">店铺名称</view>
+          <view class="setting-row__value">{{shopName || "去填写店铺名称"}}</view>
+        </view>
+        <view class="setting-row__arrow">›</view>
+      </view>
+
+      <view class="setting-row" bindtap="openEditor" data-key="intro" data-title="店铺简介">
+        <view class="setting-row__main">
+          <view class="setting-row__label">店铺简介</view>
+          <view class="setting-row__value setting-row__value--multiline">
+            {{intro || "告诉大家你这家店主要卖什么、有什么特别"}}
+          </view>
+        </view>
+        <view class="setting-row__arrow">›</view>
+      </view>
+
+      <view class="setting-row" bindtap="openEditor" data-key="contact" data-title="联系方式">
+        <view class="setting-row__main">
+          <view class="setting-row__label">联系方式</view>
+          <view class="setting-row__value">{{contact || "填写微信号或手机号"}}</view>
+        </view>
+        <view class="setting-row__arrow">›</view>
+      </view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-title">经营状态</view>
+
+      <view class="setting-row setting-row--switch">
+        <view class="setting-row__main">
+          <view class="setting-row__label">暂停营业</view>
+          <view class="setting-row__hint">打开后，店铺先不接单，但数据还保留</view>
+        </view>
+        <switch
+          checked="{{isPaused}}"
+          color="#58CC02"
+          bindchange="handlePauseChange"
+        />
+      </view>
+
+      <view class="setting-row setting-row--switch">
+        <view class="setting-row__main">
+          <view class="setting-row__label">对外展示</view>
+          <view class="setting-row__hint">关闭后，别人暂时看不到你的店</view>
+        </view>
+        <switch
+          checked="{{isVisible}}"
+          color="#58CC02"
+          bindchange="handleVisibleChange"
+        />
+      </view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-title">身份信息</view>
+
+      <view class="setting-row setting-row--readonly">
+        <view class="setting-row__main">
+          <view class="setting-row__label">当前角色类型</view>
+          <view class="setting-row__value">{{kindLabel}}</view>
+        </view>
+      </view>
+
+      <view class="setting-row setting-row--readonly">
+        <view class="setting-row__main">
+          <view class="setting-row__label">绑定 FC-ID</view>
+          <view class="setting-row__value">{{fcId || "暂未读取到"}}</view>
+        </view>
+      </view>
+
+      <view class="setting-row setting-row--readonly">
+        <view class="setting-row__main">
+          <view class="setting-row__label">认证状态</view>
+          <view class="setting-row__value">{{verifiedText}}</view>
+        </view>
+      </view>
+
+      <view class="setting-row setting-row--readonly">
+        <view class="setting-row__main">
+          <view class="setting-row__label">开店时间</view>
+          <view class="setting-row__value">{{openTimeText}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-card section-card--danger">
+      <view class="section-title">危险操作</view>
+
+      <button class="danger-btn danger-btn--ghost" bindtap="handleCloseStore">
+        关闭店铺
+      </button>
+
+      <button class="danger-btn danger-btn--light" bindtap="handleRequestDelete">
+        申请删除店铺
+      </button>
+    </view>
+
+    <view class="bottom-space"></view>
+  </view>
+
+  <view wx:if="{{editorVisible}}" class="editor-mask" bindtap="closeEditor"></view>
+
+  <view wx:if="{{editorVisible}}" class="editor-sheet">
+    <view class="editor-sheet__head">
+      <view class="editor-sheet__title">{{editorTitle}}</view>
+      <view class="editor-sheet__close" bindtap="closeEditor">✕</view>
+    </view>
+
+    <textarea
+      class="editor-sheet__textarea"
+      value="{{editorValue}}"
+      maxlength="{{editorMaxLength}}"
+      placeholder="{{editorPlaceholder}}"
+      bindinput="handleEditorInput"
+      auto-height
+      cursor-spacing="28"
+    ></textarea>
+
+    <button class="editor-sheet__save" bindtap="saveEditor">
+      保存
+    </button>
+  </view>
+</view>

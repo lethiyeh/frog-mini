@@ -1,0 +1,9 @@
+{
+  "name": "touchService",
+  "version": "1.0.0",
+  "description": "Record share touch events (FC 1.0)",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

@@ -1,0 +1,58 @@
+<view class="page">
+  <fc-header title="情报" showBack="{{true}}" background="#F3F5F2" />
+
+  <scroll-view scroll-y class="page-scroll">
+    <view class="page-body">
+      <scroll-view class="tab-scroll" scroll-x show-scrollbar="{{false}}">
+        <view class="tab-row">
+          <block wx:for="{{tabs}}" wx:key="key">
+            <view
+              class="tab-pill {{currentTab === item.key ? 'is-active' : ''}}"
+              data-key="{{item.key}}"
+              bindtap="switchTab"
+            >
+              <view class="tab-text">{{item.text}}</view>
+              <view wx:if="{{item.unread > 0}}" class="tab-dot"></view>
+            </view>
+          </block>
+        </view>
+      </scroll-view>
+
+      <view class="list-panel">
+        <block wx:if="{{visibleMessages.length}}">
+          <block wx:for="{{visibleMessages}}" wx:key="id">
+            <view
+              class="message-card"
+              data-id="{{item.id}}"
+              data-type="{{item.type}}"
+              bindtap="openMessage"
+            >
+              <view class="card-top">
+                <view class="card-badge badge-{{item.type}}">
+                  {{item.badge}}
+                </view>
+                <view class="card-time">{{item.time}}</view>
+              </view>
+
+              <view class="card-title-row">
+                <view class="card-title">{{item.title}}</view>
+                <view wx:if="{{item.unread}}" class="card-unread-dot"></view>
+              </view>
+
+              <view class="card-desc">{{item.desc}}</view>
+
+              <view class="card-foot">
+                <view class="card-enter">查看</view>
+              </view>
+            </view>
+          </block>
+        </block>
+
+        <view wx:else class="empty-card">
+          <view class="empty-title">这条情报线暂时很安静</view>
+          <view class="empty-desc">等有新的动静浮起来，这里会先亮。</view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

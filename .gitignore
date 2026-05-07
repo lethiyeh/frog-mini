@@ -1,0 +1,29 @@
+# Windows
+[Dd]esktop.ini
+Thumbs.db
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+
+# Node.js
+node_modules/
+miniprogram_npm/
+**/node_modules/
+
+# WeChat Mini Program local/private config
+project.private.config.json
+configTest*.json
+
+# Local Git backups created while flattening nested repositories
+_git_backup_*/
+**/_git_backup_*/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp

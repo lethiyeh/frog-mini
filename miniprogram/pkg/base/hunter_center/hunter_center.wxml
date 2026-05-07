@@ -1,0 +1,208 @@
+<view class="hunter-center-page">
+  <fc-header
+    title="{{pageTitle}}"
+    mode="detail"
+    showBack="{{true}}"
+    background="#F6EEDD"
+  />
+
+  <scroll-view
+    scroll-y
+    class="page-scroll"
+    scroll-with-animation
+  >
+    <view class="hunter-center-body">
+      <view class="profile-hero">
+        <view class="profile-cover" style="background: {{profileBannerColor}};">
+          <view class="profile-cover__base"></view>
+          <view class="profile-cover__shine"></view>
+          <view class="profile-cover__frame"></view>
+          <view class="profile-cover__block profile-cover__block--1"></view>
+          <view class="profile-cover__block profile-cover__block--2"></view>
+          <view class="profile-cover__block profile-cover__block--3"></view>
+          <view class="profile-cover__grid"></view>
+        </view>
+
+        <view
+          class="profile-avatar {{isSelf ? 'profile-avatar--editable' : ''}}"
+          bindtap="handleAvatarTap"
+        >
+          <view class="profile-avatar__ring">
+            <block wx:if="{{avatarType === 'image'}}">
+              <image
+                class="profile-avatar__image"
+                src="{{avatarUrl}}"
+                mode="aspectFill"
+              />
+            </block>
+            <block wx:else>
+              <view class="profile-avatar__letter" style="background: {{avatarColor}};">
+                {{avatarLetter}}
+              </view>
+            </block>
+          </view>
+          <view wx:if="{{isSelf}}" class="profile-avatar__edit">+</view>
+        </view>
+
+        <view class="profile-meta">
+          <text class="profile-meta__item">ID {{fcId || "Pending"}}</text>
+          <view class="profile-meta__dot"></view>
+          <text class="profile-meta__item">Joined {{joinDate || "Pending"}}</text>
+        </view>
+
+        <view class="profile-bio">{{profileIntro}}</view>
+
+        <view class="profile-tags">
+          <block wx:for="{{roleTags}}" wx:key="index">
+            <view class="profile-tag">{{item}}</view>
+          </block>
+        </view>
+
+        <view class="profile-stats">
+          <view class="profile-stat">
+            <view class="profile-stat__value">{{followCount}}</view>
+            <view class="profile-stat__label">关注</view>
+          </view>
+          <view class="profile-stat">
+            <view class="profile-stat__value">{{likeCount}}</view>
+            <view class="profile-stat__label">获赞</view>
+          </view>
+          <view class="profile-stat">
+            <view class="profile-stat__value">{{trustValue}}</view>
+            <view class="profile-stat__label">信任值</view>
+          </view>
+        </view>
+
+        <view wx:if="{{isSelf}}" class="self-action-panel">
+          <view
+            class="self-action"
+            bindtap="handleProfileSettingsTap"
+            hover-class="self-action--hover"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            个人资料
+          </view>
+        </view>
+
+        <view wx:else class="guest-action-panel">
+          <view
+            class="guest-action guest-action--primary"
+            data-key="follow"
+            bindtap="handleGuestActionTap"
+            hover-class="guest-action--hover"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            关注
+          </view>
+          <view
+            class="guest-action"
+            data-key="message"
+            bindtap="handleGuestActionTap"
+            hover-class="guest-action--hover"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            私信
+          </view>
+          <view
+            class="guest-action"
+            data-key="treasure"
+            bindtap="handleGuestActionTap"
+            hover-class="guest-action--hover"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            查看宝藏
+          </view>
+        </view>
+      </view>
+
+      <view
+        class="slot-card"
+        data-key="my_treasure_box"
+        bindtap="handleCardTap"
+        hover-class="slot-card--hover"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="slot-card__head">
+          <view class="slot-card__title">{{isSelf ? "我的收藏" : "他收集到的宝藏"}}</view>
+          <view class="slot-card__tag">公开展示</view>
+        </view>
+
+        <view class="slot-card__desc slot-card__desc--empty"></view>
+
+        <scroll-view scroll-x enable-flex class="slot-showcase-scroll">
+          <view class="slot-showcase">
+            <block wx:for="{{topTreasureSlots}}" wx:key="index">
+              <view class="slot-item {{item.locked ? 'slot-item--locked' : ''}} {{item.filled ? 'slot-item--filled' : ''}}">
+                <block wx:if="{{item.locked}}">
+                  <view class="slot-lock">
+                    <view class="slot-lock__shackle"></view>
+                    <view class="slot-lock__body"></view>
+                  </view>
+                  <view class="slot-item__lock-text">{{item.lockText}}</view>
+                </block>
+
+                <block wx:elif="{{item.filled}}">
+                  <text class="slot-item__text">{{item.label}}</text>
+                </block>
+
+                <block wx:else>
+                  <view class="slot-item__empty-mark">{{item.label}}</view>
+                  <view class="slot-item__empty-text">可展示</view>
+                </block>
+              </view>
+            </block>
+          </view>
+        </scroll-view>
+
+        <view class="slot-card__action">{{isSelf ? "查看藏宝箱" : "查看更多"}}</view>
+      </view>
+
+      <view
+        class="node-card"
+        data-key="my_nodes"
+        bindtap="handleCardTap"
+        hover-class="node-card--hover"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="node-card__head">
+          <view class="node-card__title">我的世界</view>
+          <view class="node-card__tag">我链接的节点</view>
+        </view>
+
+        <view class="node-card__desc node-card__desc--empty"></view>
+
+        <view class="node-list">
+          <block wx:for="{{nodePreviewList}}" wx:key="index">
+            <view
+              class="node-row"
+              data-fc-id="{{item.fcId}}"
+              catchtap="handleNodeTap"
+              hover-class="node-row--hover"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >
+              <view class="node-avatar">{{item.avatarText}}</view>
+
+              <view class="node-main">
+                <view class="node-name">{{item.nickname}}</view>
+                <view class="node-meta">{{item.meta}}</view>
+              </view>
+            </view>
+          </block>
+        </view>
+
+        <view class="node-card__action">查看全部节点</view>
+      </view>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+
+  <custom-tab-bar id="hunterTabbar" />
+</view>

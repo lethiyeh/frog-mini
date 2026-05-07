@@ -1,0 +1,74 @@
+<view class="new-goods-module">
+  <view class="section-head">
+    <view>
+      <view class="section-tag">新品</view>
+      <view class="section-title">新品上线</view>
+    </view>
+    <view class="section-more">左右滑动看看</view>
+  </view>
+
+  <scroll-view class="horizontal-scroll" scroll-x show-scrollbar="{{false}}">
+    <view class="horizontal-row">
+      <block wx:for="{{displayItems}}" wx:key="id">
+        <view
+          class="new-card {{item.isPlaceholder ? 'new-card--placeholder' : ''}}"
+          bindtap="handleTap"
+          data-item="{{item}}"
+          hover-class="new-card--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="new-card-image-wrap {{item.isPlaceholder ? 'new-card-image-wrap--placeholder' : ''}}">
+            <block wx:if="{{item.isPlaceholder}}">
+              <view class="placeholder-visual">
+                <view class="placeholder-pixel p1"></view>
+                <view class="placeholder-pixel p2"></view>
+                <view class="placeholder-pixel p3"></view>
+                <view class="placeholder-pixel p4"></view>
+              </view>
+            </block>
+            <block wx:else>
+            <image src="{{item.image}}" class="new-card-image" mode="aspectFill" />
+            </block>
+            <view class="new-card-overlay"></view>
+            <view class="new-card-grid"></view>
+            <view class="new-card-bg-word">NEW GOODS</view>
+            <view class="new-card-tag">{{item.badge}}</view>
+          </view>
+
+          <view class="new-card-body">
+            <view class="new-card-title">{{item.name}}</view>
+            <view class="new-card-desc">{{item.intro}}</view>
+
+            <view class="new-card-meta">
+              <text class="new-card-time">{{item.time}}</text>
+              <text class="new-card-clue">¥{{item.price}}</text>
+            </view>
+
+            <view class="new-card-bottom">
+              <text class="new-card-hint">{{item.shopName}}</text>
+              <text class="new-card-btn {{item.isPlaceholder ? 'new-card-btn--placeholder' : ''}}">{{item.isPlaceholder ? '待上线' : '进入'}}</text>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <view
+        class="refresh-card"
+        bindtap="refreshTap"
+        hover-class="refresh-card--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="refresh-pixel">
+          <view class="refresh-pixel-cell c1"></view>
+          <view class="refresh-pixel-cell c2"></view>
+          <view class="refresh-pixel-cell c3"></view>
+          <view class="refresh-pixel-cell c4"></view>
+        </view>
+        <view class="refresh-title">再刷一轮</view>
+        <view class="refresh-desc">看看还有没有新品上线</view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

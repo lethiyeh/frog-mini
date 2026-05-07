@@ -1,0 +1,63 @@
+<view class="page">
+  <fc-header
+    title="共建计划"
+    showBack="{{true}}"
+    backMode="navigateBack"
+    background="#f5f5f5"
+  />
+
+  <view class="page-body">
+    <view class="bg-grid">
+      <view class="pixel p1"></view>
+      <view class="pixel p2"></view>
+      <view class="pixel p3"></view>
+      <view class="pixel p4"></view>
+      <view class="pixel p5"></view>
+      <view class="pixel p6"></view>
+      <view class="pixel p7"></view>
+      <view class="pixel p8"></view>
+    </view>
+
+    <view class="hero-shell">
+      <view class="shell-corner tl"></view>
+      <view class="shell-corner tr"></view>
+      <view class="shell-corner bl"></view>
+      <view class="shell-corner br"></view>
+
+      <view class="hero-card">
+        <view class="top-tag">COBUILD HUB</view>
+        <view class="hero-title">这里不只是反馈入口，也是参与 FC 成长的入口</view>
+
+        <view class="hero-desc">
+          <text>你可以在这里提交建议、反馈问题，或提出合作与共建意向。</text>
+          <text>优质建议后续有机会获得积分奖励；重要贡献者，可能进入长期共建名单。</text>
+          <text>如果你的想法、资源或执行能力足够匹配，后续也有机会进入更深层合作，参与城市运营、项目推进，甚至成为长期伙伴。</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-title">共建入口</view>
+
+    <view class="card-list">
+      <block wx:for="{{cards}}" wx:key="key">
+        <view class="card-shell" data-key="{{item.key}}" bindtap="openCard">
+          <view class="card-corner tl"></view>
+          <view class="card-corner tr"></view>
+          <view class="card-corner bl"></view>
+          <view class="card-corner br"></view>
+
+          <view class="item-card">
+            <view class="item-tag">{{item.tag}}</view>
+
+            <view class="item-main">
+              <view class="item-title">{{item.title}}</view>
+              <view class="item-subtitle">{{item.subtitle}}</view>
+            </view>
+
+            <view class="item-arrow">›</view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,76 @@
+<view class="page">
+  <fc-header title="值得看" showBack="{{true}}" background="#f5f5f5" />
+
+  <scroll-view scroll-y class="page-scroll">
+    <view class="page-body">
+      <view class="hero-panel">
+        <view class="hero-tag">WORTH SEEING</view>
+        <view class="hero-title">值得花时间点进去看的宝藏</view>
+        <view class="hero-desc">这里不是按热闹堆内容，而是把更值得被看见的东西整理出来。</view>
+      </view>
+
+      <view class="mag-section">
+        <section-head tag="栏目一" title="平台甄选" />
+
+        <view class="mag-grid two">
+          <content-card
+            label="平台甄选"
+            title="这里放广告合作里真正筛过的内容"
+            desc="不是给钱就上，而是平台觉得值得先给人看到的。"
+            big="{{true}}"
+          />
+
+          <content-card
+            label="占位"
+            title="后面放精选店铺"
+          />
+        </view>
+      </view>
+
+      <view class="mag-section">
+        <section-head tag="栏目二" title="高推荐值宝藏" />
+
+        <view class="mag-list">
+          <rank-list-card
+            rank="01"
+            title="这里放长期稳定高推荐的宝藏"
+            desc="不是一天冲上来的，是口碑比较稳的。"
+          />
+
+          <rank-list-card
+            rank="02"
+            title="后面接真实规则"
+            desc="先把栏目壳子搭起来。"
+          />
+        </view>
+      </view>
+
+      <view class="mag-section">
+        <section-head tag="栏目三" title="最近被很多人看见的" />
+
+        <view class="mag-grid three">
+          <view class="mini-card">
+            <view class="mini-card-title">最近增长快</view>
+          </view>
+          <view class="mini-card">
+            <view class="mini-card-title">最近被更多人推荐</view>
+          </view>
+          <view class="mini-card">
+            <view class="mini-card-title">最近讨论度高</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="mag-section">
+        <section-head tag="栏目四" title="特别值得一看" />
+
+        <view class="quote-card">
+          <view class="quote-title">这里留给真正有气质的内容</view>
+          <view class="quote-desc">画面、地方特色、审美感、内容气质，都可以在这栏慢慢长出来。</view>
+        </view>
+      </view>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+</view>

@@ -1,0 +1,80 @@
+<view class="page">
+  <fc-header
+    title="共建记录"
+    mode="detail"
+    showBack="{{true}}"
+    background="#f5f8f2"
+  />
+
+  <view class="bg-grid">
+    <view class="pixel p1"></view>
+    <view class="pixel p2"></view>
+    <view class="pixel p3"></view>
+    <view class="pixel p4"></view>
+    <view class="pixel p5"></view>
+    <view class="pixel p6"></view>
+  </view>
+
+  <view class="page-body">
+    <view class="hero-shell">
+      <view class="shell-corner tl"></view>
+      <view class="shell-corner tr"></view>
+      <view class="shell-corner bl"></view>
+      <view class="shell-corner br"></view>
+
+      <view class="hero-card">
+        <view class="top-tag">COBUILD LOG</view>
+        <view class="hero-title">这里会记录你提交过的共建内容</view>
+        <view class="hero-desc">
+          <text>后续这里会展示你的建议、反馈和申请记录。</text>
+          <text>当平台查看过你的内容后，状态会在这里更新。</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{!loading && records.length === 0}}" class="empty-shell">
+      <view class="item-corner tl"></view>
+      <view class="item-corner tr"></view>
+      <view class="item-corner bl"></view>
+      <view class="item-corner br"></view>
+
+      <view class="empty-card">
+        <view class="empty-title">暂时还没有共建记录</view>
+        <view class="empty-desc">你提交过建议、反馈或申请后，这里会显示对应记录。</view>
+      </view>
+    </view>
+
+    <view wx:if="{{records.length > 0}}" class="list">
+      <view
+        wx:for="{{records}}"
+        wx:key="id"
+        class="item-shell"
+        data-id="{{item.id}}"
+        data-source="{{item.source}}"
+        bindtap="openRecord"
+      >
+        <view class="item-corner tl"></view>
+        <view class="item-corner tr"></view>
+        <view class="item-corner bl"></view>
+        <view class="item-corner br"></view>
+
+        <view class="item-card">
+          <view class="item-head">
+            <view class="item-type">{{item.type}}</view>
+            <view class="item-time">{{item.time}}</view>
+          </view>
+
+          <view class="item-title">{{item.title}}</view>
+
+          <view class="status-line">
+            <view class="status-badge {{item.statusClass}}">
+              {{item.status}}
+            </view>
+          </view>
+
+          <view class="item-tip">{{item.tipText}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

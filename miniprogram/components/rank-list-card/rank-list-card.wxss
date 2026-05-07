@@ -1,0 +1,43 @@
+.rank-list-card {
+  display: flex;
+  gap: 18rpx;
+  padding: 22rpx;
+  box-sizing: border-box;
+  align-items: flex-start;
+  background: #ffffff;
+  border-radius: 26rpx;
+  box-shadow: 0 14rpx 30rpx rgba(20, 30, 40, 0.06);
+}
+
+.rank-no {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 20rpx;
+  background: rgba(31, 173, 131, 0.12);
+  color: #1FAD83;
+  font-size: 28rpx;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rank-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.rank-title {
+  font-size: 30rpx;
+  line-height: 1.35;
+  font-weight: 900;
+  color: #2E2E34;
+}
+
+.rank-desc {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #6f7a89;
+}

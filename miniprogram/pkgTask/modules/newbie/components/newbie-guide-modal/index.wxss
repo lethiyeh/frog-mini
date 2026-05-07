@@ -1,0 +1,217 @@
+.newbie-guide-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10030;
+}
+
+.newbie-guide-modal__mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(247, 247, 243, 0.98);
+  backdrop-filter: blur(10rpx);
+  -webkit-backdrop-filter: blur(10rpx);
+}
+
+.newbie-guide-modal__panel {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 124rpx 40rpx 48rpx;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(143, 107, 255, 0.10) 0%, rgba(143, 107, 255, 0) 24%),
+    radial-gradient(circle at 84% 82%, rgba(125, 211, 252, 0.08) 0%, rgba(125, 211, 252, 0) 24%),
+    linear-gradient(180deg, #fcfcfa 0%, #f8f8f5 58%, #f5f6f2 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.newbie-guide-modal__close {
+  position: absolute;
+  top: 118rpx;
+  left: 34rpx;
+  z-index: 5;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 18rpx;
+  background: #151b2d;
+  border: 2rpx solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 8rpx 0 rgba(15, 19, 32, 0.22),
+    0 14rpx 24rpx rgba(21, 27, 45, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 52rpx;
+  line-height: 1;
+  font-weight: 500;
+}
+
+.newbie-guide-modal__mark {
+  position: absolute;
+  right: 32rpx;
+  top: 42rpx;
+  min-height: 40rpx;
+  padding: 0 16rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(143, 107, 255, 0.08);
+  border: 2rpx solid rgba(143, 107, 255, 0.10);
+  border-radius: 999rpx;
+  color: #9a88dc;
+  font-size: 20rpx;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  box-sizing: border-box;
+}
+
+.newbie-guide-modal__hero {
+  position: relative;
+  width: 260rpx;
+  height: 260rpx;
+  margin-top: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.newbie-guide-modal__ring {
+  position: absolute;
+  border-radius: 999rpx;
+  border: 2rpx solid rgba(143, 107, 255, 0.12);
+  box-sizing: border-box;
+}
+
+.newbie-guide-modal__ring--1 {
+  width: 250rpx;
+  height: 250rpx;
+}
+
+.newbie-guide-modal__ring--2 {
+  width: 208rpx;
+  height: 208rpx;
+}
+
+.newbie-guide-modal__ring--3 {
+  width: 166rpx;
+  height: 166rpx;
+}
+
+.newbie-guide-modal__avatar-wrap {
+  position: relative;
+  width: 132rpx;
+  height: 132rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.newbie-guide-modal__avatar-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 999rpx;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.98) 0%, rgba(245, 242, 255, 0.98) 66%, rgba(237, 232, 255, 0.98) 100%);
+  box-shadow:
+    0 14rpx 28rpx rgba(143, 107, 255, 0.10),
+    inset 0 2rpx 0 rgba(255, 255, 255, 0.92);
+}
+
+.newbie-guide-modal__avatar {
+  position: relative;
+  z-index: 2;
+  width: 92rpx;
+  height: 92rpx;
+  image-rendering: pixelated;
+}
+
+.newbie-guide-modal__content {
+  width: 100%;
+  margin-top: 42rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.newbie-guide-modal__title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.newbie-guide-modal__name {
+  color: #1b2230;
+  font-size: 68rpx;
+  line-height: 1.08;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: -1rpx;
+}
+
+.newbie-guide-modal__suffix {
+  color: #8f6bff;
+  font-size: 28rpx;
+  line-height: 1.2;
+  font-weight: 600;
+  text-align: center;
+}
+
+.newbie-guide-modal__body {
+  width: 100%;
+  margin-top: 34rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.newbie-guide-modal__paragraph {
+  display: block;
+  margin-top: 18rpx;
+  max-width: 560rpx;
+  color: rgba(31, 36, 48, 0.72);
+  font-size: 32rpx;
+  line-height: 1.85;
+  font-weight: 400;
+  text-align: center;
+  white-space: pre-line;
+}
+
+.newbie-guide-modal__paragraph:first-child {
+  margin-top: 0;
+}
+
+.newbie-guide-modal__actions {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 48rpx;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 32rpx);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.newbie-guide-modal__primary {
+  width: 100%;
+  height: 88rpx;
+  padding: 0;
+  background: #151b2d;
+  color: #ffffff;
+  font-size: 30rpx;
+  line-height: 88rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  border-radius: 20rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.06);
+  box-shadow:
+    0 12rpx 0 #0f1320,
+    0 18rpx 28rpx rgba(21, 27, 45, 0.14);
+  overflow: hidden;
+}
+
+.newbie-guide-modal__primary::after {
+  border: none;
+}

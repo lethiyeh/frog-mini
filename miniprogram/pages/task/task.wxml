@@ -1,0 +1,198 @@
+<view class="page">
+  <view class="page-header">
+    <fc-header
+      title="Task"
+      mode="hub"
+      showBack="{{false}}"
+      background="#F4FAF1"
+    />
+  </view>
+
+  <view wx:if="{{taskTabHintVisible}}" class="task-tab-hint-layer">
+    <view class="task-tab-hint-card">
+      <view class="task-tab-hint-card__grid"></view>
+      <view class="task-tab-hint-card__head">
+        <view class="task-tab-hint-card__avatar-shell">
+          <image
+            class="task-tab-hint-card__avatar"
+            src="{{taskTabHintCard.avatar}}"
+            mode="aspectFit"
+          />
+        </view>
+        <view class="task-tab-hint-card__meta">
+          <view class="task-tab-hint-card__name">
+            <text class="task-tab-hint-card__npc">{{taskTabHintCard.name}}</text>
+            <text class="task-tab-hint-card__whisper"> 的悄悄话</text>
+          </view>
+          <view class="task-tab-hint-card__tag">SECRET ENTRY</view>
+        </view>
+      </view>
+
+      <view class="task-tab-hint-card__title">{{taskTabHintCard.title}}</view>
+      <view class="task-tab-hint-card__desc">{{taskTabHintCard.desc}}</view>
+    </view>
+  </view>
+
+  <scroll-view
+    scroll-y
+    class="page-scroll"
+    scroll-with-animation
+  >
+    <view class="page-body">
+      <view class="bg-grid">
+        <view class="pixel p1"></view>
+        <view class="pixel p2"></view>
+        <view class="pixel p3"></view>
+        <view class="pixel p4"></view>
+      </view>
+
+      <view class="task-banner-wrap">
+        <task-guide-banner
+          imageSrc="cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/illustrations/task/task-banner-illustration.png"
+        />
+      </view>
+
+      <view class="task-tabs-wrap">
+        <scroll-view scroll-x class="task-tab-scroll" show-scrollbar="{{false}}">
+          <view class="task-tab-row">
+            <view
+              wx:for="{{taskTabs}}"
+              wx:key="key"
+              class="task-tab-card {{currentTaskTab === item.key ? 'task-tab-card--active' : ''}}"
+              data-key="{{item.key}}"
+              bindtap="handleTaskTabTap"
+              bindtouchstart="handleTaskTabTouchStart"
+              bindtouchend="handleTaskTabTouchEnd"
+              bindtouchcancel="handleTaskTabTouchCancel"
+            >
+              <view class="task-tab-card__icon">{{item.icon}}</view>
+              <view class="task-tab-card__text">{{item.text}}</view>
+              <view wx:if="{{item.badgeCount > 0}}" class="task-tab-card__badge"></view>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <view class="task-list-wrap">
+        <view wx:if="{{currentTaskTab === 'newbie'}}" class="task-newbie-wrap">
+          <newbie-task-list
+            items="{{newbieTaskItems}}"
+            binditemtap="handleTaskListTap"
+            bindrestarttask="handleNewbieTaskRestart"
+          />
+        </view>
+
+        <view
+          wx:elif="{{currentTaskTab === 'limited' || currentTaskTab === 'daily' || currentTaskTab === 'cooperation'}}"
+          class="task-hall-empty"
+        >
+          <view class="task-hall-empty__title">{{currentTaskEmptyText.title}}</view>
+          <view class="task-hall-empty__desc">{{currentTaskEmptyText.desc}}</view>
+        </view>
+
+        <task-list
+          wx:elif="{{currentTaskTab !== 'honor'}}"
+          items="{{visibleTaskCards}}"
+          variant="entry"
+          binditemtap="handleTaskListTap"
+          bindactiontap="handleTaskActionTap"
+        />
+
+        <task-list
+          wx:elif="{{collectionSections.length}}"
+          items="{{collectionSections}}"
+          variant="collection"
+          bindcollectioncardtap="handleCollectionCardTap"
+        />
+
+        <view wx:else class="task-hall-empty">
+          <view class="task-hall-empty__title">{{currentTaskEmptyText.title}}</view>
+          <view class="task-hall-empty__desc">{{currentTaskEmptyText.desc}}</view>
+        </view>
+      </view>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+
+  <newbie-guide-modal
+  visible="{{newbieGuideVisible}}"
+  variant="{{newbieGuideVariant}}"
+  taskTitle="{{newbieGuideTaskTitle}}"
+  tone="{{newbieGuideTone}}"
+  rewardText="{{newbieGuideRewardText}}"
+  heroSubtitle="{{newbieGuideHeroSubtitle}}"
+  mark="{{newbieGuideMark}}"
+  nameText="{{newbieGuideNameText}}"
+  suffixText="{{newbieGuideSuffixText}}"
+  titleText="{{newbieGuideTitleText}}"
+  lines="{{newbieGuideLines}}"
+  sections="{{newbieGuideSections}}"
+  imageSrc="{{newbieGuideImageSrc}}"
+  primaryButtonText="{{newbieGuidePrimaryText}}"
+  bind:confirm="handleNewbieGuideConfirm"
+  bind:close="handleNewbieGuideClose"
+/>
+
+  <view wx:if="{{cardModalVisible}}" class="task-card-modal">
+    <view class="task-card-modal__mask" bindtap="closeTaskCardModal"></view>
+
+    <view class="task-card-modal__viewport">
+      <view
+        class="task-card-modal__board task-card-modal__board--{{cardModalMode}}"
+        style="{{modalBoardStyle}}"
+      >
+        <view class="task-card-modal__board-frame"></view>
+        <view class="task-card-modal__board-grid"></view>
+
+        <view
+          class="task-card-modal__board-close"
+          bindtap="closeTaskCardModal"
+        >
+          ×
+        </view>
+
+        <view class="task-card-modal__board-head">
+          <view class="task-card-modal__badge">像素任务卡</view>
+        </view>
+
+        <view class="task-card-modal__image-box">
+          <view class="task-card-modal__image-shell">
+            <image
+              wx:if="{{currentModalCard.imagePath}}"
+              class="task-card-modal__image"
+              src="{{currentModalCard.imagePath}}"
+              mode="aspectFit"
+            />
+          </view>
+        </view>
+
+        <view class="task-card-modal__line"></view>
+
+        <view class="task-card-modal__body">
+          <view class="task-card-modal__title">{{currentModalCard.title}}</view>
+
+          <view
+            wx:if="{{currentModalCard.seriesLabel}}"
+            class="task-card-modal__series"
+          >
+            {{currentModalCard.seriesLabel}}
+          </view>
+
+          <view class="task-card-modal__desc">
+            {{currentModalCard.displayText}}
+          </view>
+        </view>
+
+        <view wx:if="{{cardModalMode === 'pending'}}" class="task-card-modal__footer">
+          <view
+            class="task-card-modal__primary-btn"
+            bindtap="handleTaskCardPrimaryTap"
+          >
+            {{currentModalCard.actionText}}
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

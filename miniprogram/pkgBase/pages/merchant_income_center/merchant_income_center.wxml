@@ -1,0 +1,64 @@
+<view class="merchant-page">
+  <view class="merchant-header">
+    <view class="merchant-title">会员店收入</view>
+    <view class="merchant-stage">当前店铺：{{storeName}}</view>
+    <view class="merchant-desc">查看当前这家会员店的收入结果，不与用户个人金库混用。</view>
+  </view>
+
+  <view wx:if="{{!hasStoreContext}}" class="empty-state">
+    <view class="empty-state__title">请先选择一家会员店</view>
+    <view class="empty-state__desc">收入页必须按当前锁定的 store_id 查看，不能在没有店铺上下文时硬算。</view>
+    <button class="merchant-button" bindtap="handleGoStoreList">去店铺列表</button>
+  </view>
+
+  <block wx:else>
+    <view class="stats-row">
+      <view
+        class="stat-card"
+        wx:for="{{coreCards}}"
+        wx:key="key"
+      >
+        <view class="stat-label">{{item.label}}</view>
+        <view class="stat-value">{{item.value}}</view>
+        <view class="stat-desc">{{item.desc}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{!hasIncomeData && !loading}}" class="empty-state">
+      <view class="empty-state__title">当前店铺暂无收入数据</view>
+      <view class="empty-state__desc">已有订单后，这里会按当前店铺汇总收入阶段。当前阶段数据逐步完善中。</view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-title">收入分层</view>
+      <view
+        class="metric-row"
+        wx:for="{{settleRows}}"
+        wx:key="key"
+      >
+        <view class="metric-label">{{item.label}}</view>
+        <view class="metric-value">{{item.value}}</view>
+      </view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-title">成本区</view>
+      <view
+        class="metric-row"
+        wx:for="{{costRows}}"
+        wx:key="key"
+      >
+        <view class="metric-label">{{item.label}}</view>
+        <view class="metric-value">{{item.value}}</view>
+      </view>
+    </view>
+
+    <view class="note-card">
+      <view>这是店铺视角收入，不是用户个人金库。</view>
+      <view>当前阶段只展示结果，提现申请、自动分账和复杂分析后续再接。</view>
+      <view>订单数：{{orderCount}} 单</view>
+    </view>
+
+    <button class="merchant-button" bindtap="handleBackHome">返回后台首页</button>
+  </block>
+</view>

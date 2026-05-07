@@ -1,0 +1,116 @@
+<view class="activity-module-page">
+  <view class="module-noise"></view>
+
+  <view class="npc-stage">
+    <view class="terminal-tag">ACTIVITY NPC</view>
+
+    <view class="npc-card">
+      <view class="npc-card__grid"></view>
+      <view class="npc-card__corner npc-card__corner--top"></view>
+      <view class="npc-card__corner npc-card__corner--bottom"></view>
+      <view class="npc-card__tail"></view>
+
+      <view class="npc-header">
+        <view class="npc-avatar">
+          <view class="npc-avatar__hair"></view>
+          <view class="npc-avatar__face"></view>
+          <view class="npc-avatar__eye npc-avatar__eye--left"></view>
+          <view class="npc-avatar__eye npc-avatar__eye--right"></view>
+          <view class="npc-avatar__body"></view>
+        </view>
+
+        <view class="npc-title-block">
+          <view class="npc-title-line"></view>
+          <view class="npc-title">线下活动控制台</view>
+          <view class="npc-subtitle">RADAR MERCHANT ENTRY</view>
+        </view>
+      </view>
+
+      <view class="npc-copy">
+        <text>这里是你发布和管理线下活动的地方。</text>
+        <text>免费活动和接龙活动，都从这里开始。</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="primary-actions">
+    <button class="primary-action-card primary-action-card--free" data-scene="free" bindtap="handleCreateTap">
+      <view class="primary-action-card__code">FREE</view>
+      <view class="primary-action-card__title">免费活动</view>
+      <view class="primary-action-card__desc">进入免费活动发布链</view>
+    </button>
+
+    <button class="primary-action-card primary-action-card--relay" data-scene="relay" bindtap="handleCreateTap">
+      <view class="primary-action-card__code">RELAY</view>
+      <view class="primary-action-card__title">接龙活动</view>
+      <view class="primary-action-card__desc">进入接龙活动发布链</view>
+    </button>
+  </view>
+
+  <view class="switch-panel">
+    <view
+      class="switch-chip {{currentTab === 'ongoing' ? 'switch-chip--active' : ''}}"
+      data-tab="ongoing"
+      bindtap="handleTabTap"
+    >
+      进行中
+    </view>
+    <view
+      class="switch-chip {{currentTab === 'ended' ? 'switch-chip--active' : ''}}"
+      data-tab="ended"
+      bindtap="handleTabTap"
+    >
+      已结束
+    </view>
+  </view>
+
+  <view class="list-panel">
+    <view class="list-panel__head">
+      <view class="list-panel__title">{{currentTab === 'ongoing' ? '进行中活动' : '已结束活动'}}</view>
+      <view class="list-panel__sub">{{currentTab === 'ongoing' ? '管理当前仍可继续承接用户的活动' : '查看已归档活动并继续复用'}}</view>
+    </view>
+
+    <view wx:if="{{currentTab === 'ongoing' && ongoingActivities.length}}" class="activity-list">
+      <view wx:for="{{ongoingActivities}}" wx:key="id" class="activity-card">
+        <view class="activity-card__top">
+          <view class="activity-card__title">{{item.title}}</view>
+          <view class="activity-card__status">{{item.statusText}}</view>
+        </view>
+        <view class="activity-card__meta">活动类型：{{item.activityTypeText}}</view>
+        <view class="activity-card__meta">参与方式：{{item.joinModeText}}</view>
+        <view class="activity-card__meta">时间：{{item.timeText}}</view>
+        <view class="activity-card__meta">地点：{{item.locationText}}</view>
+        <view class="activity-card__actions">
+          <button class="ghost-button" data-id="{{item.id}}" bindtap="handleEditTap">编辑</button>
+          <button class="ghost-button ghost-button--warn" data-id="{{item.id}}" bindtap="handleCloseTap">结束/取消</button>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{currentTab === 'ended' && endedActivities.length}}" class="activity-list">
+      <view wx:for="{{endedActivities}}" wx:key="id" class="activity-card activity-card--ended">
+        <view class="activity-card__top">
+          <view class="activity-card__title">{{item.title}}</view>
+          <view class="activity-card__status">{{item.statusText}}</view>
+        </view>
+        <view class="activity-card__meta">活动类型：{{item.activityTypeText}}</view>
+        <view class="activity-card__meta">结束时间：{{item.endedTimeText}}</view>
+        <view class="activity-card__actions activity-card__actions--stack">
+          <button class="ghost-button" data-id="{{item.id}}" bindtap="handleViewTap">查看</button>
+          <button class="ghost-button" data-id="{{item.id}}" data-scene="{{item.scene}}" bindtap="handleDuplicateTap">复制重发</button>
+          <button class="ghost-button ghost-button--success" data-id="{{item.id}}" data-scene="{{item.scene}}" bindtap="handleRelaunchTap">重新上架</button>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{currentTab === 'ongoing' && !ongoingActivities.length}}" class="empty-panel">
+      <view class="empty-panel__title">还没有进行中的线下活动</view>
+      <view class="empty-panel__desc">先从上面的两个主按钮开始，创建免费活动或接龙活动。</view>
+    </view>
+
+    <view wx:if="{{currentTab === 'ended' && !endedActivities.length}}" class="empty-panel">
+      <view class="empty-panel__title">还没有已结束活动</view>
+      <view class="empty-panel__desc">活动结束后会自动进入这里，后续可查看、复制重发或重新上架。</view>
+    </view>
+  </view>
+</view>

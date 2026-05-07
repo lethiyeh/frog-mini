@@ -1,0 +1,46 @@
+<view class="page">
+  <fc-header title="好用的" showBack="{{true}}" background="#f5f5f5" />
+
+  <scroll-view scroll-y class="page-scroll">
+    <view class="page-body">
+      <view class="hero-panel">
+        <view class="hero-tag">USEFUL FIND</view>
+        <view class="hero-title">把真正好用的东西留在这里</view>
+        <view class="hero-desc">
+          这里以后会放值得推荐、用起来省心、会让人想回购或收藏的实用宝藏。先把入口搭起来，后面再接真实内容。
+        </view>
+      </view>
+
+      <view class="section-card">
+        <section-head tag="占位栏目" title="今天想找点什么" />
+        <view class="section-desc">
+          后面这里可以接日常用品、旅途能用上的、送人不容易出错的、复购率高的实用东西。
+        </view>
+      </view>
+
+      <view class="card-grid">
+        <content-card
+          label="占位"
+          title="日常更容易复购的"
+          desc="后面放真正经常会用到的东西。"
+        />
+
+        <content-card
+          label="占位"
+          title="被很多人说省心的"
+          desc="后面放口碑稳定、踩坑少的东西。"
+        />
+      </view>
+
+      <view class="list-card">
+        <view class="list-title">后面可继续长的方向</view>
+        <view class="list-item">1. 日常最常会买的</view>
+        <view class="list-item">2. 外出旅行也能用上的</view>
+        <view class="list-item">3. 适合送人的稳妥选择</view>
+        <view class="list-item">4. 用完还想再回来的</view>
+      </view>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+</view>

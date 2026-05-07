@@ -1,0 +1,149 @@
+<block wx:if="{{variant === 'entry'}}">
+  <view class="task-duel-shell">
+    <block wx:if="{{items.length}}">
+      <view class="task-duel-hero">
+        <view class="task-duel-hero__grid"></view>
+        <view class="task-duel-hero__head">
+          <view>
+            <view class="task-duel-hero__title">任务挑战</view>
+            <view class="task-duel-hero__meta">{{items.length}} 个任务待完成</view>
+          </view>
+          <view class="task-duel-hero__invite">GO</view>
+        </view>
+
+        <view class="task-duel-card-grid">
+          <block wx:for="{{items}}" wx:key="key">
+            <view
+              wx:if="{{index < 2}}"
+              class="task-duel-card task-duel-card--{{item.tone}}"
+              data-index="{{index}}"
+              bindtap="handleItemTap"
+            >
+              <view class="task-duel-card__visual">
+                <view class="task-duel-card__visual-grid"></view>
+                <image
+                  wx:if="{{item.iconPath}}"
+                  class="task-duel-card__image"
+                  src="{{item.iconPath}}"
+                  mode="aspectFit"
+                />
+                <view wx:else class="task-duel-card__placeholder"></view>
+              </view>
+
+              <view class="task-duel-card__body">
+                <view class="task-duel-card__title">{{item.title}}</view>
+                <view class="task-duel-card__reward">{{item.rewardText || item.progressText}}</view>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+    </block>
+
+    <view wx:else class="task-empty-card">
+      <view class="task-empty-title">这里还没有挂上内容</view>
+      <view class="task-empty-desc">等新任务接进来，这里就会亮起来。</view>
+    </view>
+  </view>
+</block>
+
+<block wx:elif="{{variant === 'collection'}}">
+  <view class="collection-shell">
+    <block wx:if="{{items.length}}">
+      <block wx:for="{{items}}" wx:key="key">
+        <view class="collection-section">
+          <view class="collection-section__head">
+            <view class="collection-section__title">{{item.title}}</view>
+          </view>
+
+          <view class="collection-grid">
+            <block wx:for="{{item.cards}}" wx:key="key" wx:for-item="card" wx:for-index="cardIndex">
+              <view
+                class="collection-card collection-card--{{card.tone}} {{card.isCollected ? 'collection-card--collected' : 'collection-card--locked'}}"
+                data-section-index="{{index}}"
+                data-card-index="{{cardIndex}}"
+                bindtap="handleCollectionCardTap"
+              >
+                <view class="collection-card__outer-frame"></view>
+                <view class="collection-card__inner-frame"></view>
+
+                <view class="collection-card__preview">
+                  <view class="collection-card__preview-grid"></view>
+                  <view class="collection-card__preview-shell">
+                    <image
+                      wx:if="{{card.iconPath}}"
+                      class="collection-card__preview-image {{!card.isCollected ? 'collection-card__preview-image--locked' : ''}}"
+                      src="{{card.iconPath}}"
+                      mode="aspectFit"
+                    />
+                    <view
+                      wx:else
+                      class="collection-card__preview-placeholder {{!card.isCollected ? 'collection-card__preview-placeholder--locked' : ''}}"
+                    ></view>
+                  </view>
+                </view>
+
+                <view class="collection-card__divider"></view>
+
+                <view class="collection-card__bottom">
+                  <view class="collection-card__name">{{card.title}}</view>
+                </view>
+
+                <view wx:if="{{!card.isCollected}}" class="collection-card__locked-mask">
+                  <view class="collection-card__locked-chip">未点亮</view>
+                </view>
+              </view>
+            </block>
+          </view>
+        </view>
+      </block>
+    </block>
+
+    <view wx:else class="task-empty-card">
+      <view class="task-empty-title">卡片收藏还没挂上内容</view>
+      <view class="task-empty-desc">等任务正式接进来，这里就会开始一张一张点亮。</view>
+    </view>
+  </view>
+</block>
+
+<block wx:else>
+  <view class="task-list-shell">
+    <view class="task-list-head">
+      <view class="task-list-title">{{title}}</view>
+      <view class="task-list-sub">{{sub}}</view>
+    </view>
+
+    <view class="task-list-center">
+      <block wx:for="{{items}}" wx:key="id">
+        <view class="task-item-card task-item-card--{{item.tone}}">
+          <view class="task-item-main">
+            <view class="task-item-top">
+              <view class="task-item-title-wrap">
+                <view wx:if="{{item.groupLabel}}" class="task-item-group-label">
+                  {{item.groupLabel}}
+                </view>
+                <view class="task-item-title">{{item.title}}</view>
+              </view>
+
+              <view class="task-item-status">{{item.statusText}}</view>
+            </view>
+
+            <view class="task-item-desc">{{item.desc}}</view>
+
+            <view class="task-item-bottom">
+              <view class="task-item-reward">{{item.rewardText}}</view>
+              <view
+                class="task-item-action"
+                data-index="{{index}}"
+                data-item="{{item}}"
+                catchtap="handleActionTap"
+              >
+                {{item.actionText}}
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+</block>

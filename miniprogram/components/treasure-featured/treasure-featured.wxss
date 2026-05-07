@@ -1,0 +1,405 @@
+.featured-section {
+  margin-top: 20rpx;
+}
+
+.featured-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.featured-list {
+  display: inline-flex;
+  gap: 20rpx;
+  padding-right: 24rpx;
+  box-sizing: border-box;
+}
+
+.featured-card {
+  position: relative;
+  width: 520rpx;
+  height: 780rpx;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 18rpx;
+  background: #101820;
+  box-shadow:
+    0 16rpx 0 rgba(20, 28, 36, 0.2),
+    0 28rpx 42rpx rgba(15, 23, 42, 0.14);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.08s ease;
+}
+
+.featured-card--pressed {
+  transform: translateY(9rpx) scale(0.982);
+  box-shadow:
+    2rpx 2rpx 0 #2E2E34,
+    inset 0 5rpx 0 rgba(31, 36, 48, 0.10);
+  opacity: 0.96;
+}
+
+.featured-card__frame {
+  position: absolute;
+  inset: 0;
+  border: 6rpx solid rgba(226, 241, 233, 0.82);
+  border-radius: 18rpx;
+  box-sizing: border-box;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 6rpx rgba(255, 255, 255, 0.08),
+    inset 0 0 0 12rpx rgba(17, 24, 39, 0.08);
+}
+
+.featured-card__art {
+  position: absolute;
+  left: 12rpx;
+  right: 12rpx;
+  top: 12rpx;
+  height: 570rpx;
+  overflow: hidden;
+  border-radius: 12rpx 12rpx 0 0;
+}
+
+.featured-card__art-glow {
+  position: absolute;
+  inset: 0;
+}
+
+.featured-card__art-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 2rpx, transparent 2rpx),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 2rpx, transparent 2rpx);
+  background-size: 24rpx 24rpx;
+  opacity: 0.34;
+}
+
+.featured-card__pixel {
+  position: absolute;
+  width: 48rpx;
+  height: 48rpx;
+  opacity: 0.46;
+  z-index: 1;
+}
+
+.featured-card__pixel--a {
+  top: 86rpx;
+  left: 48rpx;
+  width: 46rpx;
+  height: 46rpx;
+}
+
+.featured-card__pixel--b {
+  top: 176rpx;
+  right: 76rpx;
+  width: 36rpx;
+  height: 36rpx;
+}
+
+.featured-card__pixel--c {
+  bottom: 126rpx;
+  left: 78rpx;
+  width: 30rpx;
+  height: 30rpx;
+}
+
+.featured-card__pixel--d {
+  bottom: 206rpx;
+  right: 92rpx;
+  width: 26rpx;
+  height: 26rpx;
+}
+
+.featured-card__mark {
+  position: absolute;
+  right: -34rpx;
+  bottom: -18rpx;
+  font-size: 268rpx;
+  line-height: 1;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.24);
+  letter-spacing: 0;
+  z-index: 1;
+}
+
+.featured-card__panel {
+  position: absolute;
+  left: 12rpx;
+  right: 12rpx;
+  bottom: 12rpx;
+  height: 186rpx;
+  padding: 24rpx 24rpx 22rpx;
+  box-sizing: border-box;
+  border-radius: 0 0 12rpx 12rpx;
+  background:
+    linear-gradient(180deg, rgba(7, 11, 17, 0.72), rgba(7, 11, 17, 0.9)),
+    rgba(7, 11, 17, 0.88);
+  border-top: 4rpx solid rgba(255, 255, 255, 0.1);
+  z-index: 2;
+}
+
+.featured-card__title {
+  font-size: 44rpx;
+  line-height: 1.14;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 1rpx;
+  white-space: normal;
+}
+
+.featured-card__hint {
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  line-height: 1.4;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+  white-space: normal;
+}
+
+.featured-card__bottom {
+  position: absolute;
+  right: 24rpx;
+  bottom: 22rpx;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.featured-card__btn {
+  min-width: 168rpx;
+  height: 66rpx;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+  border-radius: 12rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 900;
+  line-height: 1;
+  background: #ffffff;
+  box-shadow: 0 8rpx 0 rgba(0, 0, 0, 0.14);
+}
+
+/* 好吃的 */
+.featured-card--food {
+  background: #7B5341;
+}
+
+.featured-card--food .featured-card__art {
+  background:
+    linear-gradient(180deg, #F8C9A8 0%, #E9A23B 56%, #7B5341 100%);
+}
+
+.featured-card--food .featured-card__art-glow {
+  background:
+    radial-gradient(circle at 26% 18%, rgba(246, 238, 221, 0.5) 0%, transparent 28%),
+    radial-gradient(circle at 72% 66%, rgba(243, 211, 107, 0.28) 0%, transparent 34%);
+}
+
+.featured-card--food .featured-card__pixel {
+  background: rgba(246, 238, 221, 0.52);
+}
+
+.featured-card--food .featured-card__btn {
+  background: #F6EEDD;
+  color: #7B5341;
+}
+
+/* 好玩的 */
+.featured-card--fun {
+  background: #6E5AA6;
+}
+
+.featured-card--fun .featured-card__art {
+  background:
+    linear-gradient(180deg, #D8C8EA 0%, #6E5AA6 54%, #243A5A 100%);
+}
+
+.featured-card--fun .featured-card__art-glow {
+  background:
+    radial-gradient(circle at 22% 20%, rgba(255, 253, 247, 0.32) 0%, transparent 26%),
+    radial-gradient(circle at 78% 70%, rgba(207, 231, 247, 0.24) 0%, transparent 34%);
+}
+
+.featured-card--fun .featured-card__pixel {
+  background: rgba(216, 200, 234, 0.48);
+}
+
+.featured-card--fun .featured-card__btn {
+  background: #D8C8EA;
+  color: #243A5A;
+}
+
+/* 好看的 */
+.featured-card--beauty {
+  background: #6E3442;
+}
+
+.featured-card--beauty .featured-card__art {
+  background:
+    linear-gradient(180deg, #F7D7DA 0%, #E978A7 52%, #6E3442 100%);
+}
+
+.featured-card--beauty .featured-card__art-glow {
+  background:
+    radial-gradient(circle at 24% 18%, rgba(255, 253, 247, 0.34) 0%, transparent 28%),
+    radial-gradient(circle at 80% 74%, rgba(255, 214, 230, 0.22) 0%, transparent 34%);
+}
+
+.featured-card--beauty .featured-card__pixel {
+  background: rgba(247, 215, 218, 0.48);
+}
+
+.featured-card--beauty .featured-card__btn {
+  background: #F7D7DA;
+  color: #6E3442;
+}
+
+/* 好用的 */
+.featured-card--useful {
+  background: #3F8F6B;
+}
+
+.featured-card--useful .featured-card__art {
+  background:
+    linear-gradient(180deg, #A8D5C2 0%, #1FAD83 52%, #3F8F6B 100%);
+}
+
+.featured-card--useful .featured-card__art-glow {
+  background:
+    radial-gradient(circle at 24% 18%, rgba(236, 255, 242, 0.36) 0%, transparent 28%),
+    radial-gradient(circle at 80% 74%, rgba(206, 255, 223, 0.18) 0%, transparent 34%);
+}
+
+.featured-card--useful .featured-card__pixel {
+  background: rgba(241, 255, 244, 0.38);
+}
+
+.featured-card--useful .featured-card__btn {
+  background: #A8D5C2;
+  color: #2E2E34;
+}
+
+/* 好养的 */
+.featured-card--care {
+  background: #3F8F6B;
+}
+
+.featured-card--care .featured-card__art {
+  background:
+    linear-gradient(180deg, #C9E38A 0%, #AFCF6D 52%, #3F8F6B 100%);
+}
+
+.featured-card--care .featured-card__art-glow {
+  background:
+    radial-gradient(circle at 24% 18%, rgba(255, 253, 247, 0.28) 0%, transparent 28%),
+    radial-gradient(circle at 82% 74%, rgba(201, 227, 138, 0.2) 0%, transparent 34%);
+}
+
+.featured-card--care .featured-card__pixel {
+  background: rgba(246, 238, 221, 0.42);
+}
+
+.featured-card--care .featured-card__btn {
+  background: #C9E38A;
+  color: #2E2E34;
+}
+
+/* 好学的 */
+.featured-card--study {
+  background: #243A5A;
+}
+
+.featured-card--study .featured-card__art {
+  background:
+    linear-gradient(180deg, #CFE7F7 0%, #8FC9F0 48%, #243A5A 100%);
+}
+
+.featured-card--study .featured-card__art-glow {
+  background:
+    radial-gradient(circle at 24% 18%, rgba(255, 253, 247, 0.32) 0%, transparent 28%),
+    radial-gradient(circle at 82% 74%, rgba(62, 130, 216, 0.18) 0%, transparent 34%);
+}
+
+.featured-card--study .featured-card__pixel {
+  background: rgba(255, 253, 247, 0.38);
+}
+
+.featured-card--study .featured-card__btn {
+  background: #CFE7F7;
+  color: #243A5A;
+}
+
+/* 好动的 */
+.featured-card--active {
+  background: #E95A4F;
+}
+
+.featured-card--active .featured-card__art {
+  background:
+    linear-gradient(180deg, #F8C9A8 0%, #E95A4F 54%, #6E3442 100%);
+}
+
+.featured-card--active .featured-card__art-glow {
+  background:
+    radial-gradient(circle at 26% 18%, rgba(255, 246, 197, 0.34) 0%, transparent 28%),
+    radial-gradient(circle at 82% 74%, rgba(255, 138, 110, 0.18) 0%, transparent 34%);
+}
+
+.featured-card--active .featured-card__pixel {
+  background: rgba(255, 246, 197, 0.44);
+}
+
+.featured-card--active .featured-card__btn {
+  background: #F8C9A8;
+  color: #6E3442;
+}
+
+/* 金币兑换处 */
+.featured-card--coin {
+  background: #7B5341;
+}
+
+.featured-card--coin .featured-card__art {
+  background:
+    linear-gradient(180deg, #F3D36B 0%, #D7B53A 52%, #7B5341 100%);
+}
+
+.featured-card--coin .featured-card__art-glow {
+  background:
+    radial-gradient(circle at 26% 18%, rgba(255, 250, 208, 0.42) 0%, transparent 28%),
+    radial-gradient(circle at 82% 74%, rgba(255, 238, 164, 0.18) 0%, transparent 34%);
+}
+
+.featured-card--coin .featured-card__pixel {
+  background: rgba(255, 248, 199, 0.46);
+}
+
+.featured-card--coin .featured-card__btn {
+  background: #F3D36B;
+  color: #2E2E34;
+}
+
+/* 新店入驻 */
+.featured-card--newshop {
+  background: #243A5A;
+}
+
+.featured-card--newshop .featured-card__art {
+  background:
+    linear-gradient(180deg, #CFE7F7 0%, #3E82D8 48%, #6E5AA6 100%);
+}
+
+.featured-card--newshop .featured-card__art-glow {
+  background:
+    radial-gradient(circle at 26% 18%, rgba(255, 253, 247, 0.3) 0%, transparent 28%),
+    radial-gradient(circle at 82% 74%, rgba(216, 200, 234, 0.22) 0%, transparent 34%);
+}
+
+.featured-card--newshop .featured-card__pixel {
+  background: rgba(216, 200, 234, 0.42);
+}
+
+.featured-card--newshop .featured-card__btn {
+  background: #D8C8EA;
+  color: #243A5A;
+}

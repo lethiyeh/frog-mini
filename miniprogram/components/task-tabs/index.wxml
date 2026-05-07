@@ -1,0 +1,31 @@
+<view class="task-tabs task-tabs--{{variant}}">
+  <scroll-view scroll-x class="task-tabs__scroll" show-scrollbar="{{false}}">
+    <view class="task-tabs__row task-tabs__row--{{variant}}">
+      <block wx:for="{{items}}" wx:key="key">
+        <view
+          class="task-tabs__item task-tabs__item--{{variant}} {{currentKey === item.key ? 'is-active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="handleTap"
+        >
+          <block wx:if="{{variant === 'line'}}">
+            <text
+              class="task-tabs__text task-tabs__text--{{item.tone}} {{currentKey === item.key ? 'is-active' : ''}}"
+            >
+              {{item.text}}
+            </text>
+            <view
+              wx:if="{{currentKey === item.key}}"
+              class="task-tabs__underline task-tabs__underline--{{item.tone}}"
+            ></view>
+          </block>
+
+          <block wx:else>
+            <text class="task-tabs__pill-text">{{item.text}}</text>
+          </block>
+
+          <view wx:if="{{item.badgeCount > 0}}" class="task-tabs__badge"></view>
+        </view>
+      </block>
+    </view>
+  </scroll-view>
+</view>

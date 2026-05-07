@@ -1,0 +1,4 @@
+<view class="section-head">
+  <view wx:if="{{tag}}" class="section-tag">{{tag}}</view>
+  <view wx:if="{{title}}" class="section-title">{{title}}</view>
+</view>

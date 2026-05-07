@@ -1,0 +1,12 @@
+{
+  "navigationBarTitleText": "宝藏",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "fc-header": "/components/fc-header/fc-header",
+    "treasure-top-bar": "/components/treasure-top-bar/treasure-top-bar",
+    "treasure-new-shops": "/components/treasure-new-shops/treasure-new-shops",
+    "treasure-new-goods": "/components/treasure-new-goods/treasure-new-goods",
+    "treasure-featured": "/components/treasure-featured/treasure-featured",
+    "treasure-public-list": "/components/treasure-public-list/treasure-public-list"
+  }
+}

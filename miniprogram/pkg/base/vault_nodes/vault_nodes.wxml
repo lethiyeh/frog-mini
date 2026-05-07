@@ -1,0 +1,68 @@
+<view class="nodes-page">
+  <view class="nodes-grid"></view>
+  <view class="nodes-glow nodes-glow--gold"></view>
+  <view class="nodes-glow nodes-glow--green"></view>
+  <view class="nodes-glow nodes-glow--purple"></view>
+
+  <fc-header
+    title="全部节点"
+    mode="detail"
+    showBack="{{true}}"
+    background="#F8FBF9"
+  />
+
+  <scroll-view scroll-y class="nodes-scroll" lower-threshold="120" bindscrolltolower="onReachBottom">
+    <view class="nodes-body">
+      <view class="section-block section-block--first">
+        <view class="section-mark">NODE LIST</view>
+        <view class="section-title">全部节点</view>
+        <view class="section-desc">按最近状态变化排序，已连接和待激活节点都会出现在这里。</view>
+      </view>
+
+      <view class="summary-card">
+        <view class="summary-card__label">节点总数</view>
+        <view class="summary-card__value">{{totalCount}}</view>
+      </view>
+
+      <view class="list-card">
+        <block wx:if="{{nodes.length > 0}}">
+          <block wx:for="{{nodes}}" wx:key="id">
+            <view
+              class="node-row"
+              data-fc-id="{{item.fcId}}"
+              bindtap="openNodeProfile"
+              hover-class="node-row--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >
+              <view class="node-row__avatar" style="background: {{item.avatarColor}};">
+                {{item.avatarLetter}}
+              </view>
+
+              <view class="node-row__main">
+                <view class="node-row__name">{{item.nickname}}</view>
+                <view class="node-row__meta">
+                  <text class="node-row__id">{{item.fcIdText}}</text>
+                  <text class="node-row__dot">·</text>
+                  <text class="node-row__time">{{item.timeText}}</text>
+                </view>
+              </view>
+
+              <view class="node-row__status {{item.statusClass}}">{{item.statusText}}</view>
+            </view>
+          </block>
+
+          <view wx:if="{{loading}}" class="loading-text">加载中...</view>
+          <view wx:elif="{{!hasMore}}" class="loading-text loading-text--end">已经到底了</view>
+        </block>
+
+        <view wx:else class="empty-box">
+          <view class="empty-box__title">你的金库还在等第一批节点出现</view>
+          <view class="empty-box__desc">当有人通过你的链接进来，待激活和已连接节点都会先出现在这里。</view>
+        </view>
+      </view>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+</view>

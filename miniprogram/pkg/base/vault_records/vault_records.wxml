@@ -1,0 +1,77 @@
+<view class="records-page">
+  <view class="records-grid"></view>
+  <view class="records-glow records-glow--gold"></view>
+  <view class="records-glow records-glow--green"></view>
+  <view class="records-glow records-glow--purple"></view>
+
+  <fc-header
+    title="全部记录"
+    mode="detail"
+    showBack="{{true}}"
+    background="#F8FBF9"
+  />
+
+  <scroll-view scroll-y class="records-scroll" lower-threshold="120" bindscrolltolower="onReachBottom">
+    <view class="records-body">
+      <view class="section-block section-block--first">
+        <view class="section-mark">INCOME LOG</view>
+        <view class="section-title">全部记录</view>
+        <view class="section-desc">这里会按最新时间，把你的收益变化一条条排出来。</view>
+      </view>
+
+      <view class="summary-grid">
+        <view class="summary-card">
+          <view class="summary-card__label">累计收益</view>
+          <view class="summary-card__value">¥{{totalIncome}}</view>
+        </view>
+
+        <view class="summary-card">
+          <view class="summary-card__label">待到账</view>
+          <view class="summary-card__value">¥{{pendingIncome}}</view>
+        </view>
+
+        <view class="summary-card">
+          <view class="summary-card__label">已到账</view>
+          <view class="summary-card__value">¥{{arrivedIncome}}</view>
+        </view>
+      </view>
+
+      <view class="count-card">
+        <view class="count-card__label">收益记录</view>
+        <view class="count-card__value">{{totalCount}}</view>
+      </view>
+
+      <view class="list-card">
+        <block wx:if="{{records.length > 0}}">
+          <block wx:for="{{records}}" wx:key="id">
+            <view class="record-row">
+              <view class="record-row__main">
+                <view class="record-row__source">{{item.sourceText}}</view>
+                <view class="record-row__node">{{item.nodeText}}</view>
+              </view>
+
+              <view class="record-row__side">
+                <view class="record-row__amount">{{item.amountText}}</view>
+                <view class="record-row__meta">
+                  <text class="record-status {{item.statusClass}}">{{item.statusText}}</text>
+                  <text class="record-row__meta-dot">·</text>
+                  <text>{{item.timeText}}</text>
+                </view>
+              </view>
+            </view>
+          </block>
+
+          <view wx:if="{{loading}}" class="loading-text">加载中...</view>
+          <view wx:elif="{{!hasMore}}" class="loading-text loading-text--end">已经到底了</view>
+        </block>
+
+        <view wx:else class="empty-box">
+          <view class="empty-box__title">收益一旦开始产生，会先出现在这里</view>
+          <view class="empty-box__desc">现在还没有可展示的真实收益记录。</view>
+        </view>
+      </view>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+</view>

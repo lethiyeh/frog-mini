@@ -1,0 +1,28 @@
+<view class="merchant-page">
+  <view class="merchant-header">
+    <view class="merchant-title">商品审核状态</view>
+    <view class="merchant-desc">商品提交后会进入云端审核流程，审核通过才允许展示。</view>
+  </view>
+
+  <view class="status-panel">
+    <view class="detail-row">
+      <view class="detail-label">商品名称</view>
+      <view class="detail-value">{{goodsName}}</view>
+    </view>
+    <view class="detail-row">
+      <view class="detail-label">商品 ID</view>
+      <view class="detail-value">{{goodsId}}</view>
+    </view>
+    <view class="detail-row">
+      <view class="detail-label">审核状态</view>
+      <view class="detail-value">{{reviewStatusLabel}}（{{reviewStatus}}）</view>
+    </view>
+    <view class="detail-row">
+      <view class="detail-label">状态说明</view>
+      <view class="detail-value">{{reviewStatusDesc}}</view>
+    </view>
+  </view>
+
+  <button class="merchant-button" bindtap="handleBackToList">返回商品列表</button>
+  <button class="merchant-button merchant-button--secondary" bindtap="handleBackToEdit">返回编辑页</button>
+</view>

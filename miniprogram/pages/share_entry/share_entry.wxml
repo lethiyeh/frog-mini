@@ -1,0 +1,6 @@
+<view class="bridge-page">
+  <view class="bridge-box">
+    <view class="bridge-title">正在确认邀请</view>
+    <view class="bridge-desc">请稍等，我们正在为你打开入口。</view>
+  </view>
+</view>

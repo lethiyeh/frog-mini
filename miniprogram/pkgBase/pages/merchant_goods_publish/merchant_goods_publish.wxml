@@ -1,0 +1,397 @@
+<view class="merchant-page">
+  <view class="publish-nav">
+    <view class="publish-nav__side publish-nav__side--left">
+      <view
+        class="publish-back"
+        bindtap="handleBackTap"
+        aria-label="返回"
+        hover-class="publish-back--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="publish-back__arrow"></view>
+      </view>
+    </view>
+    <view class="publish-title">发布商品</view>
+    <view class="publish-nav__side publish-nav__side--right"></view>
+  </view>
+
+  <scroll-view class="merchant-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+    <view class="merchant-content">
+      <view class="section-title">图片和标题</view>
+      <view class="form-card">
+        <view class="image-grid">
+          <view class="image-cell" wx:for="{{form.imageUrls}}" wx:key="*this">
+            <image class="image-cell__img" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="chooseMainImage" />
+            <view wx:if="{{index == 0}}" class="image-cell__tag">主图</view>
+            <view
+              class="image-cell__remove"
+              data-index="{{index}}"
+              bindtap="removeImage"
+              hover-class="image-cell__remove--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >×</view>
+          </view>
+          <view
+            wx:if="{{form.imageUrls.length < 5}}"
+            class="image-cell image-cell--add"
+            bindtap="chooseGoodsImages"
+            hover-class="image-cell--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="image-cell__plus">+</view>
+            <view class="image-cell__label">上传商品图</view>
+            <view class="image-cell__hint">{{form.imageUrls.length}}/5</view>
+          </view>
+        </view>
+        <view class="field-hint">建议上传 1-5 张清晰正方形图片，第 1 张会作为主图。</view>
+
+        <view class="form-field form-field--topline form-field--last">
+          <input
+            class="form-input"
+            value="{{form.name}}"
+            placeholder="商品名称，比如：豆豆精选小零食"
+            placeholder-class="form-placeholder"
+            data-field="name"
+            bindinput="handleInput"
+          />
+        </view>
+      </view>
+
+      <view class="section-title">基础信息</view>
+      <view class="form-card">
+        <view
+          class="setting-row"
+          bindtap="openPriceStockPanel"
+          hover-class="setting-row--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="setting-row__label">价格和库存</view>
+          <view class="setting-row__side">
+            <text class="setting-row__value">{{form.price && form.stock ? '￥' + form.price + ' / 库存 ' + form.stock : '去设置'}}</text>
+            <text class="form-arrow">›</text>
+          </view>
+        </view>
+
+        <picker mode="selector" range="{{categoryOptions}}" value="{{categoryIndex}}" bindchange="handleCategoryChange">
+          <view
+            class="setting-row setting-row--topline setting-row--last"
+            hover-class="setting-row--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="setting-row__label">商品分类</view>
+            <view class="setting-row__side">
+              <text class="setting-row__value">{{form.category}}</text>
+              <text class="form-arrow">›</text>
+            </view>
+          </view>
+        </picker>
+      </view>
+
+      <view class="section-title">销售设置</view>
+      <view class="form-card">
+        <picker mode="selector" range="{{visibilityOptions}}" range-key="label" value="{{visibilityIndex}}" bindchange="handleVisibilityChange">
+          <view
+            class="setting-row setting-row--divided"
+            hover-class="setting-row--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="setting-row__label">可见范围</view>
+            <view class="setting-row__side">
+              <text class="setting-row__value">{{visibilityLabel}}</text>
+              <text class="form-arrow">›</text>
+            </view>
+          </view>
+        </picker>
+
+        <picker mode="selector" range="{{deliveryTypeOptions}}" range-key="label" value="{{deliveryTypeIndex}}" bindchange="handleDeliveryTypeChange">
+          <view
+            class="setting-row setting-row--divided"
+            hover-class="setting-row--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="setting-row__label">发货方式</view>
+            <view class="setting-row__side">
+              <text class="setting-row__value">{{deliveryTypeLabel}}</text>
+              <text class="form-arrow">›</text>
+            </view>
+          </view>
+        </picker>
+
+        <view class="form-field" wx:if="{{form.deliveryType === 'express'}}">
+          <view class="form-label">发货地区</view>
+          <input
+            class="form-input"
+            value="{{form.shippingRegion}}"
+            placeholder="请输入发货地区 / 快递范围"
+            placeholder-class="form-placeholder"
+            data-field="shippingRegion"
+            bindinput="handleInput"
+          />
+        </view>
+
+        <view class="field-grid">
+          <view class="form-field form-field--half">
+            <view class="form-label">奖励类型</view>
+            <picker mode="selector" range="{{rewardTypeOptions}}" range-key="label" value="{{rewardTypeIndex}}" bindchange="handleRewardTypeChange">
+              <view class="form-picker">
+                <text>{{rewardTypeLabel}}</text>
+                <text class="form-arrow">›</text>
+              </view>
+            </picker>
+          </view>
+
+          <view class="form-field form-field--half">
+            <view class="form-label">奖励金额</view>
+            <view class="input-with-suffix">
+              <input
+                class="form-input input-with-suffix__input"
+                value="{{form.bonusAmount}}"
+                type="digit"
+                placeholder="必填"
+                placeholder-class="form-placeholder"
+                data-field="bonusAmount"
+                bindinput="handleInput"
+              />
+              <view class="input-with-suffix__suffix">{{rewardSuffix}}</view>
+            </view>
+          </view>
+        </view>
+        <view class="field-hint field-hint--warning">说明：设置推荐奖励可以让老客户主动分享商品</view>
+      </view>
+
+      <view class="section-title">商品图文</view>
+      <view class="form-card">
+        <view
+          class="setting-row setting-row--last"
+          bindtap="openDetailEditor"
+          hover-class="setting-row--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="setting-row__label">查看</view>
+          <view class="setting-row__side">
+            <text class="form-arrow">›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="bottom-action">
+    <button
+      class="merchant-button merchant-button--secondary"
+      bindtap="handleSaveDraft"
+      hover-class="merchant-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >保存草稿</button>
+    <button
+      class="merchant-button"
+      bindtap="handleSubmitReview"
+      hover-class="merchant-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >提交审核</button>
+  </view>
+
+  <view wx:if="{{detailEditorVisible}}" class="detail-editor">
+    <view class="detail-editor__nav">
+      <view
+        class="detail-editor__back"
+        bindtap="closeDetailEditor"
+        hover-class="detail-editor__back--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="detail-editor__arrow"></view>
+      </view>
+      <view class="detail-editor__title">商品图文</view>
+      <view
+        class="detail-editor__save"
+        bindtap="closeDetailEditor"
+        hover-class="detail-editor__save--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >保存</view>
+    </view>
+
+    <scroll-view class="detail-editor__scroll" scroll-y enhanced show-scrollbar="{{false}}">
+      <view class="detail-editor__body">
+        <view wx:if="{{!form.detailBlocks.length}}" class="detail-empty">
+          <view
+            class="detail-empty__add"
+            bindtap="showDetailAddPanel"
+            hover-class="detail-empty__add--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >+</view>
+          <view class="detail-empty__text">添加商品文字或图片</view>
+          <view class="detail-empty__sub">介绍你的商品</view>
+        </view>
+
+        <view
+          wx:for="{{form.detailBlocks}}"
+          wx:key="id"
+          class="detail-block detail-block--{{item.type}}"
+        >
+          <block wx:if="{{item.type === 'text'}}">
+            <textarea
+              class="detail-block__textarea"
+              value="{{item.text}}"
+              auto-height="{{true}}"
+              placeholder="写清楚商品特色、规格、使用方式或注意事项"
+              placeholder-class="form-placeholder"
+              data-index="{{index}}"
+              bindinput="handleDetailTextInput"
+            />
+          </block>
+
+          <block wx:elif="{{item.type === 'image'}}">
+            <image class="detail-block__image" src="{{item.url}}" mode="widthFix" />
+          </block>
+
+          <block wx:elif="{{item.type === 'divider'}}">
+            <view class="detail-block__divider"></view>
+          </block>
+
+          <view class="detail-block__tools">
+            <view
+              class="detail-block__tool"
+              data-index="{{index}}"
+              bindtap="removeDetailBlock"
+              hover-class="detail-block__tool--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >删除</view>
+            <view
+              wx:if="{{index > 0}}"
+              class="detail-block__tool detail-block__tool--move"
+              data-index="{{index}}"
+              bindtap="moveDetailBlockUp"
+              hover-class="detail-block__tool--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >↑ 上移</view>
+            <view
+              wx:if="{{index < form.detailBlocks.length - 1}}"
+              class="detail-block__tool detail-block__tool--move"
+              data-index="{{index}}"
+              bindtap="moveDetailBlockDown"
+              hover-class="detail-block__tool--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >↓ 下移</view>
+          </view>
+        </view>
+
+        <view
+          wx:if="{{form.detailBlocks.length}}"
+          class="detail-add-line"
+          bindtap="showDetailAddPanel"
+          hover-class="detail-add-line--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >+ 添加内容</view>
+      </view>
+    </scroll-view>
+
+    <view class="detail-editor__footer">
+      <view
+        class="detail-editor__footer-save"
+        bindtap="closeDetailEditor"
+        hover-class="detail-editor__footer-save--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >保存</view>
+    </view>
+  </view>
+
+  <view wx:if="{{detailAddPanelVisible}}" class="sheet-mask sheet-mask--detail" bindtap="closeDetailAddPanel">
+    <view class="detail-add-panel" catchtap="stopDetailAddPanelTap">
+      <view class="detail-add-grid">
+        <view
+          class="detail-add-option"
+          bindtap="addDetailTextBlock"
+          hover-class="detail-add-option--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="detail-add-option__icon">A</view>
+          <view class="detail-add-option__label">文字</view>
+        </view>
+        <view
+          class="detail-add-option"
+          bindtap="addDetailImageBlock"
+          hover-class="detail-add-option--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="detail-add-option__icon detail-add-option__icon--image"></view>
+          <view class="detail-add-option__label">图片</view>
+        </view>
+        <view
+          class="detail-add-option"
+          bindtap="addDetailDividerBlock"
+          hover-class="detail-add-option--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="detail-add-option__icon detail-add-option__icon--divider"></view>
+          <view class="detail-add-option__label">分割线</view>
+        </view>
+      </view>
+      <view
+        class="detail-add-cancel"
+        bindtap="closeDetailAddPanel"
+        hover-class="detail-add-cancel--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >取消</view>
+    </view>
+  </view>
+
+  <view wx:if="{{priceStockPanelVisible}}" class="sheet-mask" bindtap="closePriceStockPanel">
+    <view class="sheet-panel" catchtap="stopPriceStockPanelTap">
+      <view class="sheet-panel__handle"></view>
+      <view class="sheet-panel__title">价格和库存</view>
+      <view class="sheet-field">
+        <view class="form-label">价格</view>
+        <input
+          class="form-input"
+          value="{{priceDraft}}"
+          type="digit"
+          placeholder="0.00"
+          placeholder-class="form-placeholder"
+          data-field="priceDraft"
+          bindinput="handlePriceStockDraftInput"
+        />
+      </view>
+      <view class="sheet-field">
+        <view class="form-label">库存</view>
+        <input
+          class="form-input"
+          value="{{stockDraft}}"
+          type="number"
+          placeholder="0"
+          placeholder-class="form-placeholder"
+          data-field="stockDraft"
+          bindinput="handlePriceStockDraftInput"
+        />
+      </view>
+      <button
+        class="sheet-button"
+        bindtap="confirmPriceStockPanel"
+        hover-class="merchant-button--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >确定</button>
+    </view>
+  </view>
+</view>

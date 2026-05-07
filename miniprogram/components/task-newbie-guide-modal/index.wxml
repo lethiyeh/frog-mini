@@ -1,0 +1,178 @@
+<view wx:if="{{visible}}" class="newbie-guide-modal" catchtouchmove="noop">
+  <view class="newbie-guide-modal__mask"></view>
+
+  <view wx:if="{{variant !== 'detail'}}" class="newbie-guide-modal__panel" catchtap="noop">
+    <view class="newbie-guide-modal__close" bindtap="handleClose">×</view>
+
+    <view wx:if="{{mark}}" class="newbie-guide-modal__mark">
+      {{mark}}
+    </view>
+
+    <view class="newbie-guide-modal__hero">
+      <view class="newbie-guide-modal__ring newbie-guide-modal__ring--1"></view>
+      <view class="newbie-guide-modal__ring newbie-guide-modal__ring--2"></view>
+      <view class="newbie-guide-modal__ring newbie-guide-modal__ring--3"></view>
+
+      <view class="newbie-guide-modal__avatar-wrap">
+        <view class="newbie-guide-modal__avatar-core"></view>
+        <image
+          class="newbie-guide-modal__avatar"
+          src="{{imageSrc}}"
+          mode="aspectFit"
+        />
+      </view>
+    </view>
+
+    <view class="newbie-guide-modal__content">
+      <view class="newbie-guide-modal__title-row">
+        <text class="newbie-guide-modal__name">{{nameText}}</text>
+        <text wx:if="{{suffixText}}" class="newbie-guide-modal__suffix">{{suffixText}}</text>
+      </view>
+
+      <view class="newbie-guide-modal__body">
+        <text
+          wx:for="{{lines}}"
+          wx:key="index"
+          class="newbie-guide-modal__paragraph"
+        >
+          {{item}}
+        </text>
+      </view>
+    </view>
+
+    <view class="newbie-guide-modal__actions">
+      <button
+        class="newbie-guide-modal__primary"
+        bindtap="handleConfirm"
+      >
+        {{primaryButtonText}}
+      </button>
+    </view>
+  </view>
+
+  <view wx:else class="newbie-guide-modal__detail-panel" catchtap="noop">
+    <view class="newbie-guide-modal__detail-topbar" style="{{detailTopbarStyle}}">
+      <view class="newbie-guide-modal__detail-control" style="{{detailControlStyle}}" bindtap="handleClose">
+        <view class="newbie-guide-modal__detail-back-arrow"></view>
+      </view>
+    </view>
+
+    <scroll-view scroll-y class="newbie-guide-modal__detail-scroll">
+      <view class="newbie-guide-modal__detail-body">
+        <view class="newbie-guide-modal__npc-section">
+          <view class="newbie-guide-modal__npc-avatar-shell">
+            <view class="newbie-guide-modal__npc-avatar-core"></view>
+            <image
+              class="newbie-guide-modal__npc-avatar"
+              src="{{imageSrc}}"
+              mode="aspectFit"
+            />
+          </view>
+
+          <view class="newbie-guide-modal__npc-dialog">
+            <view class="newbie-guide-modal__npc-head">
+              <view class="newbie-guide-modal__npc-identity">
+                <view class="newbie-guide-modal__npc-name-row">
+                  <text class="newbie-guide-modal__npc-name">{{nameText}}</text>
+                  <text wx:if="{{suffixText}}" class="newbie-guide-modal__npc-suffix">{{suffixText}}</text>
+                </view>
+
+                <view wx:if="{{mark}}" class="newbie-guide-modal__npc-tag">
+                  {{mark}}
+                </view>
+              </view>
+
+              <view wx:if="{{titleText}}" class="newbie-guide-modal__npc-title">
+                {{titleText}}
+              </view>
+            </view>
+
+            <view class="newbie-guide-modal__npc-lines">
+              <view
+                wx:for="{{lines}}"
+                wx:key="index"
+                class="newbie-guide-modal__npc-line"
+              >
+                {{item}}
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="newbie-guide-modal__flow-section">
+          <view class="newbie-guide-modal__flow-heading">
+            任务内容
+          </view>
+
+          <view class="newbie-guide-modal__flow-panel">
+            <view class="newbie-guide-modal__flow-panel-grid"></view>
+            <view class="newbie-guide-modal__flow-panel-corner newbie-guide-modal__flow-panel-corner--tl"></view>
+            <view class="newbie-guide-modal__flow-panel-corner newbie-guide-modal__flow-panel-corner--tr"></view>
+            <view class="newbie-guide-modal__flow-panel-corner newbie-guide-modal__flow-panel-corner--bl"></view>
+            <view class="newbie-guide-modal__flow-panel-corner newbie-guide-modal__flow-panel-corner--br"></view>
+
+          <view
+            wx:for="{{sections}}"
+            wx:for-item="section"
+            wx:key="title"
+            class="newbie-guide-modal__flow-block {{index === 0 ? 'newbie-guide-modal__flow-block--first' : ''}}"
+          >
+            <view class="newbie-guide-modal__flow-title-row">
+              <view class="newbie-guide-modal__flow-label">
+                <block wx:if="{{section.layout === 'tips'}}">NOTICE</block>
+                <block wx:else>MISSION</block>
+              </view>
+
+              <view class="newbie-guide-modal__flow-title">
+                {{section.title}}
+              </view>
+            </view>
+
+            <view class="newbie-guide-modal__flow-list">
+              <view
+                wx:for="{{section.items}}"
+                wx:for-item="detailItem"
+                wx:key="index"
+                class="newbie-guide-modal__flow-item"
+                data-layout="{{section.layout || ''}}"
+              >
+                <block wx:if="{{section.layout === 'steps'}}">
+                  <view class="newbie-guide-modal__flow-index">
+                    {{index + 1}}
+                  </view>
+                </block>
+
+                <block wx:elif="{{section.layout === 'rewards'}}">
+                  <view class="newbie-guide-modal__flow-reward-dot"></view>
+                </block>
+
+                <block wx:elif="{{section.layout === 'tips'}}">
+                  <view class="newbie-guide-modal__flow-tip-dot"></view>
+                </block>
+
+                <block wx:else>
+                  <view class="newbie-guide-modal__flow-dot"></view>
+                </block>
+
+                <text class="newbie-guide-modal__flow-text">{{detailItem}}</text>
+              </view>
+            </view>
+          </view>
+          </view>
+        </view>
+
+        <view class="newbie-guide-modal__detail-spacer"></view>
+      </view>
+    </scroll-view>
+
+    <view class="newbie-guide-modal__detail-actions">
+      <view
+        class="newbie-guide-modal__detail-primary"
+        bindtap="handleConfirm"
+        role="button"
+      >
+        {{primaryButtonText}}
+      </view>
+    </view>
+  </view>
+</view>

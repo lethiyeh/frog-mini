@@ -1,0 +1,106 @@
+<view class="merchant-page">
+  <view class="page-header">
+    <fc-header
+      title="快速开启会员店"
+      mode="detail"
+      showBack="{{true}}"
+      background="#FFFDF7"
+    />
+  </view>
+
+  <view class="merchant-content">
+    <view class="form-panel">
+      <view class="form-row">
+        <view class="form-label">店铺名称</view>
+        <input class="form-input" value="{{form.shopName}}" data-field="shopName" bindinput="handleInput" placeholder="请输入店铺名称" />
+      </view>
+
+      <view class="form-row">
+        <view class="form-label">店铺类型</view>
+        <picker class="form-picker-wrap" value="{{typeIndex}}" range="{{typeList}}" bindchange="handleTypeChange">
+          <view class="form-picker">
+            <text>{{form.merchantType}}</text>
+            <text class="row-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view
+        class="form-row form-row--cover"
+        bindtap="handleChooseCover"
+        hover-class="form-row--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="form-label">店铺封面</view>
+        <view class="cover-side">
+          <view class="cover-picker">
+            <image wx:if="{{coverPreviewUrl || form.coverUrl}}" class="cover-preview" src="{{coverPreviewUrl || form.coverUrl}}" mode="aspectFill" />
+            <view wx:else class="cover-empty">门面图</view>
+          </view>
+          <text class="logo-status {{coverUploadStatus === 'done' ? 'logo-status--done' : ''}}">
+            {{coverUploadStatus === 'uploading' ? '上传中' : (coverUploadStatus === 'done' ? '已上传' : (coverUploadStatus === 'failed' ? '重新上传' : '推荐'))}}
+          </text>
+          <text class="row-arrow">›</text>
+        </view>
+      </view>
+
+      <view
+        class="form-row form-row--logo"
+        bindtap="handleChooseLogo"
+        hover-class="form-row--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="form-label">店铺 LOGO</view>
+        <view class="logo-side">
+          <view class="logo-picker">
+            <image wx:if="{{logoPreviewUrl || form.logoUrl}}" class="logo-preview" src="{{logoPreviewUrl || form.logoUrl}}" mode="aspectFill" />
+            <view wx:else class="logo-empty">店</view>
+          </view>
+          <text class="logo-status {{logoUploadStatus === 'done' ? 'logo-status--done' : ''}}">
+            {{logoUploadStatus === 'uploading' ? '上传中' : (logoUploadStatus === 'done' ? '已上云' : (logoUploadStatus === 'failed' ? '重新上传' : '必填'))}}
+          </text>
+          <text class="row-arrow">›</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="rule-panel">
+      <view class="rule-main">
+        <view class="rule-title">店铺名称与 LOGO 规则</view>
+      </view>
+      <button
+        class="rule-link"
+        bindtap="handleShowRule"
+        hover-class="rule-link--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >查看说明</button>
+    </view>
+
+    <view class="agree-row" bindtap="handleToggleAgree">
+      <view class="agree-checkbox {{hasAgreedRule ? 'agree-checkbox--checked' : ''}}">
+        <text wx:if="{{hasAgreedRule}}">✓</text>
+      </view>
+      <view class="agree-text">我已阅读并同意《店铺名称与 LOGO 规则》</view>
+    </view>
+  </view>
+
+  <view class="bottom-action">
+    <button
+      class="merchant-button"
+      bindtap="handleCreateTap"
+      hover-class="merchant-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+      disabled="{{logoUploadStatus === 'uploading' || coverUploadStatus === 'uploading'}}"
+    >
+      <view class="button-pixel button-pixel--tl"></view>
+      <view class="button-pixel button-pixel--tr"></view>
+      <view class="button-pixel button-pixel--bl"></view>
+      <view class="button-pixel button-pixel--br"></view>
+      <text class="button-text">创建店铺</text>
+    </button>
+  </view>
+</view>

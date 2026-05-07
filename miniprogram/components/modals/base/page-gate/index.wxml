@@ -1,0 +1,7 @@
+<view wx:if="{{visible}}" class="fc-page-gate" catchtouchmove="noop">
+  <view class="fc-page-gate__mask"></view>
+
+  <view class="fc-page-gate__panel" catchtap="noop">
+    <slot></slot>
+  </view>
+</view>

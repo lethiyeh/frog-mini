@@ -1,0 +1,110 @@
+<view class="page">
+  <view class="page-header">
+    <fc-header
+      title="Treasure"
+      mode="hub"
+      showBack="{{false}}"
+      background="#f3f5f2"
+    />
+  </view>
+
+  <scroll-view
+    scroll-y
+    class="page-scroll"
+    scroll-with-animation
+  >
+    <view class="treasure-body">
+      <treasure-top-bar
+        search-value="{{searchKeyword}}"
+        bindsearchinput="handleSearchInput"
+        bindsearch="handleTopSearch"
+        bindclearsearch="handleClearSearch"
+      ></treasure-top-bar>
+
+      <block wx:if="{{!isSearchMode}}">
+        <view id="featured-anchor">
+          <treasure-featured
+            items="{{featuredShops}}"
+            bindfeaturedtap="openFeatured"
+          ></treasure-featured>
+        </view>
+
+        <treasure-public-list></treasure-public-list>
+
+        <view id="new-shops-anchor">
+          <treasure-new-shops
+            shops="{{newShops}}"
+            bindshoptap="openNewShop"
+            bindrefreshtap="handleRefreshNewShops"
+          ></treasure-new-shops>
+        </view>
+
+        <view id="new-goods-anchor">
+          <treasure-new-goods
+            goods="{{newGoods}}"
+            bindgoodstap="openNewGoods"
+            bindrefreshtap="handleRefreshNewGoods"
+          ></treasure-new-goods>
+        </view>
+      </block>
+
+      <view wx:else class="search-results-panel">
+        <view class="section-head section-head-alone">
+          <view>
+            <view class="section-tag">SEARCH</view>
+            <view class="section-title">搜索到的宝藏</view>
+          </view>
+          <view class="section-more">{{searchResults.length}} 件</view>
+        </view>
+
+        <view wx:if="{{searchResults.length}}" class="search-result-list">
+          <view
+            wx:for="{{searchResults}}"
+            wx:key="id"
+            class="search-result-card"
+            data-id="{{item.id}}"
+            bindtap="openSearchResult"
+            hover-class="search-result-card--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="search-result-image-wrap">
+              <image class="search-result-image" src="{{item.image}}" mode="aspectFill" />
+              <view class="search-result-tag">{{item.badge}}</view>
+            </view>
+            <view class="search-result-main">
+              <view class="search-result-title">{{item.name}}</view>
+              <view class="search-result-desc">{{item.intro}}</view>
+              <view class="search-result-meta">
+                <text>{{item.shopName}}</text>
+                <text>¥{{item.price}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view wx:else class="search-empty-card">
+          <view class="search-empty-title">暂时没挖到这个宝藏</view>
+          <view class="search-empty-text">换个关键词再试试。</view>
+        </view>
+      </view>
+
+      <view class="treasure-end">
+        <view class="treasure-end__title">这就是现在的全部内容。</view>
+        <view class="treasure-end__text">共创开发团队名单</view>
+        <view
+          class="treasure-end__refresh"
+          bindtap="handleEndRefresh"
+          aria-label="刷新"
+          hover-class="treasure-end__refresh--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="treasure-end__refresh-icon"></view>
+        </view>
+      </view>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+</view>

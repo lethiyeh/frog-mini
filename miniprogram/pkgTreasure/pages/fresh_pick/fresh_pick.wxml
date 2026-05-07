@@ -1,0 +1,39 @@
+<view class="fresh-page">
+  <merchant-page-nav title="刚挖到" bind:backtap="goBack" />
+
+  <view class="fresh-body">
+    <view class="hero-card">
+      <view class="hero-tag">FRESH PICK</view>
+      <view class="hero-title">24 小时内的新宝藏</view>
+      <view class="hero-desc">这里只放刚上架、公开可见、还没冲线的商品。超过 24 小时，或推荐值冲到 100 以上，就会离开这里。</view>
+    </view>
+
+    <view wx:if="{{goodsList.length > 0}}" class="fresh-list">
+      <block wx:for="{{goodsList}}" wx:key="id">
+        <view class="fresh-card" data-id="{{item.id}}" bindtap="openProduct">
+          <image class="fresh-image" src="{{item.image}}" mode="aspectFill"></image>
+
+          <view class="fresh-content">
+            <view class="fresh-title">{{item.title}}</view>
+            <view class="fresh-intro">{{item.intro}}</view>
+
+            <view class="fresh-meta">
+              <view class="fresh-pill">{{item.joinText}}</view>
+              <view class="fresh-pill fresh-pill--soft">还没冲线</view>
+            </view>
+
+            <view class="fresh-bottom">
+              <view class="fresh-clue">{{item.clue}}</view>
+              <view class="fresh-enter">进入</view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <view wx:else class="empty-card">
+      <view class="empty-title">现在还没有刚挖到的宝藏</view>
+      <view class="empty-desc">等商家把公开商品上架后，24 小时内的新商品会先出现在这里。</view>
+    </view>
+  </view>
+</view>

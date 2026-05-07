@@ -1,0 +1,96 @@
+<view class="page">
+  <fc-header
+    title="问题反馈"
+    mode="detail"
+    showBack="{{true}}"
+    background="#f5f8f2"
+  ></fc-header>
+
+  <view class="bg-grid">
+    <view class="pixel p1"></view>
+    <view class="pixel p2"></view>
+    <view class="pixel p3"></view>
+    <view class="pixel p4"></view>
+    <view class="pixel p5"></view>
+    <view class="pixel p6"></view>
+  </view>
+
+  <view class="page-body">
+    <view class="hero-shell">
+      <view class="shell-corner tl"></view>
+      <view class="shell-corner tr"></view>
+      <view class="shell-corner bl"></view>
+      <view class="shell-corner br"></view>
+
+      <view class="hero-card">
+        <view class="top-tag">FIX INPUT</view>
+        <view class="hero-title">把你遇到的问题留在这里</view>
+        <view class="hero-desc">
+          <text>你可以提交页面异常、流程问题、显示错误和使用障碍。</text>
+          <text>请尽量写清楚问题出现在什么页面、是什么类型、具体怎么发生的。</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-shell">
+      <view class="form-corner tl"></view>
+      <view class="form-corner tr"></view>
+      <view class="form-corner bl"></view>
+      <view class="form-corner br"></view>
+
+      <view class="form-card">
+        <view class="field">
+          <view class="label">反馈人</view>
+          <view class="value">{{nickname || "未登录用户"}} / {{userId || "未绑定ID"}}</view>
+        </view>
+
+        <view class="field">
+          <view class="label">联系方式</view>
+          <input
+            class="input"
+            placeholder="请填写手机号或微信号"
+            placeholder-class="input-placeholder"
+            value="{{contact}}"
+            bindinput="onContactInput"
+          />
+        </view>
+
+        <view class="field">
+          <view class="label">问题页面</view>
+          <input
+            class="input"
+            placeholder="例如：消息页 / 注册页 / 共建计划页"
+            placeholder-class="input-placeholder"
+            value="{{pageName}}"
+            bindinput="onPageInput"
+          />
+        </view>
+
+        <view class="field">
+          <view class="label">问题类型</view>
+          <input
+            class="input"
+            placeholder="例如：显示错位 / 无法点击 / 跳转异常"
+            placeholder-class="input-placeholder"
+            value="{{problemType}}"
+            bindinput="onTypeInput"
+          />
+        </view>
+
+        <view class="field no-border">
+          <view class="label">问题描述</view>
+          <textarea
+            class="textarea"
+            placeholder="请尽量写清楚问题是怎么出现的，最好写上你点了什么、出现了什么结果"
+            placeholder-class="textarea-placeholder"
+            value="{{content}}"
+            bindinput="onContentInput"
+            maxlength="1000"
+          ></textarea>
+        </view>
+
+        <button class="main-btn" bindtap="submitFeedback">提交反馈</button>
+      </view>
+    </view>
+  </view>
+</view>

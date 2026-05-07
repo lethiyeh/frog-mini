@@ -1,0 +1,9 @@
+{
+  "name": "generateInviteWxacode",
+  "version": "1.0.0",
+  "description": "Generate invite wxacode for FC invite entry",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

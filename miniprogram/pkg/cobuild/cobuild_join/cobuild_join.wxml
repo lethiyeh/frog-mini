@@ -1,0 +1,107 @@
+<view class="page">
+  <fc-header
+    title="共建申请"
+    mode="detail"
+    showBack="{{true}}"
+    background="#f5f8f2"
+  ></fc-header>
+
+  <view class="bg-grid">
+    <view class="pixel p1"></view>
+    <view class="pixel p2"></view>
+    <view class="pixel p3"></view>
+    <view class="pixel p4"></view>
+    <view class="pixel p5"></view>
+    <view class="pixel p6"></view>
+  </view>
+
+  <view class="page-body">
+    <view class="hero-shell">
+      <view class="shell-corner tl"></view>
+      <view class="shell-corner tr"></view>
+      <view class="shell-corner bl"></view>
+      <view class="shell-corner br"></view>
+
+      <view class="hero-card">
+        <view class="top-tag">JOIN INPUT</view>
+        <view class="hero-title">把你的合作意向留在这里</view>
+        <view class="hero-desc">
+          <text>你可以在这里提交城市运营、项目合作、资源接入和长期参与意向。</text>
+          <text>如果你的方向、资源和执行能力足够匹配，后续有机会进入更深层合作名单。</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-shell">
+      <view class="form-corner tl"></view>
+      <view class="form-corner tr"></view>
+      <view class="form-corner bl"></view>
+      <view class="form-corner br"></view>
+
+      <view class="form-card">
+        <view class="field">
+          <view class="label">申请人</view>
+          <view class="value">{{nickname || "未登录用户"}} / {{userId || "未绑定ID"}}</view>
+        </view>
+
+        <view class="field">
+          <view class="label">联系方式</view>
+          <input
+            class="input"
+            placeholder="请填写手机号或微信号"
+            placeholder-class="input-placeholder"
+            value="{{contact}}"
+            bindinput="onContactInput"
+          />
+        </view>
+
+        <view class="field">
+          <view class="label">所在城市</view>
+          <input
+            class="input"
+            placeholder="例如：昆明 / 深圳 / 西双版纳"
+            placeholder-class="input-placeholder"
+            value="{{city}}"
+            bindinput="onCityInput"
+          />
+        </view>
+
+        <view class="field">
+          <view class="label">共建方向</view>
+          <input
+            class="input"
+            placeholder="例如：城市运营 / 商家拓展 / 内容合作 / 技术合作"
+            placeholder-class="input-placeholder"
+            value="{{direction}}"
+            bindinput="onDirectionInput"
+          />
+        </view>
+
+        <view class="field">
+          <view class="label">你能提供什么</view>
+          <input
+            class="input"
+            placeholder="例如：本地资源 / 商家渠道 / 运营能力 / 技术能力"
+            placeholder-class="input-placeholder"
+            value="{{resource}}"
+            bindinput="onResourceInput"
+          />
+        </view>
+
+        <view class="field no-border">
+          <view class="label">补充说明</view>
+          <textarea
+            class="textarea"
+            placeholder="请尽量写清楚你想如何参与、为什么适合、你希望怎样合作"
+            placeholder-class="textarea-placeholder"
+            value="{{content}}"
+            bindinput="onContentInput"
+            maxlength="1000"
+          ></textarea>
+        </view>
+
+        <button class="main-btn" bindtap="submitJoin">提交申请</button>
+      </view>
+    </view>
+  </view>
+</view>

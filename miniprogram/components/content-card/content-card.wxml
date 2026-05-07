@@ -1,0 +1,5 @@
+<view class="content-card {{big ? 'big' : ''}}">
+  <view wx:if="{{label}}" class="content-card-label">{{label}}</view>
+  <view wx:if="{{title}}" class="content-card-title">{{title}}</view>
+  <view wx:if="{{desc}}" class="content-card-desc">{{desc}}</view>
+</view>

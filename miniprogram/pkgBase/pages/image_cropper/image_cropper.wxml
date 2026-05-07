@@ -1,0 +1,41 @@
+<view class="crop-page">
+  <view class="crop-title">{{cropTitle}}</view>
+  <view class="crop-desc">{{cropDesc}}</view>
+
+  <view class="crop-stage" style="width: {{cropWidth}}px; height: {{cropHeight}}px;">
+    <movable-area class="crop-area" style="width: {{cropWidth}}px; height: {{cropHeight}}px;">
+      <movable-view
+        class="crop-movable"
+        direction="all"
+        out-of-bounds="{{true}}"
+        scale="{{true}}"
+        scale-area="{{true}}"
+        scale-min="1"
+        scale-max="6"
+        damping="18"
+        friction="1"
+        animation="{{false}}"
+        x="{{x}}"
+        y="{{y}}"
+        style="width: {{imageWidth}}px; height: {{imageHeight}}px;"
+        bindchange="handleMove"
+        bindscale="handleScale"
+      >
+        <image class="crop-image" src="{{sourcePath}}" mode="aspectFill" />
+      </movable-view>
+    </movable-area>
+    <view class="crop-border"></view>
+  </view>
+
+  <view class="crop-tips">
+    <view class="crop-tip">单指拖动图片位置</view>
+    <view class="crop-tip">双指放大缩小图片</view>
+  </view>
+
+  <view class="crop-actions">
+    <button class="crop-button crop-button--secondary" bindtap="handleCancel">取消</button>
+    <button class="crop-button" bindtap="handleConfirm">确认裁剪</button>
+  </view>
+
+  <canvas canvas-id="cropCanvas" class="crop-canvas" style="width: {{canvasWidth}}px; height: {{canvasHeight}}px;"></canvas>
+</view>

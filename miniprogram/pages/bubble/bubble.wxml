@@ -1,0 +1,78 @@
+<view class="page bubble-shell">
+  <view class="page-header">
+    <fc-header
+      title="Bubble"
+      mode="hub"
+      showBack="{{false}}"
+      background="#f3f5f2"
+    />
+  </view>
+
+  <scroll-view
+    scroll-y
+    class="page-scroll"
+    scroll-with-animation
+  >
+    <view class="bubble-page">
+      <view class="bubble-noise"></view>
+      <view class="bubble-scanlines"></view>
+
+      <view class="bubble-hero">
+        <view class="bubble-pixel bubble-pixel--1"></view>
+        <view class="bubble-pixel bubble-pixel--2"></view>
+        <view class="bubble-pixel bubble-pixel--3"></view>
+        <view class="bubble-pixel bubble-pixel--4"></view>
+        <view class="bubble-pixel bubble-pixel--5"></view>
+        <view class="bubble-pixel bubble-pixel--6"></view>
+        <view class="bubble-pixel bubble-pixel--7"></view>
+        <view class="bubble-pixel bubble-pixel--8"></view>
+        <view class="bubble-pixel bubble-pixel--9"></view>
+        <view class="bubble-pixel bubble-pixel--10"></view>
+
+        <view class="bubble-core-wrap">
+          <view class="bubble-core-halo"></view>
+          <view class="bubble-core-glow"></view>
+          <view class="bubble-core-ring"></view>
+          <view class="bubble-core-reflection"></view>
+
+          <image
+            wx:if="{{bubbleMainUrl}}"
+            class="bubble-core-image"
+            src="{{bubbleMainUrl}}"
+            mode="aspectFit"
+          />
+          <view wx:else class="bubble-core-placeholder">
+            <text>Bubble</text>
+          </view>
+        </view>
+
+        <view class="bubble-map">
+          <block wx:for="{{starNodes}}" wx:key="key">
+            <view
+              class="bubble-star-node bubble-star-node--{{item.key}}"
+              hover-class="bubble-star-node--pressed"
+              hover-stay-time="80"
+              data-key="{{item.key}}"
+              data-url="{{item.url}}"
+              bindtap="openStarNode"
+            >
+              <view class="bubble-star-node__halo"></view>
+              <view class="bubble-star-node__dot"></view>
+              <view class="bubble-star-node__label">
+                <view wx:if="{{item.isPublish}}" class="bubble-star-node__row">
+                  <text class="bubble-star-node__title">{{item.title}}</text>
+                  <text class="bubble-star-node__desc">{{item.desc}}</text>
+                </view>
+                <view wx:if="{{item.isPool}}" class="bubble-star-node__row bubble-star-node__row--pool">
+                  <text class="bubble-star-node__desc">{{item.desc}}</text>
+                  <text class="bubble-star-node__title">{{item.title}}</text>
+                </view>
+                <view class="bubble-star-node__line"></view>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

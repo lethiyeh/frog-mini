@@ -1,0 +1,18 @@
+<view wx:if="{{visible}}" class="fc-loading fc-loading--{{theme}}">
+  <view class="fc-loading__panel">
+    <view class="fc-loading__panel-frame"></view>
+
+    <view class="fc-loading__topline">
+      <view class="fc-loading__dot"></view>
+      <view class="fc-loading__label">{{text}}</view>
+    </view>
+
+    <view class="fc-loading__bar">
+      <block wx:for="{{blocks}}" wx:key="id">
+        <view class="fc-loading__cell {{item.active ? 'fc-loading__cell--active' : ''}}"></view>
+      </block>
+    </view>
+
+    <view class="fc-loading__subtext">{{subtext}}</view>
+  </view>
+</view>

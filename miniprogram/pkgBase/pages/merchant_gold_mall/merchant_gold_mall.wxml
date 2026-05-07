@@ -1,0 +1,73 @@
+<view class="merchant-page">
+  <view class="merchant-header">
+    <view class="merchant-title">金币商城</view>
+    <view class="merchant-desc">从本店商品列表 / 经营区选择商品，配置金币抵扣和活动库存。</view>
+  </view>
+
+  <view wx:if="{{!hasStoreContext}}" class="empty-state">
+    <view class="empty-state__title">请先选择一家会员店</view>
+    <view class="empty-state__desc">金币商城配置必须按当前锁定的 store_id 执行。</view>
+    <button class="merchant-button" bindtap="handleGoStoreList">去店铺列表</button>
+  </view>
+
+  <block wx:else>
+    <view class="summary-card">
+      <view class="summary-title">已占用名额：{{activeCount}} / {{limit}}</view>
+      <view class="summary-desc">同一会员店最多 3 个金币商城商品；活动库存不超过 100 件，至少保留 1 元现金支付。</view>
+    </view>
+
+    <view wx:if="{{!goodsList.length && !loading}}" class="empty-state">
+      <view class="empty-state__title">暂无可配置商品</view>
+      <view class="empty-state__desc">请先把商品放入商品列表 / 经营区，仓库商品不能直接加入金币商城。</view>
+    </view>
+
+    <view
+      class="goods-card"
+      wx:for="{{goodsList}}"
+      wx:key="id"
+    >
+      <view class="goods-title">{{item.name}}</view>
+      <view class="goods-meta">原价 {{item.priceText}} · {{item.statusText}}</view>
+      <view class="goods-meta">现金支付：{{item.cashPayText}}</view>
+      <view wx:if="{{!item.canConfigure}}" class="block-reason">{{item.blockReason}}</view>
+
+      <view class="form-row">
+        <view class="form-label">抵扣金币数</view>
+        <input
+          class="form-input"
+          type="digit"
+          value="{{item.goldDeductInput || item.goldDeductAmount}}"
+          data-index="{{index}}"
+          bindinput="handleGoldInput"
+          placeholder="小于商品原价"
+        />
+      </view>
+
+      <view class="form-row">
+        <view class="form-label">活动库存</view>
+        <input
+          class="form-input"
+          type="number"
+          value="{{item.stockLimitInput || item.goldMallStockLimit}}"
+          data-index="{{index}}"
+          bindinput="handleStockInput"
+          placeholder="不超过100"
+        />
+      </view>
+
+      <button
+        class="card-button"
+        data-index="{{index}}"
+        bindtap="handleSave"
+      >保存配置</button>
+      <button
+        wx:if="{{item.goldMallEnabled}}"
+        class="card-button card-button--secondary"
+        data-index="{{index}}"
+        bindtap="handleEnd"
+      >结束活动</button>
+    </view>
+
+    <button class="merchant-button" bindtap="handleBackGuide">返回销售宝典</button>
+  </block>
+</view>

@@ -1,0 +1,51 @@
+.merchant-nav {
+  height: 176rpx;
+  padding: 88rpx 32rpx 24rpx;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-back,
+.nav-placeholder {
+  width: 80rpx;
+  height: 80rpx;
+}
+
+.nav-back {
+  border-radius: 24rpx;
+  background: linear-gradient(180deg, #38CFA1 0%, #1FAD83 70%, #178B68 100%);
+  border: 2rpx solid #1FAD83;
+  box-shadow:
+    inset 0 -8rpx 0 #3F8F6B,
+    inset 0 4rpx 0 rgba(255, 255, 255, 0.16),
+    0 12rpx 24rpx rgba(31, 173, 131, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-back--pressed {
+  transform: translateY(9rpx) scale(0.95);
+  box-shadow:
+    inset 0 -3rpx 0 #3F8F6B,
+    inset 0 6rpx 0 rgba(31, 36, 48, 0.10),
+    0 4rpx 10rpx rgba(31, 173, 131, 0.12);
+  opacity: 0.96;
+}
+
+.nav-back-arrow {
+  width: 24rpx;
+  height: 24rpx;
+  border-left: 6rpx solid #ffffff;
+  border-bottom: 6rpx solid #ffffff;
+  transform: rotate(45deg) translate(4rpx, -4rpx);
+  box-sizing: border-box;
+}
+
+.nav-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #2E2E34;
+}

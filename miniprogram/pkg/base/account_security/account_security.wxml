@@ -1,0 +1,94 @@
+<view class="page">
+  <fc-header
+    title="认证与安全"
+    mode="detail"
+    showBack="{{true}}"
+    background="#f3f4f6"
+  />
+
+  <view class="page-body">
+    <view class="section-list">
+      <view class="security-card">
+        <view class="security-card__mark">REAL-NAME</view>
+
+        <view class="security-card__head">
+          <view class="security-card__title">实名认证</view>
+          <view class="security-card__status security-card__status--green">
+            {{verified ? '已实名' : '待认证'}}
+          </view>
+        </view>
+
+        <view class="security-card__label">认证状态</view>
+        <view class="security-card__value">
+          {{verified ? '已完成实名认证' : '尚未完成实名认证'}}
+        </view>
+
+        <button class="security-card__action security-card__action--primary" bindtap="handleRealnameTap">
+          {{verified ? '查看实名' : '去实名'}}
+        </button>
+      </view>
+
+      <view class="security-card">
+        <view class="security-card__mark">BANK CARD</view>
+
+        <view class="security-card__head">
+          <view class="security-card__title">银行卡认证</view>
+          <view class="security-card__status security-card__status--orange">
+            {{bankVerified ? '已绑定' : '未绑定'}}
+          </view>
+        </view>
+
+        <view class="security-card__label">绑定状态</view>
+        <view class="security-card__value">
+          {{bankVerified ? '已绑定银行卡' : '尚未绑定银行卡'}}
+        </view>
+
+        <button class="security-card__action security-card__action--light" bindtap="handleBankTap">
+          {{bankVerified ? '查看银行卡' : '去绑银行卡'}}
+        </button>
+      </view>
+
+      <view class="security-card">
+        <view class="security-card__mark">PAYMENT VERIFY</view>
+
+        <view class="security-card__head">
+          <view class="security-card__title">支付认证</view>
+          <view class="security-card__status security-card__status--orange">
+            {{paymentVerified ? '已开通' : '未开通'}}
+          </view>
+        </view>
+
+        <view class="security-card__label">认证状态</view>
+        <view class="security-card__value">
+          {{paymentVerified ? '支付认证已完成' : '支付认证尚未完成'}}
+        </view>
+
+        <button class="security-card__action security-card__action--light" bindtap="handlePaymentTap">
+          {{paymentVerified ? '查看支付认证' : '完成支付认证'}}
+        </button>
+      </view>
+
+      <view class="security-card security-card--rules">
+        <view class="security-card__mark">SECURITY RULES</view>
+
+        <view class="security-card__head">
+          <view class="security-card__title">安全规则</view>
+          <view class="security-card__status security-card__status--gray">必读</view>
+        </view>
+
+        <view class="security-card__label">规则入口</view>
+        <view class="security-card__value">查看认证、银行卡与支付相关规则</view>
+
+        <button
+          class="security-card__action security-card__action--ghost"
+          bindtap="handleRuleTap"
+          data-key="realname_true"
+        >
+          查看规则
+        </button>
+      </view>
+    </view>
+
+    <view class="bottom-space"></view>
+  </view>
+</view>

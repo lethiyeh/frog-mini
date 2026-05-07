@@ -1,0 +1,14 @@
+<view class="merchant-page">
+  <view class="merchant-header">
+    <view class="merchant-title">申请状态</view>
+    <view class="merchant-desc">当前状态：{{status}}</view>
+  </view>
+
+  <view class="status-panel">
+    <view class="status-panel__title">{{statusTitle}}</view>
+    <view class="status-panel__desc">{{statusDesc}}</view>
+  </view>
+
+  <button class="merchant-button" bindtap="handleBackBase">返回 Base</button>
+  <button class="merchant-button merchant-button--secondary" bindtap="handleGoHome">去商家后台首页</button>
+</view>

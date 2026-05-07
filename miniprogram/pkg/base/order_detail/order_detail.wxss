@@ -1,0 +1,167 @@
+.page {
+  min-height: 100vh;
+  background: #f3f5f2;
+}
+
+.page-scroll {
+  height: calc(100vh - 88rpx);
+}
+
+.page-body {
+  padding: 22rpx 24rpx 140rpx;
+  box-sizing: border-box;
+}
+
+.detail-card {
+  padding: 24rpx 24rpx 28rpx;
+  border: 4rpx solid #dbe5dd;
+  border-radius: 24rpx;
+  background: #ffffff;
+  box-shadow:
+    0 10rpx 0 #d5ded7,
+    inset 0 2rpx 0 rgba(255, 255, 255, 0.88);
+  box-sizing: border-box;
+}
+
+.status-card,
+.order-card,
+.info-card,
+.action-card {
+  padding: 24rpx;
+  border: 4rpx solid #dbe5dd;
+  border-radius: 24rpx;
+  background: #ffffff;
+  box-shadow:
+    0 10rpx 0 #d5ded7,
+    inset 0 2rpx 0 rgba(255, 255, 255, 0.88);
+  box-sizing: border-box;
+  margin-bottom: 18rpx;
+}
+
+.status-mark {
+  font-size: 20rpx;
+  font-weight: 900;
+  color: #7b8b97;
+}
+
+.status-title {
+  margin-top: 12rpx;
+  font-size: 40rpx;
+  line-height: 1.28;
+  font-weight: 900;
+  color: #2E2E34;
+}
+
+.status-desc {
+  margin-top: 16rpx;
+  font-size: 28rpx;
+  line-height: 1.72;
+  color: #6f7f84;
+  font-weight: 700;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 900;
+  color: #2E2E34;
+  margin-bottom: 18rpx;
+}
+
+.goods-row {
+  display: flex;
+  gap: 18rpx;
+}
+
+.goods-img {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 18rpx;
+  background: linear-gradient(180deg, #f2f6f5 0%, #e8f0ee 100%);
+  flex-shrink: 0;
+}
+
+.goods-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.goods-title {
+  font-size: 30rpx;
+  line-height: 1.35;
+  font-weight: 900;
+  color: #2E2E34;
+}
+
+.goods-sub {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #7f8c8d;
+  font-weight: 700;
+}
+
+.goods-price {
+  margin-top: 14rpx;
+  font-size: 30rpx;
+  font-weight: 900;
+  color: #2E2E34;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18rpx;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid #edf2ef;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.info-label {
+  font-size: 24rpx;
+  color: #7b8b97;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.info-value {
+  font-size: 24rpx;
+  color: #2E2E34;
+  font-weight: 900;
+  text-align: right;
+  word-break: break-all;
+}
+
+.action-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.action-btn {
+  min-width: 180rpx;
+  min-height: 56rpx;
+  padding: 0 20rpx;
+  border-radius: 14rpx;
+  background: #2f9f88;
+  color: #ffffff;
+  font-size: 24rpx;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.action-btn--ghost {
+  background: #eef2ef;
+  color: #5f6a79;
+}
+
+.bottom-space {
+  height: 18rpx;
+}

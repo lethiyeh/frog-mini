@@ -1,0 +1,102 @@
+<view class="task-center-page">
+  <fc-header
+    title="评价任务"
+    mode="detail"
+    showBack="{{true}}"
+    background="#eef3ea"
+  />
+
+  <scroll-view scroll-y class="task-center-scroll">
+    <view class="task-center-body">
+      <view class="bg-grid">
+        <view class="pixel p1"></view>
+        <view class="pixel p2"></view>
+        <view class="pixel p3"></view>
+        <view class="line lx1"></view>
+        <view class="ring r1"></view>
+      </view>
+
+      <view class="task-overview-card">
+        <view class="task-overview-top">
+          <view class="task-overview-mark-wrap">
+            <view class="task-overview-mark-dot"></view>
+            <view class="task-overview-mark">REVIEW LINE</view>
+          </view>
+          <view class="task-overview-status">{{overviewCard.statusText}}</view>
+        </view>
+
+        <view class="task-overview-main">
+          <view class="task-overview-title">{{overviewCard.title}}</view>
+          <view class="task-overview-sub">{{overviewCard.sub}}</view>
+
+          <view class="task-overview-meta">
+            <view class="task-overview-chip">{{overviewCard.progressText}}</view>
+            <view class="task-overview-chip">{{overviewCard.rewardText}}</view>
+          </view>
+
+          <view class="task-overview-progress-row">
+            <view class="task-overview-progress-track">
+              <view
+                class="task-overview-progress-fill"
+                style="width: {{overviewCard.progressWidth}};"
+              ></view>
+            </view>
+            <view class="task-overview-progress-text">{{overviewCard.progressText}}</view>
+          </view>
+
+          <view class="task-overview-action" bindtap="openCurrentTask">
+            {{overviewCard.actionText}}
+          </view>
+        </view>
+      </view>
+
+      <view class="current-task-card">
+        <view class="current-task-head">
+          <view class="current-task-label">当前步骤</view>
+          <view class="current-task-status current-task-status--{{currentTask.status}}">
+            {{currentTask.statusText}}
+          </view>
+        </view>
+
+        <view class="current-task-title">{{currentTask.title}}</view>
+        <view class="current-task-desc">{{currentTask.desc}}</view>
+
+        <view class="current-task-meta">
+          <view class="current-task-reward">{{currentTask.rewardText}}</view>
+        </view>
+
+        <view
+          class="current-task-btn"
+          data-key="{{currentTask.key}}"
+          bindtap="openTaskItem"
+        >
+          {{currentTask.actionText}}
+        </view>
+      </view>
+
+      <view class="task-tabs-wrap">
+        <task-tabs
+          items="{{taskTabs}}"
+          currentKey="{{currentTaskTab}}"
+          variant="pill"
+          bindchange="switchTaskTab"
+        />
+      </view>
+
+      <task-list
+        items="{{visibleTaskList}}"
+        variant="center"
+        title="{{activeTaskGroupTitle}}"
+        sub="{{activeTaskGroupSub}}"
+        binditemtap="handleTaskListTap"
+      />
+
+      <view class="task-coming-card">
+        <view class="task-coming-title">后续会继续接入</view>
+        <view class="task-coming-desc">
+          后面这里会接入复购后改评、阶段性复评、长期反馈等评价任务。
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

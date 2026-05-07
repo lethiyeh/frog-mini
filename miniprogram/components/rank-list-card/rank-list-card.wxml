@@ -1,0 +1,8 @@
+<view class="rank-list-card">
+  <view wx:if="{{rank}}" class="rank-no">{{rank}}</view>
+
+  <view class="rank-main">
+    <view wx:if="{{title}}" class="rank-title">{{title}}</view>
+    <view wx:if="{{desc}}" class="rank-desc">{{desc}}</view>
+  </view>
+</view>

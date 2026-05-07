@@ -1,0 +1,22 @@
+/* FC 1.0 视觉基线：多邻国式舒适阅读 + 跟随系统深色模式 */
+
+/* 默认变量（作为兜底） */
+page {
+  --h1: 40rpx;
+  --h2: 34rpx;
+  --body: 30rpx;
+  --sub: 26rpx;
+  --mini: 24rpx;
+  --pad: 24rpx;
+  --gap: 16rpx;
+  font-size: var(--body);
+  line-height: 1.6;
+}
+
+/* 浅色主题（默认） */
+.theme-light {
+  --bg: #F6F7FB;
+  --card: #FFFFFF;
+  --text: #1E1E1E;
+  --muted: #6B7280;
+}

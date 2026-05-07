@@ -1,0 +1,5 @@
+<view class="exchange-goods-card">
+  <view wx:if="{{badge}}" class="exchange-goods-badge">{{badge}}</view>
+  <view wx:if="{{name}}" class="exchange-goods-name">{{name}}</view>
+  <view wx:if="{{price}}" class="exchange-goods-price">{{price}}</view>
+</view>

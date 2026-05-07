@@ -1,0 +1,98 @@
+<view class="page">
+  <fc-header
+    title="银行卡认证"
+    mode="detail-dark"
+    showBack="{{true}}"
+    background="#141922"
+  />
+
+  <view class="page-body">
+    <view class="status-row">
+      <view class="status-pill">
+        <view class="status-pill__dot"></view>
+        <text class="status-pill__text">BANK CARD</text>
+      </view>
+
+      <view class="status-chip">
+        <view class="status-chip__dot"></view>
+        <text class="status-chip__text">{{bankVerified && !editing ? 'BOUND' : 'VERIFY'}}</text>
+      </view>
+    </view>
+
+    <view class="panel-card">
+      <view class="panel-card__glow"></view>
+
+      <view class="panel-head">
+        <view class="panel-tag">BANK VERIFY</view>
+
+        <view class="panel-state">
+          <view class="panel-state__dot"></view>
+          <text>{{bankVerified && !editing ? 'READY' : 'EDIT'}}</text>
+        </view>
+      </view>
+
+      <view class="hero-title">
+        {{bankVerified && !editing ? '已绑定银行卡' : '绑定提现银行卡'}}
+      </view>
+
+      <view class="hero-desc">
+        {{bankVerified && !editing ? '这张卡将用于提现与结算。' : '先绑定你的提现银行卡。'}}
+      </view>
+
+      <block wx:if="{{bankVerified && !editing}}">
+        <view class="info-box">
+          <view class="info-item">
+            <text class="info-item__label">开户银行</text>
+            <text class="info-item__value">{{bankName || '未填写'}}</text>
+          </view>
+
+          <view class="info-item">
+            <text class="info-item__label">银行卡号</text>
+            <text class="info-item__value">{{bankCardMasked || '未填写'}}</text>
+          </view>
+        </view>
+
+        <button class="main-btn main-btn--light" bindtap="handleEditTap">
+          <text class="btn-main btn-main--dark">修改银行卡</text>
+          <text class="btn-sub btn-sub--dark">EDIT</text>
+        </button>
+      </block>
+
+      <block wx:else>
+        <view class="form-block">
+          <view class="label">开户银行</view>
+          <input
+            class="input-field"
+            placeholder="请输入开户银行"
+            placeholder-class="placeholder"
+            value="{{bankName}}"
+            bindinput="onBankNameInput"
+          />
+        </view>
+
+        <view class="form-block">
+          <view class="label">银行卡号</view>
+          <input
+            class="input-field"
+            placeholder="请输入银行卡号"
+            placeholder-class="placeholder"
+            value="{{bankCardNo}}"
+            type="number"
+            bindinput="onBankCardInput"
+          />
+        </view>
+
+        <view class="mini-note">
+          <view class="mini-note__title">绑定提示</view>
+          <view class="mini-note__line">当前阶段先做基础绑定，后续可接正式校验。</view>
+          <view class="mini-note__line">提交后首页只展示脱敏卡号。</view>
+        </view>
+
+        <button class="main-btn" bindtap="submitBankVerify" loading="{{saving}}">
+          <text class="btn-main">{{bankVerified ? '保存修改' : '确认绑定'}}</text>
+          <text class="btn-sub">{{bankVerified ? 'SAVE' : 'BIND'}}</text>
+        </button>
+      </block>
+    </view>
+  </view>
+</view>

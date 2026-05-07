@@ -1,0 +1,57 @@
+<view class="bubble-intro-shell">
+  <fc-header title="" mode="detail" showBack="{{true}}" background="#f4f5f1" />
+
+  <view class="intro-page">
+    <view class="intro-stage">
+      <view class="terminal-tag terminal-tag--left">BUBBLE NPC</view>
+      <view class="terminal-tag terminal-tag--right">KEDOU</view>
+
+      <view class="npc-card">
+        <view class="npc-card__grid"></view>
+        <view class="npc-card__corner npc-card__corner--top"></view>
+        <view class="npc-card__corner npc-card__corner--bottom"></view>
+        <view class="npc-card__tail"></view>
+
+        <view class="npc-header">
+          <view class="avatar-slot">
+            <image
+              wx:if="{{tadpoleAvatarUrl}}"
+              class="avatar-image"
+              src="{{tadpoleAvatarUrl}}"
+              mode="aspectFill"
+            />
+            <view wx:else class="avatar-placeholder">
+              <text>嗑豆</text>
+            </view>
+          </view>
+
+          <view class="npc-title-block">
+            <view class="whisper-line"></view>
+            <text class="intro-title">嗑豆的悄悄话</text>
+            <text class="npc-subtitle">SECRET WHISPER</text>
+          </view>
+        </view>
+
+        <text class="intro-body">你可以每天来这里许下三个愿望，收集念力。</text>
+      </view>
+
+    </view>
+
+    <view class="intro-actions">
+      <button
+        class="primary-button"
+        bindtap="goWrite"
+        hover-class="primary-button--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >去写愿望</button>
+      <button
+        class="secondary-button"
+        bindtap="disableIntro"
+        hover-class="secondary-button--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >不再提示</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,89 @@
+<view class="merchant-page">
+  <view class="page-header">
+    <fc-header
+      title="我的会员店"
+      mode="detail"
+      showBack="{{true}}"
+      background="#FFFDF7"
+    />
+  </view>
+
+  <view class="merchant-header">
+    <view class="npc-guide">
+      <view class="npc-avatar-shell">
+        <view class="npc-avatar-core"></view>
+        <image
+          class="npc-avatar"
+          src="{{npcAvatar}}"
+          mode="aspectFit"
+        />
+      </view>
+
+      <view class="npc-dialog">
+        <view class="npc-name-row">
+          <text class="npc-tag">Guaxixi 的生意经</text>
+        </view>
+        <view class="npc-title">
+          <text class="npc-title__line">75%的利润，</text>
+          <text class="npc-title__line">来自于25%的老客户！</text>
+        </view>
+      </view>
+    </view>
+
+  </view>
+
+  <view wx:if="{{storeList.length}}" class="store-list">
+    <view
+      class="store-card"
+      wx:for="{{storeList}}"
+      wx:key="merchantId"
+      data-id="{{item.merchantId}}"
+      bindtap="handleStoreTap"
+      hover-class="store-card--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      <view class="store-logo store-logo--{{item.logoTone}}">
+        <image
+          wx:if="{{item.logoUrl}}"
+          class="store-logo__image"
+          src="{{item.logoUrl}}"
+          mode="aspectFill"
+        />
+        <view wx:else class="store-logo__text">{{item.logoText}}</view>
+      </view>
+
+      <view class="store-main">
+        <view class="store-name">{{item.shopName || "未命名店铺"}}</view>
+      </view>
+
+      <view class="store-enter">›</view>
+    </view>
+  </view>
+
+  <view wx:else class="empty-state">
+    <view class="empty-icon">
+      <view class="empty-icon__door"></view>
+      <view class="empty-icon__spark"></view>
+    </view>
+    <view class="empty-title">还没有会员店</view>
+    <view class="empty-desc">先创建一家店，再开始经营。</view>
+    <button
+      class="merchant-button"
+      bindtap="handleCreateTap"
+      hover-class="merchant-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >新建会员店</button>
+  </view>
+
+  <view wx:if="{{storeList.length}}" class="bottom-action">
+    <button
+      class="header-button"
+      bindtap="handleCreateTap"
+      hover-class="header-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >新建会员店</button>
+  </view>
+</view>

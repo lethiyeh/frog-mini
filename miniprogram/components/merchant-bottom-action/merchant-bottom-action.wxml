@@ -1,0 +1,22 @@
+<view class="bottom-bar">
+  <view
+    class="ghost-btn"
+    wx:if="{{secondaryText}}"
+    bindtap="handleSecondaryTap"
+    hover-class="ghost-btn--pressed"
+    hover-start-time="0"
+    hover-stay-time="100"
+  >
+    {{secondaryText}}
+  </view>
+
+  <view
+    class="main-btn {{secondaryText ? 'main-btn--with-secondary' : 'main-btn--full'}}"
+    bindtap="handlePrimaryTap"
+    hover-class="main-btn--pressed"
+    hover-start-time="0"
+    hover-stay-time="100"
+  >
+    {{primaryText}}
+  </view>
+</view>

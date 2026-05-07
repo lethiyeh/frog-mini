@@ -1,0 +1,172 @@
+<view class="{{pageClass}}">
+  <view class="bubble-home__header">
+    <fc-header title="许愿池" mode="detail" showBack="{{true}}" background="#f4f4f4" />
+  </view>
+
+  <scroll-view
+    class="bubble-home__content"
+    scroll-y="{{true}}"
+    enhanced="{{true}}"
+    show-scrollbar="{{false}}"
+  >
+    <view class="scope-switch">
+      <block wx:for="{{scopes}}" wx:key="id">
+        <view
+          class="{{item.className}}"
+          data-scope="{{item.id}}"
+          bindtap="selectScope"
+        >
+          {{item.name}}
+        </view>
+      </block>
+    </view>
+
+    <view wx:if="{{errorText}}" class="error-strip" bindtap="retryLoad">
+      {{errorText}}
+    </view>
+
+    <view class="bubble-pool">
+      <block wx:for="{{visibleCards}}" wx:key="id">
+        <view
+          class="pool-note pool-note--{{item.indexMod}} {{item.noteClass}}"
+          data-id="{{item.id}}"
+          data-index="{{index}}"
+          bindtap="openBubble"
+        >
+          <view class="pool-note__card" style="background: {{item.cardColor}}; color: {{item.textColor}};">
+            <view class="wish-pin" style="background: {{item.pinColor}}; box-shadow: 4rpx 4rpx 0 {{item.pinShadowColor}};">
+              <view class="wish-pin__needle"></view>
+            </view>
+            <view class="pool-note__halo"></view>
+            <view class="pool-note__content-wrap">
+              <text class="pool-note__content">{{item.displayContent}}</text>
+            </view>
+            <view class="pool-note__meta">
+              <view class="pool-note__power">
+                <view class="power-icon">
+                  <view class="power-icon__spark"></view>
+                </view>
+                <text class="pool-note__power-count">{{item.powerCountText}}</text>
+              </view>
+              <view
+                class="pool-note__author"
+                data-publisher-fc-id="{{item.publisherFcId}}"
+                data-target-fc-id="{{item.publisherFcId}}"
+                catchtap="openPublisherProfile"
+                hover-class="pool-note__author--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >
+                {{item.publisherNickname}}
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <view wx:if="{{!visibleCards.length && !hasLoadedCards}}" class="bubble-loading">
+        <view class="bubble-loading__pin"></view>
+        <text class="bubble-loading__title">正在整理泡泡贴</text>
+        <text class="bubble-loading__desc">稍等一下，愿望正在漂过来。</text>
+      </view>
+
+      <view wx:if="{{!visibleCards.length && hasLoadedCards && !isLoadingCards}}" class="empty-state">
+        <text class="empty-title">{{emptyTitle}}</text>
+        <text class="empty-desc">{{emptyDesc}}</text>
+        <button class="empty-button" bindtap="goPublish">发个泡泡</button>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{!selectedCard}}" class="publish-dock">
+    <button
+      class="publish-dock__drift"
+      bindtap="handleRandomDrift"
+      hover-class="publish-dock__drift--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >随机漂流</button>
+    <button
+      class="publish-dock__button"
+      bindtap="goPublish"
+      hover-class="publish-dock__button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >发个泡泡</button>
+  </view>
+
+  <view wx:if="{{selectedCard}}" class="bubble-overlay" bindtap="closeBubble">
+    <swiper
+      class="focus-swiper"
+      vertical="{{true}}"
+      current="{{activeWishIndex}}"
+      duration="220"
+      bindchange="handleWishViewerChange"
+      catchtap="stopTap"
+    >
+      <swiper-item
+        wx:for="{{visibleCards}}"
+        wx:key="id"
+        class="focus-swiper__item"
+      >
+        <view class="focus-wrap">
+          <view
+            class="focus-note"
+            style="background: {{item.cardColor}}; color: {{item.textColor}};"
+          >
+            <view class="focus-note__fold"></view>
+            <view class="wish-pin" style="background: {{item.pinColor}}; box-shadow: 4rpx 4rpx 0 {{item.pinShadowColor}};">
+              <view class="wish-pin__needle"></view>
+            </view>
+            <view class="pool-note__halo"></view>
+            <view class="pool-note__content-wrap">
+              <text class="pool-note__content">{{item.displayContent}}</text>
+            </view>
+            <view class="pool-note__meta">
+              <view class="pool-note__power">
+                <view class="power-icon">
+                  <view class="power-icon__spark"></view>
+                </view>
+                <text class="pool-note__power-count">{{item.powerCountText}}</text>
+              </view>
+              <view
+                class="pool-note__author"
+                data-publisher-fc-id="{{item.publisherFcId}}"
+                data-target-fc-id="{{item.publisherFcId}}"
+                catchtap="openPublisherProfile"
+                hover-class="pool-note__author--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >
+                {{item.publisherNickname}}
+              </view>
+            </view>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+
+    <view class="focus-actions" catchtap="stopTap">
+      <button
+        class="action-button action-button--power"
+        bindtap="injectPower"
+        disabled="{{selectedCard.hasPowered}}"
+        hover-class="action-button--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <text class="action-button__label">帮忙祈福</text>
+        <text class="action-button__plus">+</text>
+      </button>
+      <button
+        class="focus-close"
+        bindtap="closeBubble"
+        hover-class="focus-close--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        X
+      </button>
+    </view>
+  </view>
+</view>

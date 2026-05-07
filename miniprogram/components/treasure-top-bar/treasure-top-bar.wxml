@@ -1,0 +1,55 @@
+<view class="top-discover-panel">
+  <view class="top-discover-panel__row">
+    <view class="top-discover-panel__search">
+      <treasure-search-bar
+        placeholder="搜索宝藏 / 店铺 / 关键词"
+        value="{{searchValue}}"
+        bindinput="handleSearchInput"
+        bindsearch="tapSearch"
+        bindclear="clearSearch"
+      ></treasure-search-bar>
+    </view>
+
+    <view class="top-discover-panel__actions">
+      <view
+        class="top-action-btn top-action-btn--message"
+        bindtap="handleMessageTap"
+        hover-class="top-action-btn--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="message-icon">
+          <view class="message-icon__body"></view>
+          <view class="message-icon__tail"></view>
+          <view class="message-icon__dot message-icon__dot--1"></view>
+          <view class="message-icon__dot message-icon__dot--2"></view>
+          <view class="message-icon__dot message-icon__dot--3"></view>
+        </view>
+        <view wx:if="{{messageCount > 0}}" class="top-action-btn__badge">
+          {{messageCount > 99 ? '99+' : messageCount}}
+        </view>
+      </view>
+
+      <view
+        class="top-action-btn top-action-btn--cart"
+        bindtap="handleCartTap"
+        hover-class="top-action-btn--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="cart-icon">
+          <view class="cart-icon__handle"></view>
+          <view class="cart-icon__basket"></view>
+          <view class="cart-icon__line cart-icon__line--v1"></view>
+          <view class="cart-icon__line cart-icon__line--v2"></view>
+          <view class="cart-icon__line cart-icon__line--h"></view>
+          <view class="cart-icon__wheel cart-icon__wheel--left"></view>
+          <view class="cart-icon__wheel cart-icon__wheel--right"></view>
+        </view>
+        <view wx:if="{{cartCount > 0}}" class="top-action-btn__badge">
+          {{cartCount > 99 ? '99+' : cartCount}}
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

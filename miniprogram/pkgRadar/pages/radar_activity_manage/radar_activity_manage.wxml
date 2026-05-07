@@ -1,0 +1,214 @@
+<view class="manage-page">
+  <view class="page-header">
+    <fc-header
+      title="活动管理"
+      mode="detail"
+      showBack="{{true}}"
+      background="#F6EEDD"
+    />
+  </view>
+
+  <scroll-view scroll-y class="page-scroll">
+    <view class="page-body">
+      <view wx:if="{{loading}}" class="loading-card">正在读取活动管理数据...</view>
+
+      <view wx:elif="{{!activity}}" class="empty-card">
+        <view class="empty-title">{{emptyText || '活动不存在或已删除'}}</view>
+        <view class="empty-text">请返回我的发布列表重新进入。</view>
+      </view>
+
+      <block wx:else>
+        <view class="activity-summary-card">
+          <view class="summary-head">
+            <view class="summary-title">{{activity.title}}</view>
+            <view class="status-chip">{{activity.statusText || activity.status}}</view>
+          </view>
+          <view class="summary-grid">
+            <view class="summary-item summary-item--wide">
+              <view class="summary-label">活动时间</view>
+              <view class="summary-value">{{activity.timeText}}</view>
+            </view>
+            <view class="summary-item summary-item--wide">
+              <view class="summary-label">活动地点</view>
+              <view class="summary-value">{{activity.location}}</view>
+            </view>
+            <view class="summary-item">
+              <view class="summary-label">参与方式</view>
+              <view class="summary-value">{{activity.participationTypeText}}</view>
+            </view>
+            <view class="summary-item">
+              <view class="summary-label">价格</view>
+              <view class="summary-value">{{activity.priceText}}</view>
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{permissionTipText}}" class="permission-tip">
+          <view class="permission-tip__title">{{ownerMissing ? '旧活动缺少归属信息' : '管理权限受限'}}</view>
+          <view class="permission-tip__text">{{permissionTipText}}</view>
+        </view>
+
+        <view class="tab-panel">
+          <view
+            wx:for="{{tabs}}"
+            wx:key="id"
+            class="tab-item {{activeTab === item.id ? 'tab-item--active' : ''}} {{!hasManagePermission && item.id !== 'overview' ? 'tab-item--disabled' : ''}}"
+            data-tab="{{item.id}}"
+            bindtap="switchTab"
+            hover-class="tab-item--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            {{item.text}}
+          </view>
+        </view>
+
+        <view wx:if="{{activeTab === 'overview'}}" class="tab-content">
+          <view class="stats-section">
+            <view class="stats-section__title">累积数据</view>
+            <view class="stat-grid stat-grid--cumulative">
+              <view wx:for="{{cumulativeStats}}" wx:key="id" class="stat-card">
+                <view class="stat-value">{{item.value}}</view>
+                <view class="stat-label">{{item.label}}</view>
+              </view>
+            </view>
+          </view>
+
+          <view class="stats-section">
+            <view class="stats-section__title">本期处理</view>
+            <view class="stat-grid">
+              <view wx:for="{{periodStats}}" wx:key="id" class="stat-card">
+                <view class="stat-value">{{item.value}}</view>
+                <view class="stat-label">{{item.label}}</view>
+              </view>
+            </view>
+          </view>
+
+          <view class="action-card">
+            <view
+              class="action-button action-button--primary {{!canEditActivity ? 'action-button--disabled' : ''}}"
+              bindtap="handleEditActivity"
+              hover-class="action-button--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >编辑活动</view>
+            <view
+              class="action-button {{!canOfflineActivity ? 'action-button--disabled' : ''}}"
+              bindtap="handleOfflineActivity"
+              hover-class="action-button--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >{{activity.status === 'offline' ? '已下架' : '下架活动'}}</view>
+            <view
+              class="action-button"
+              bindtap="handleShareActivity"
+              hover-class="action-button--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >分享活动</view>
+            <view
+              class="action-button action-button--relist {{!hasManagePermission ? 'action-button--disabled' : ''}}"
+              bindtap="handleRelistActivity"
+              hover-class="action-button--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >再次上架</view>
+            <view
+              class="action-button action-button--danger {{!canDeleteActivity ? 'action-button--disabled' : ''}}"
+              bindtap="handleDeleteActivity"
+              hover-class="action-button--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >删除活动</view>
+          </view>
+        </view>
+
+        <view wx:if="{{activeTab === 'participants'}}" class="tab-content">
+          <view wx:if="{{orders.length}}" class="participant-list">
+            <view wx:for="{{orders}}" wx:key="id" class="participant-row">
+              <view class="participant-avatar" style="background: {{item.participantAvatarColor}};">
+                <image wx:if="{{item.participantAvatar}}" class="participant-avatar__image" src="{{item.participantAvatar}}" mode="aspectFill" />
+                <view wx:else class="participant-avatar__text">{{item.participantInitial}}</view>
+              </view>
+              <view class="participant-main">
+                <view class="participant-name">{{item.participantName}}</view>
+                <view class="participant-time">{{item.createdAtText}}</view>
+                <view wx:if="{{item.hasRegistrationFields}}" class="record-grid">
+                  <view wx:for="{{item.registrationFields}}" wx:for-item="field" wx:key="key" class="record-item">
+                    <view class="record-label">{{field.label}}</view>
+                    <view class="record-value">{{field.value}}</view>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <view wx:else class="empty-card">
+            <view class="empty-title">还没有参与记录</view>
+          </view>
+        </view>
+
+        <view wx:if="{{activeTab === 'verifications'}}" class="tab-content">
+          <view wx:if="{{!showVerificationTools}}" class="empty-card">
+            <view class="empty-title">没有需要核销的内容</view>
+            <view class="empty-text">当前活动是开放体验或无需核销，参与记录会直接进入参与名单。</view>
+          </view>
+
+          <view wx:else class="manual-card">
+            <view class="section-title">扫码核销</view>
+            <view
+              class="scan-verify-button {{!hasManagePermission ? 'action-button--disabled' : ''}}"
+              bindtap="handleScancodeVerify"
+              hover-class="scan-verify-button--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >扫描用户二维码</view>
+            <view class="manual-backup-title">备用数字核销码</view>
+            <view class="manual-row">
+              <input
+                class="manual-input"
+                disabled="{{!hasManagePermission}}"
+                value="{{verifyCodeInput}}"
+                bindinput="handleVerifyCodeInput"
+                placeholder="输入用户出示的备用核销码"
+              />
+              <view
+                class="manual-button {{!hasManagePermission ? 'action-button--disabled' : ''}}"
+                bindtap="handleManualVerify"
+                hover-class="manual-button--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >核销</view>
+            </view>
+          </view>
+
+          <view wx:if="{{showVerificationTools && orders.length}}" class="record-list">
+            <view wx:for="{{orders}}" wx:key="id" class="verify-record-card">
+              <view class="verify-code">{{item.verifyCode}}</view>
+              <view class="record-grid">
+                <view class="record-item">
+                  <view class="record-label">核销状态</view>
+                  <view class="record-value">{{item.verifyStatusText}}</view>
+                </view>
+                <view class="record-item">
+                  <view class="record-label">核销时间</view>
+                  <view class="record-value">{{item.verifiedAtText}}</view>
+                </view>
+                <view class="record-item record-item--wide">
+                  <view class="record-label">用户 FC-ID</view>
+                  <view class="record-value">{{item.participantFcId}}</view>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <view wx:if="{{showVerificationTools && !orders.length}}" class="empty-card">
+            <view class="empty-title">还没有核销记录</view>
+          </view>
+        </view>
+      </block>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+</view>

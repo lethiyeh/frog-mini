@@ -1,0 +1,104 @@
+<view class="bubble-publish">
+  <fc-header
+    title="写泡泡贴"
+    mode="detail"
+    showBack="{{true}}"
+    background="#f4f4f4"
+    backMode="custom"
+    bind:back="handleNavBack"
+  />
+
+  <view wx:if="{{showWriteStep}}" class="write-step">
+    <view class="write-card">
+      <view class="write-card__halo"></view>
+      <view class="wish-input-wrap" bindtap="focusWishInput">
+        <textarea
+          wx:if="{{inputActive}}"
+          class="wish-input"
+          value="{{content}}"
+          focus="{{inputFocused}}"
+          maxlength="{{limit}}"
+          show-confirm-bar="{{false}}"
+          disable-default-padding="{{true}}"
+          bindinput="onInput"
+          bindfocus="onInputFocus"
+          bindblur="onInputBlur"
+        />
+        <text wx:if="{{!inputActive && !content}}" class="wish-placeholder">写下你的愿望</text>
+      </view>
+      <view class="write-card__meta">
+        <text class="write-card__count">{{contentCount}}/{{limit}}</text>
+        <text class="write-card__nickname">{{publisherNickname}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{errorText}}" class="error-box">{{errorText}}</view>
+
+    <view class="write-bottom-actions">
+      <button
+        class="next-button"
+        bindtap="goNextStep"
+        hover-class="next-button--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >下一步</button>
+    </view>
+  </view>
+
+  <view wx:if="{{transitionVisible}}" class="bubble-transition">
+    <view class="transition-orb">
+      <view class="transition-orb__core"></view>
+    </view>
+    <text class="transition-text">正在把你的愿望装进泡泡里</text>
+  </view>
+
+  <view wx:if="{{showFinishStep}}" class="finish-step">
+    <view class="preview-wrap">
+      <view class="preview-card-shell">
+        <view class="write-card preview-card" style="background: {{cardColor}}; color: {{noteTextColor}};">
+          <view class="write-card__halo"></view>
+          <view class="wish-input-wrap">
+            <text class="wish-content">{{displayContent}}</text>
+          </view>
+          <view class="write-card__meta">
+            <text class="write-card__count">{{contentCount}}/{{limit}}</text>
+            <text class="write-card__nickname">{{publisherNickname}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="option-section">
+      <text class="section-title">挑一个你的幸运色</text>
+      <view class="palette-frame">
+        <view class="pixel-palette">
+          <block wx:for="{{colorOptions}}" wx:key="color">
+            <view
+              class="pixel-swatch {{item.activeClass}}"
+              style="background: {{item.color}};"
+              data-color="{{item.color}}"
+              bindtap="selectCardColor"
+            >
+              <view wx:if="{{item.activeClass}}" class="pixel-swatch__mark"></view>
+            </view>
+          </block>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{errorText}}" class="error-box">{{errorText}}</view>
+
+    <view class="bottom-actions">
+      <button
+        class="{{submitButtonClass}}"
+        bindtap="submitWish"
+        disabled="{{isSubmitting}}"
+        hover-class="primary-button--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        开始收集念力
+      </button>
+    </view>
+  </view>
+</view>

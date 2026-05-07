@@ -1,0 +1,61 @@
+<view class="merchant-page">
+  <view class="merchant-header">
+    <view class="merchant-title">买N送1</view>
+    <view class="merchant-desc">为本店在售商品设置按单品累计的买N送1规则。</view>
+  </view>
+
+  <view wx:if="{{!hasStoreContext}}" class="empty-state">
+    <view class="empty-state__title">请先选择一家会员店</view>
+    <view class="empty-state__desc">买N送1配置必须按当前锁定的 store_id 执行。</view>
+    <button class="merchant-button" bindtap="handleGoStoreList">去店铺列表</button>
+  </view>
+
+  <block wx:else>
+    <view class="summary-card">
+      <view class="summary-title">固定规则</view>
+      <view class="summary-desc">按用户 + 店铺 + 商品累计；奖励形式为同款 0 元购兑换券，有效期 {{couponValidDays}} 天，不与金币商城叠加。</view>
+    </view>
+
+    <view wx:if="{{!goodsList.length && !loading}}" class="empty-state">
+      <view class="empty-state__title">暂无可配置商品</view>
+      <view class="empty-state__desc">请先准备在售商品，再开启买N送1。</view>
+    </view>
+
+    <view
+      class="goods-card"
+      wx:for="{{goodsList}}"
+      wx:key="id"
+    >
+      <view class="goods-title">{{item.name}}</view>
+      <view class="goods-meta">{{item.priceText}} · {{item.statusText}}</view>
+
+      <view class="switch-row">
+        <view>
+          <view class="switch-title">开启买N送1</view>
+          <view class="switch-desc">买什么送什么，不送其他商品。</view>
+        </view>
+        <switch checked="{{item.enabledChecked}}" data-index="{{index}}" bindchange="handleEnabledChange" />
+      </view>
+
+      <view class="form-row">
+        <view class="form-label">N 值</view>
+        <input
+          class="form-input"
+          type="number"
+          value="{{item.thresholdInput}}"
+          data-index="{{index}}"
+          bindinput="handleThresholdInput"
+          placeholder="例如 10"
+        />
+      </view>
+
+      <button
+        class="card-button"
+        data-index="{{index}}"
+        bindtap="handleSave"
+      >保存配置</button>
+    </view>
+
+    <button class="merchant-button" bindtap="handleBackGuide">返回销售宝典</button>
+  </block>
+</view>

@@ -1,0 +1,24 @@
+<view class="field-block">
+  <view class="field-label">{{label}}</view>
+
+  <input
+    wx:if="{{!textarea}}"
+    class="field-input"
+    value="{{value}}"
+    type="{{type}}"
+    maxlength="{{maxlength}}"
+    placeholder="{{placeholder}}"
+    placeholder-class="field-placeholder"
+    bindinput="handleInput"
+  />
+
+  <textarea
+    wx:else
+    class="field-textarea"
+    value="{{value}}"
+    maxlength="{{maxlength}}"
+    placeholder="{{placeholder}}"
+    placeholder-class="field-placeholder"
+    bindinput="handleInput"
+  />
+</view>

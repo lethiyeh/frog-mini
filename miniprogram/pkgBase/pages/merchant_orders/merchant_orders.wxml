@@ -1,0 +1,44 @@
+<view class="merchant-page">
+  <view class="merchant-header">
+    <view class="merchant-title">订单列表</view>
+    <view class="merchant-desc">这里是新商家后台的订单列表壳层。</view>
+  </view>
+
+  <view class="stats-row">
+    <view class="stat-card">
+      <view class="stat-value">{{totalCount}}</view>
+      <view class="stat-label">订单总数</view>
+    </view>
+    <view class="stat-card">
+      <view class="stat-value">{{pendingCount}}</view>
+      <view class="stat-label">待处理</view>
+    </view>
+    <view class="stat-card">
+      <view class="stat-value">{{finishedCount}}</view>
+      <view class="stat-label">已完成</view>
+    </view>
+  </view>
+
+  <block wx:if="{{orders.length}}">
+    <view
+      class="order-card"
+      wx:for="{{orders}}"
+      wx:key="id"
+      data-item="{{item}}"
+      bindtap="handleOrderTap"
+    >
+      <view class="order-card__title">{{item.goodsName}}</view>
+      <view class="order-card__status">{{item.status}} · {{item.buyerName}} · ¥{{item.amount}}</view>
+      <button
+        class="card-button"
+        data-item="{{item}}"
+        catchtap="handleOrderTap"
+      >查看详情</button>
+    </view>
+  </block>
+
+  <view wx:else class="empty-state">
+    <view class="empty-state__title">暂无订单</view>
+    <view class="empty-state__desc">后续再接入正式订单数据。</view>
+  </view>
+</view>
