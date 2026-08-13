@@ -1,16 +1,4 @@
 <view class="join-page" wx:if="{{activity && activityView}}">
-  <view class="join-topbar">
-    <view class="join-topbar__spacer"></view>
-    <view class="join-topbar__title">报名</view>
-    <view
-      class="join-close"
-      bindtap="handleBackTap"
-      hover-class="join-close--pressed"
-      hover-start-time="0"
-      hover-stay-time="100"
-    >×</view>
-  </view>
-
   <scroll-view scroll-y class="join-scroll">
     <view class="activity-summary">
       <image
@@ -104,16 +92,5 @@
 </view>
 
 <view class="join-page join-page--empty" wx:else>
-  <view class="join-topbar">
-    <view class="join-topbar__spacer"></view>
-    <view class="join-topbar__title">报名</view>
-    <view
-      class="join-close"
-      bindtap="handleBackTap"
-      hover-class="join-close--pressed"
-      hover-start-time="0"
-      hover-stay-time="100"
-    >×</view>
-  </view>
   <view class="empty-state">活动不存在或暂不可用。</view>
 </view>

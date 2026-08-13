@@ -1,7 +1,4 @@
 {
-  "navigationStyle": "custom",
   "navigationBarTitleText": "活动管理",
-  "usingComponents": {
-    "fc-header": "/components/fc-header/fc-header"
-  }
+  "usingComponents": {}
 }

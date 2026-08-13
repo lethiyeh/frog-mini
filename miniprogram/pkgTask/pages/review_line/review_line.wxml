@@ -1,10 +1,5 @@
 <view class="task-center-page">
-  <fc-header
-    title="评价任务"
-    mode="detail"
-    showBack="{{true}}"
-    background="#eef3ea"
-  />
+
 
   <scroll-view scroll-y class="task-center-scroll">
     <view class="task-center-body">

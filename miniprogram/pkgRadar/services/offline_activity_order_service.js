@@ -1,4 +1,5 @@
 const OFFLINE_ACTIVITY_ORDER_COLLECTION = "fc_offline_activity_orders"
+const FORCE_VISITOR_MODE_KEY = "fc_force_visitor_mode"
 
 const AVATAR_CLOUD_MAP = {
   charlie: "cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/avatars/og/charlie.png",
@@ -21,6 +22,29 @@ const AVATAR_LETTER_COLORS = [
 
 function normalizeText(value) {
   return String(value || "").trim()
+}
+
+function isForceVisitorMode() {
+  return wx.getStorageSync(FORCE_VISITOR_MODE_KEY) === true
+}
+
+function assertWritableIdentity() {
+  if (isForceVisitorMode()) {
+    const error = new Error("fc_force_visitor_mode is active")
+    error.stage = "identity"
+    error.code = "FORCE_VISITOR_MODE"
+    throw error
+  }
+
+  const participantFcId = normalizeText(wx.getStorageSync("fc_id"))
+  if (!participantFcId) {
+    const error = new Error("fc_id is required")
+    error.stage = "identity"
+    error.code = "FC_ID_REQUIRED"
+    throw error
+  }
+
+  return participantFcId
 }
 
 function createOrderId() {
@@ -165,22 +189,21 @@ async function createActivityParticipationRecord(payload = {}) {
     throw error
   }
 
-  const participantFcId = normalizeText(wx.getStorageSync("fc_id"))
-  if (!participantFcId) {
-    const error = new Error("fc_id is required")
-    error.stage = "identity"
-    throw error
-  }
+  const participantFcId = assertWritableIdentity()
 
   const now = getNow()
   const price = payload.price
   const orderId = normalizeText(payload.orderId) || createOrderId()
   const activityId = normalizeText(payload.activityId)
-  const payStatus = normalizeText(payload.payStatus) || "pending"
-  const joinStatus = normalizeText(payload.joinStatus) || "pending"
-  const orderStatus = normalizeText(payload.orderStatus) || "pending_payment"
+  const rawPayStatus = normalizeText(payload.payStatus) || "pending"
+  const rawJoinStatus = normalizeText(payload.joinStatus) || "pending"
+  const rawOrderStatus = normalizeText(payload.orderStatus) || "pending_payment"
   const participationType = normalizeText(payload.participationType)
-  const isFreeOrder = payStatus === "free" || joinStatus === "joined" || orderStatus === "joined"
+  const isFreeOrder = rawPayStatus === "free" || rawJoinStatus === "joined" || rawOrderStatus === "joined"
+  const payStatus = isFreeOrder ? "free" : rawPayStatus
+  const joinStatus = isFreeOrder ? "joined" : rawJoinStatus
+  const orderStatus = isFreeOrder ? "joined" : rawOrderStatus
+  const normalizedPrice = isFreeOrder ? 0 : price
   const completionMethod = isFreeOrder ? normalizeCompletionMethod(payload.completionMethod) : ""
   const confirmMode = normalizeConfirmMode(payload.confirmMode, participationType, payStatus)
   const confirmStatus = normalizeConfirmStatus(payload.confirmStatus, confirmMode)
@@ -217,13 +240,13 @@ async function createActivityParticipationRecord(payload = {}) {
     participationType,
     formData: payload.formData && typeof payload.formData === "object" ? payload.formData : {},
     registrationInfo: normalizeRegistrationInfo(payload.registrationInfo),
-    amount: normalizeAmount(payload.amount == null ? price : payload.amount),
-    price,
+    amount: isFreeOrder ? 0 : normalizeAmount(payload.amount == null ? normalizedPrice : payload.amount),
+    price: normalizedPrice,
     ticketItemId: normalizeText(payload.ticketItemId || (payload.ticketItem && payload.ticketItem.id)),
     ticketItemLabel: normalizeText(payload.ticketItemLabel || (payload.ticketItem && payload.ticketItem.label)),
     ticketItemName: normalizeText(payload.ticketItemName || (payload.ticketItem && (payload.ticketItem.displayName || payload.ticketItem.model || payload.ticketItem.name))),
     ticketItemUnit: normalizeText(payload.ticketItemUnit || (payload.ticketItem && payload.ticketItem.unit)),
-    ticketItemPrice: normalizeText(price || (payload.ticketItem && payload.ticketItem.price)),
+    ticketItemPrice: isFreeOrder ? "0" : normalizeText(normalizedPrice || (payload.ticketItem && payload.ticketItem.price)),
     refundPolicy: normalizeText(payload.refundPolicy),
     refundPolicyText: normalizeText(payload.refundPolicyText),
     refundStatus: normalizeText(payload.refundStatus),
@@ -281,6 +304,8 @@ function createPendingActivityOrder(payload = {}) {
 
 async function getLatestActivityOrderForUser(activityId) {
   const safeActivityId = normalizeText(activityId)
+  if (isForceVisitorMode()) return null
+
   const participantFcId = normalizeText(wx.getStorageSync("fc_id"))
 
   if (!safeActivityId || !participantFcId || !wx.cloud || typeof wx.cloud.database !== "function") {

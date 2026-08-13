@@ -1,16 +1,14 @@
-const BUBBLE_COLLECTION = "fc_bubbles"
+﻿const BUBBLE_COLLECTION = "fc_bubbles"
 const BLESS_LOG_COLLECTION = "fc_bubble_bless_logs"
 const userStateService = require("../../../shared/services/user-state-service")
-const CARD_LINE_CHAR_LIMIT = 9
-const ROOT_FC_ID = "FC-000001"
 const PIN_COLORS = [
-  { color: "#58cc02", shadow: "rgba(88, 204, 2, 0.32)" },
-  { color: "#ff595e", shadow: "rgba(255, 89, 94, 0.3)" },
-  { color: "#ffd166", shadow: "rgba(255, 209, 102, 0.34)" },
-  { color: "#4cc9f0", shadow: "rgba(76, 201, 240, 0.32)" },
-  { color: "#c77dff", shadow: "rgba(199, 125, 255, 0.3)" },
-  { color: "#2ec4b6", shadow: "rgba(46, 196, 182, 0.3)" },
-  { color: "#ff9f1c", shadow: "rgba(255, 159, 28, 0.32)" }
+  { color: "#1FAD83", shadow: "rgba(31, 173, 131, 0.28)" },
+  { color: "#E95A4F", shadow: "rgba(233, 90, 79, 0.26)" },
+  { color: "#F3D36B", shadow: "rgba(243, 211, 107, 0.28)" },
+  { color: "#8FC9F0", shadow: "rgba(143, 201, 240, 0.28)" },
+  { color: "#D8C8EA", shadow: "rgba(216, 200, 234, 0.28)" },
+  { color: "#A8D5C2", shadow: "rgba(168, 213, 194, 0.28)" },
+  { color: "#E9A23B", shadow: "rgba(233, 162, 59, 0.28)" }
 ]
 
 function triggerLightHaptic() {
@@ -30,15 +28,27 @@ function triggerLightHaptic() {
 Page({
   blessSubmitting: false,
   blessLogCollectionReady: true,
+  loadingTimer: null,
 
   data: {
     scopes: [
-      { id: "all", name: "大家", className: "scope-option scope-option--active" },
-      { id: "mine", name: "我的", className: "scope-option" }
+      {
+        id: "all",
+        name: "大家的贴纸",
+        className: "scope-option scope-option--drift",
+        hoverClassName: "scope-option--pressed"
+      },
+      {
+        id: "mine",
+        name: "我的贴纸",
+        className: "scope-option scope-option--publish",
+        hoverClassName: "scope-option--pressed"
+      }
     ],
     pageClass: "bubble-home",
     selectedScope: "all",
     isLoadingCards: true,
+    loadingVisible: false,
     hasLoadedCards: false,
     visibleCards: [],
     selectedCard: null,
@@ -46,8 +56,8 @@ Page({
     activeWishIndex: 0,
     createdId: "",
     publishHintVisible: false,
-    emptyTitle: "许愿池还很安静",
-    emptyDesc: "贴出一张泡泡贴后，它会漂到这里。",
+    emptyTitle: "贴纸墙还在等第一张",
+    emptyDesc: "贴出你的一人公司想法、需求、作品、服务或合作机会。",
     errorText: ""
   },
 
@@ -65,13 +75,42 @@ Page({
     this.refreshCards()
   },
 
+  onUnload() {
+    this.clearLoadingTimer()
+  },
+
+  clearLoadingTimer() {
+    if (!this.loadingTimer) return
+    clearTimeout(this.loadingTimer)
+    this.loadingTimer = null
+  },
+
+  scheduleLoadingVisible() {
+    this.clearLoadingTimer()
+    this.loadingTimer = setTimeout(() => {
+      this.loadingTimer = null
+      if (!this.data.hasLoadedCards && this.data.isLoadingCards) {
+        this.setData({
+          loadingVisible: true
+        })
+      }
+    }, 260)
+  },
+
   selectScope(e) {
+    triggerLightHaptic()
+
     const selectedScope = String(e.currentTarget.dataset.scope || "all")
+    if (selectedScope === "mine" && !this.getCurrentFcId()) {
+      this.showIdentityGuide()
+      return
+    }
 
     this.setData({
       selectedScope,
       scopes: this.buildScopes(selectedScope),
       isLoadingCards: true,
+      loadingVisible: false,
       hasLoadedCards: false,
       visibleCards: [],
       selectedCard: null,
@@ -87,29 +126,22 @@ Page({
     return [
       {
         id: "all",
-        name: "大家",
-        className: selectedScope === "all"
-          ? "scope-option scope-option--active"
-          : "scope-option"
+        name: "大家的贴纸",
+        className: "scope-option scope-option--drift",
+        hoverClassName: "scope-option--pressed"
       },
       {
         id: "mine",
-        name: "我的",
-        className: selectedScope === "mine"
-          ? "scope-option scope-option--active"
-          : "scope-option"
+        name: "我的贴纸",
+        className: "scope-option scope-option--publish",
+        hoverClassName: "scope-option--pressed"
       }
     ]
   },
 
   formatCardContent(content) {
-    return Array.from(String(content || "").replace(/\r?\n/g, ""))
-      .reduce((lines, char, index) => {
-        const lineIndex = Math.floor(index / CARD_LINE_CHAR_LIMIT)
-        lines[lineIndex] = `${lines[lineIndex] || ""}${char}`
-        return lines
-      }, [])
-      .join("\n")
+    return String(content || "")
+      .replace(/\r\n/g, "\n")
   },
 
   getCardDisplayContent(card = {}) {
@@ -121,6 +153,30 @@ Page({
     )
 
     return displayContent || this.formatCardContent(card.content)
+  },
+
+  normalizeDisplayLines(value) {
+    let lines = value
+    if (typeof lines === "string") {
+      try {
+        lines = JSON.parse(lines)
+      } catch (error) {
+        lines = []
+      }
+    }
+    if (!Array.isArray(lines)) return []
+
+    return lines.slice(0, 12).map((line, index) => {
+      const text = this.normalizeText(line && line.text)
+      const fontSize = Number(line && line.fontSize)
+      const lineHeight = Number(line && line.lineHeight)
+      return {
+        id: this.normalizeText(line && line.id) || `line_${index}`,
+        text,
+        fontSize: Number.isFinite(fontSize) ? fontSize : 51,
+        lineHeight: Number.isFinite(lineHeight) ? lineHeight : 66
+      }
+    }).filter((line) => line.text)
   },
 
   getNoteTextColor(color) {
@@ -136,6 +192,8 @@ Page({
   },
 
   getCurrentPublisherNickname() {
+    if (this.isForceVisitorMode()) return "普通用户"
+
     try {
       return String(wx.getStorageSync("fc_nickname") || "").trim() || "我"
     } catch (error) {
@@ -145,6 +203,55 @@ Page({
 
   normalizeText(value) {
     return String(value || "").trim()
+  },
+
+  isForceVisitorMode() {
+    const value = wx.getStorageSync("fc_force_visitor_mode")
+    return value === true || value === "true" || value === 1 || value === "1"
+  },
+
+  getCurrentFcId() {
+    if (this.isForceVisitorMode()) return ""
+
+    const state = userStateService.getCachedUserState()
+    return this.normalizeText(state.fcId || wx.getStorageSync("fc_id"))
+  },
+
+  getStoredFcId() {
+    return this.normalizeText(wx.getStorageSync("fc_id"))
+  },
+
+  enterExistingFcId() {
+    userStateService.clearForceVisitorMode()
+    userStateService
+      .refreshUserState()
+      .then(() => {
+        wx.showToast({
+          title: "已进入我的 FC-ID",
+          icon: "none"
+        })
+        this.refreshCards()
+      })
+      .catch(() => {
+        wx.showToast({
+          title: "身份刷新失败，请重试",
+          icon: "none"
+        })
+      })
+  },
+
+  showIdentityGuide(message = "更多功能请先登录") {
+    userStateService.showRegisterGuide({
+      content: ""
+    })
+  },
+
+  ensureFcIdentity(message) {
+    const fcId = this.getCurrentFcId()
+    if (fcId) return fcId
+
+    this.showIdentityGuide(message)
+    return ""
   },
 
   normalizeDocId(value) {
@@ -201,15 +308,12 @@ Page({
   },
 
   getCurrentBlessIdentity() {
-    const state = userStateService.getCachedUserState()
-    const fcId = this.normalizeText(state.fcId || wx.getStorageSync("fc_id"))
-    const verified = !!state.verified
-    const userId = verified ? fcId : ""
+    const fcId = this.getCurrentFcId()
 
     return {
       fcId,
-      verified,
-      userId
+      hasFcId: !!fcId,
+      userId: fcId
     }
   },
 
@@ -247,6 +351,7 @@ Page({
     if (publisherId && (!publisherIdType || publisherIdType === "fc_id" || /^FC-\d+/i.test(publisherId))) {
       return publisherId
     }
+    if (publisherId) return ""
 
     const createdBy = this.normalizeText(card.createdBy)
     const mockMap = {
@@ -257,37 +362,14 @@ Page({
 
     if (mockMap[createdBy]) return mockMap[createdBy]
     if (createdBy === "mock_current_user") {
-      return this.normalizeText(wx.getStorageSync("fc_id")) || ROOT_FC_ID
-    }
-
-    return this.getRootPublisherFallbackFcId(card)
-  },
-
-  getCurrentRootFallbackFcId() {
-    return ROOT_FC_ID
-  },
-
-  getRootPublisherFallbackFcId(card = {}) {
-    const nickname = this.getCardPublisherNickname(card)
-    const currentNickname = this.getCurrentPublisherNickname()
-    const rootNicknames = [
-      currentNickname,
-      this.normalizeText(wx.getStorageSync("fc_profile_nickname")),
-      this.normalizeText(wx.getStorageSync("fc_nickname")),
-      "大叔",
-      "根节点",
-      "创始节点"
-    ].filter(Boolean)
-
-    if (rootNicknames.includes(nickname)) {
-      return this.getCurrentRootFallbackFcId()
+      return this.getCurrentFcId()
     }
 
     return ""
   },
 
   getCardPowerText(card = {}) {
-    return `${this.getCardPowerCount(card)} 念力`
+    return `${this.getCardPowerCount(card)} 支持`
   },
 
   getCardPowerCount(card = {}) {
@@ -297,6 +379,19 @@ Page({
   },
 
   getCardPinTheme(card = {}) {
+    const pinColor = this.normalizeText(
+      card.pinColor ||
+        card.pin_color ||
+        card.pinColour ||
+        card.pin_colour
+    )
+    if (pinColor) {
+      return {
+        color: pinColor,
+        shadow: "rgba(17, 17, 17, 0.24)"
+      }
+    }
+
     const seed = String(card.id || card.content || "")
     const hash = Array.from(seed).reduce((total, char) => total + char.charCodeAt(0), 0)
     return PIN_COLORS[hash % PIN_COLORS.length]
@@ -321,7 +416,9 @@ Page({
         id: String(record._id || record.id || ""),
         content: String(record.content || ""),
         displayContent: this.getCardDisplayContent(record),
+        displayLines: this.normalizeDisplayLines(record.displayLines || record.display_lines),
         cardColor: String(record.colorKey || record.cardColor || "#ffffff"),
+        pinColor: String(record.pinColor || record.pin_color || ""),
         textColor: String(record.textColor || ""),
         publisherId: String(
           record.publisherId ||
@@ -355,7 +452,7 @@ Page({
   filterCardsByScope(cards = [], scope = "all") {
     if (scope !== "mine") return cards
 
-    const fcId = this.normalizeText(wx.getStorageSync("fc_id"))
+    const fcId = this.getCurrentFcId()
     if (!fcId) return []
 
     return cards.filter(card => this.normalizeText(card.publisherId) === fcId)
@@ -369,8 +466,8 @@ Page({
 
     if (!bubbleIds.length || !wx.cloud) return {}
 
-    const { userId, verified } = this.getCurrentBlessIdentity()
-    if (!verified || !userId) return {}
+    const { userId, hasFcId } = this.getCurrentBlessIdentity()
+    if (!hasFcId || !userId) return {}
 
     if (!this.blessLogCollectionReady) {
       return {}
@@ -407,8 +504,11 @@ Page({
   },
 
   async refreshCards(scope = this.data.selectedScope) {
+    this.scheduleLoadingVisible()
+
     this.setData({
       isLoadingCards: true,
+      loadingVisible: false,
       hasLoadedCards: false,
       errorText: ""
     })
@@ -435,12 +535,13 @@ Page({
         selectedCard,
         activeWishIndex,
         isLoadingCards: false,
+        loadingVisible: false,
         hasLoadedCards: true,
         errorText: "",
-        emptyTitle: scope === "mine" ? "你还没有贴出泡泡" : "许愿池还很安静",
+        emptyTitle: scope === "mine" ? "你还没有贴出自己的贴纸" : "贴纸墙还在等第一张",
         emptyDesc: scope === "mine"
-          ? "写一张泡泡贴后，会先出现在这里。"
-          : "贴出一张泡泡贴后，它会漂到这里。"
+          ? "贴出你的想法、成果、服务或合作机会。"
+          : "让一人公司先被看见，再产生联系、合作和交易。"
       })
     } catch (error) {
       this.setData({
@@ -448,9 +549,10 @@ Page({
         selectedCard: null,
         activeWishIndex: 0,
         isLoadingCards: false,
+        loadingVisible: false,
         hasLoadedCards: true,
-        errorText: "许愿池暂时读取失败，请稍后再试。",
-        emptyTitle: "许愿池暂时不可用",
+        errorText: "贴纸墙暂时读取失败，请稍后再试。",
+        emptyTitle: "贴纸墙暂时不可用",
         emptyDesc: "请检查云数据库 fc_bubbles 和网络状态。"
       })
     }
@@ -465,6 +567,7 @@ Page({
       indexMod: Number(card.indexMod || 0),
       noteClass: isNew ? "pool-note--new" : "",
       displayContent: this.getCardDisplayContent(card),
+      displayLines: this.normalizeDisplayLines(card.displayLines || card.display_lines),
       publisherNickname: this.getCardPublisherNickname(card),
       publisherFcId: this.getCardPublisherFcId(card),
       powerText: this.getCardPowerText(card),
@@ -483,6 +586,8 @@ Page({
 
   goPublish() {
     triggerLightHaptic()
+    if (!this.ensureFcIdentity("更多功能请先登录")) return
+
     wx.navigateTo({
       url: "/pkgBubble/pages/bubble_publish/bubble_publish"
     })
@@ -505,7 +610,7 @@ Page({
     const visibleCards = this.data.visibleCards || []
     if (!visibleCards.length) {
       wx.showToast({
-        title: "还没有可以漂流的愿望",
+        title: "还没有可以看的贴纸",
         icon: "none"
       })
       return
@@ -550,7 +655,7 @@ Page({
 
     if (!visibleCards.length) {
       wx.showToast({
-        title: "还没有可以漂流的愿望",
+        title: "还没有可以看的贴纸",
         icon: "none"
       })
       return
@@ -564,6 +669,8 @@ Page({
   stopTap() {},
 
   openPublisherProfile(e) {
+    if (!this.ensureFcIdentity("更多功能请先登录")) return
+
     const publisherFcId = this.normalizeText(
       e.currentTarget.dataset.publisherFcId ||
       e.currentTarget.dataset.targetFcId
@@ -613,16 +720,13 @@ Page({
     triggerLightHaptic()
 
     const identity = this.getCurrentBlessIdentity()
-    if (!identity.verified || !identity.userId) {
-      wx.showToast({
-        title: "实名后才能加念力",
-        icon: "none"
-      })
+    if (!identity.hasFcId || !identity.userId) {
+      this.showIdentityGuide("更多功能请先登录")
       return
     }
 
     if (!wx.cloud) {
-      console.error("fc_bubbles 念力更新失败：云开发未初始化")
+      console.error("fc_bubbles 支持更新失败：云开发未初始化")
       return
     }
 
@@ -638,7 +742,7 @@ Page({
     if (selectedCard.hasPowered) {
       console.log("fc_bubble_bless_logs 已存在：", { bubbleId: cardId, userId })
       wx.showToast({
-        title: "已经祈福过",
+        title: "已经支持过",
         icon: "none"
       })
       return
@@ -682,7 +786,7 @@ Page({
         if (existingRecords.length) {
           console.log("fc_bubble_bless_logs 已存在：", existingLog)
           wx.showToast({
-            title: "已经祈福过",
+              title: "已经支持过",
             icon: "none"
           })
           this.updatePowerLocally(cardId, Number(selectedCard.powerCount || 0))
@@ -720,7 +824,7 @@ Page({
             } else {
               console.log("fc_bubble_bless_logs 已存在：", { bubbleId: cardId, userId })
               wx.showToast({
-                title: "已经祈福过",
+                title: "已经支持过",
                 icon: "none"
               })
               this.updatePowerLocally(cardId, Number(selectedCard.powerCount || 0))
@@ -740,10 +844,10 @@ Page({
           }
         })
 
-        console.log("fc_bubbles 念力更新成功：", result)
+        console.log("fc_bubbles 支持更新成功：", result)
         this.updatePowerLocally(cardId, nextPowerCount)
       } catch (error) {
-        console.error("fc_bubbles 念力更新失败：", error)
+        console.error("fc_bubbles 支持更新失败：", error)
       } finally {
         this.blessSubmitting = false
       }

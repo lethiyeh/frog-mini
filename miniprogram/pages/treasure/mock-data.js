@@ -16,22 +16,54 @@ const recentKeywords = [
 
 const featuredShops = [
   {
-    id: "f1",
-    title: "雨林甄选",
-    subtitle: "本周精选线索",
-    desc: "从版纳味道到日常器物，这里先带你看值得先点开的宝藏。",
-    tag: "平台精选",
-    clue: "推荐值 268",
-    image: "https://dummyimage.com/1200x720/58cc02/ffffff&text=FC+TREASURE"
+    code: "banner-yunnan",
+    title: "去发现地道云南",
+    image: "cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/treasure/banner/10-yunnan.jpg"
   },
   {
-    id: "f2",
-    title: "今日热线索",
-    subtitle: "最近被频繁提起",
-    desc: "不是竞价往上顶，而是被更多人真实提到、真实推荐。",
-    tag: "真实热度",
-    clue: "关注 1,203",
-    image: "https://dummyimage.com/1200x720/1cb0f6/ffffff&text=FROG+COMM"
+    code: "banner-women-club",
+    title: "女性俱乐部活动",
+    image: "cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/treasure/banner/01-women-club.png"
+  },
+  {
+    code: "banner-recommender",
+    title: "欢迎推荐官",
+    image: "cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/treasure/banner/02-recommender.png"
+  },
+  {
+    code: "banner-coffee",
+    title: "咖啡宝藏",
+    image: "cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/treasure/banner/03-coffee.jpg"
+  },
+  {
+    code: "banner-mushroom",
+    title: "山野菌菇",
+    image: "cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/treasure/banner/04-mushroom.jpg"
+  },
+  {
+    code: "banner-bakery",
+    title: "烘焙宝藏",
+    image: "cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/treasure/banner/05-bakery.jpg"
+  },
+  {
+    code: "banner-sake",
+    title: "清酒宝藏",
+    image: "cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/treasure/banner/06-sake.jpg"
+  },
+  {
+    code: "banner-mountain",
+    title: "山野宝藏",
+    image: "cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/treasure/banner/07-mountain.jpg"
+  },
+  {
+    code: "banner-shop",
+    title: "宝藏小店",
+    image: "cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/treasure/banner/08-shop.jpg"
+  },
+  {
+    code: "banner-flowers",
+    title: "鲜花宝藏",
+    image: "cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/treasure/banner/09-flowers.jpg"
   }
 ]
 

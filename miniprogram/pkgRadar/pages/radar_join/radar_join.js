@@ -1,4 +1,5 @@
-const radarStore = require("../../services/radar_mock_store")
+﻿const radarStore = require("../../services/radar_mock_store")
+const userStateService = require("../../../shared/services/user-state-service")
 
 function safeText(value, fallback = "") {
   const text = String(value || "").trim()
@@ -16,6 +17,17 @@ function triggerLightHaptic() {
     } catch (fallbackError) {
       // Ignore haptic failures in unsupported environments.
     }
+  }
+}
+
+function getActivityActionIdentityState() {
+  const fcId = safeText(wx.getStorageSync("fc_id"))
+  const forceVisitorMode = userStateService.isForceVisitorMode()
+
+  return {
+    fcId,
+    forceVisitorMode,
+    canUseFcIdentity: !!fcId && !forceVisitorMode
   }
 }
 
@@ -191,10 +203,26 @@ Page({
     })
   },
 
+  ensureFcIdentityForActivityAction() {
+    const identity = getActivityActionIdentityState()
+    if (identity.canUseFcIdentity) return true
+
+    this.showFcIdentityGuide(identity)
+    return false
+  },
+
+  showFcIdentityGuide(identity = getActivityActionIdentityState()) {
+    userStateService.showRegisterGuide({
+      content: ""
+    })
+  },
+
   submitJoin() {
     const activity = this.data.activity
     const activityView = this.data.activityView || {}
     triggerLightHaptic()
+
+    if (!this.ensureFcIdentityForActivityAction()) return
 
     if (!activity) {
       this.setData({ errorText: "活动不存在或暂不可用" })

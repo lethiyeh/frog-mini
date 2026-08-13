@@ -1,4 +1,20 @@
 const incomeService = require("../../services/merchant-income-service")
+const merchantCloudService = require("../../services/merchant-cloud-service")
+const userStateService = require("../../../shared/services/user-state-service")
+const activeSubjectService = require("../../../shared/services/active-subject-service")
+
+function getPrivateIdentity() {
+  const fcId = String(wx.getStorageSync("fc_id") || "").trim()
+  const forceVisitorMode = userStateService.isForceVisitorMode()
+  const activeSubject = activeSubjectService.readActiveSubject()
+  const isPartnerSubject = activeSubjectService.isEntitySubject(activeSubject) ||
+    activeSubjectService.isStoreSubject(activeSubject)
+  return {
+    fcId,
+    forceVisitorMode,
+    canUseFcIdentity: (!!fcId || isPartnerSubject) && !forceVisitorMode
+  }
+}
 
 Page({
   data: {
@@ -17,11 +33,75 @@ Page({
   async onLoad(options) {
     const pageStoreId = (options && (options.storeId || options.id)) || ""
     this.setData({ pageStoreId })
+    if (!await this.ensureMerchantAccess()) return
     await this.loadIncome(options || {})
   },
 
   async onShow() {
+    if (!await this.ensureMerchantAccess()) return
     await this.loadIncome()
+  },
+
+  async ensureMerchantAccess() {
+    const identity = getPrivateIdentity()
+    if (!identity.canUseFcIdentity) {
+      this.showIdentityGuide("更多功能请先登录", identity)
+      this.setData({
+        hasStoreContext: false,
+        hasIncomeData: false,
+        storeName: "更多功能请先登录"
+      })
+      return false
+    }
+
+    const profile = await merchantCloudService.getMerchantProfile()
+    if (profile) return true
+
+    this.showMerchantRequiredGuide()
+    this.setData({
+      hasStoreContext: false,
+      hasIncomeData: false,
+      storeName: "需要商户身份"
+    })
+    return false
+  },
+
+  showIdentityGuide(message, identity = getPrivateIdentity()) {
+    wx.showModal({
+      title: "更多功能请先登录",
+      content: "",
+      showCancel: true,
+      cancelText: "先返回",
+      confirmText: "去登录",
+      success: res => {
+        if (!res.confirm) {
+          wx.navigateBack()
+          return
+        }
+        if (identity.forceVisitorMode && identity.fcId) userStateService.clearForceVisitorMode()
+        wx.navigateTo({
+          url: identity.forceVisitorMode && identity.fcId
+            ? "/pages/register/register" : "/pages/register/register"
+        })
+      }
+    })
+  },
+
+  showMerchantRequiredGuide() {
+    wx.showModal({
+      title: "需要商户身份",
+      content: "开通商户身份后，才能查看商户收益。",
+      showCancel: true,
+      cancelText: "先返回",
+      confirmText: "去开通",
+      success: res => {
+        if (res.confirm) {
+          wx.navigateTo({ url: "/pkgBase/pages/merchant_store_create/merchant_store_create" })
+          return
+        }
+        wx.navigateBack()
+      }
+    })
   },
 
   moneyText(value) {
@@ -86,6 +166,8 @@ Page({
   },
 
   async loadIncome(options = {}) {
+    if (!await this.ensureMerchantAccess()) return
+
     this.setData({ loading: true })
 
     try {
@@ -106,7 +188,7 @@ Page({
 
   handleBackHome() {
     wx.navigateTo({
-      url: "/pkgBase/pages/merchant_home/merchant_home"
+      url: "/pkg/base/hunter_center/hunter_center?scene=self"
     })
   },
 

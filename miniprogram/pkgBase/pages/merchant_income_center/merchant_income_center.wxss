@@ -2,7 +2,7 @@
   min-height: 100vh;
   box-sizing: border-box;
   padding: 48rpx 32rpx;
-  background: #f7f8fa;
+  background: #ffffff;
   color: #2E2E34;
 }
 
@@ -40,13 +40,18 @@
 .empty-state,
 .note-card {
   box-sizing: border-box;
-  border-radius: 8rpx;
   background: #ffffff;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .stat-card {
   min-height: 168rpx;
   padding: 24rpx 20rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .stat-label {
@@ -72,6 +77,9 @@
 .note-card {
   margin-bottom: 24rpx;
   padding: 28rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .section-title,
@@ -98,6 +106,9 @@
   font-size: 26rpx;
   line-height: 1.6;
   color: #667085;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .metric-value {
@@ -115,8 +126,11 @@
   height: 88rpx;
   line-height: 88rpx;
   margin-top: 28rpx;
-  border-radius: 8rpx;
   background: #2E2E34;
   color: #ffffff;
   font-size: 30rpx;
+  min-height: 96rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }

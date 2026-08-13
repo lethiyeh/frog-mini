@@ -1,78 +1,396 @@
-<view class="page bubble-shell">
-  <view class="page-header">
-    <fc-header
-      title="Bubble"
-      mode="hub"
-      showBack="{{false}}"
-      background="#f3f5f2"
-    />
+<view class="{{pageClass}}">
+
+  <view class="bubble-nav-header" style="{{isSearchPanelOpen ? bubbleNavSearchHeaderStyle : bubbleNavHeaderStyle}}">
+    <view class="bubble-nav-actions" style="{{bubbleNavActionStyle}}">
+      <view class="bubble-nav-action bubble-nav-action--message" bindtap="openInformationCenter">
+        <image class="bubble-nav-action__message-icon" src="/images/navigation/message-center.svg" mode="aspectFit" />
+        <view wx:if="{{hasInformationSignal}}" class="global-information-dot"></view>
+      </view>
+      <view
+        class="bubble-nav-action bubble-nav-action--search"
+        bindtap="openBubbleSearch"
+        hover-class="bubble-nav-action--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <image class="bubble-nav-action__search-icon" src="/images/navigation/search.svg" mode="aspectFit" />
+      </view>
+      <view
+        class="bubble-nav-action bubble-nav-action--publish"
+        bindtap="openPublishPanel"
+        hover-class="bubble-nav-action--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >+</view>
+    </view>
+    <view wx:if="{{!isSearchPanelOpen}}" class="bubble-nav-tabs" style="{{bubbleNavTitleStyle}}">
+      <block wx:for="{{bubbleCategories}}" wx:key="key">
+        <view
+          class="bubble-nav-tab {{item.activeClass}}"
+          data-category="{{item.key}}"
+          bindtap="selectBubbleCategory"
+          hover-class="bubble-category--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          {{item.label}}
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view wx:if="{{isSearchPanelOpen}}" class="bubble-search-tools">
+    <view
+      class="bubble-search-back"
+      bindtap="closeBubbleSearch"
+      aria-label="返回找合作"
+      hover-class="bubble-search-back--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      <view class="bubble-search-back__arrow"></view>
+    </view>
+    <view class="bubble-search-input-wrap">
+      <input
+        class="bubble-search-input"
+        value="{{searchKeyword}}"
+        placeholder="搜索贴纸、机会、发现"
+        placeholder-class="bubble-search-placeholder"
+        focus="{{searchInputFocus}}"
+        confirm-type="search"
+        bindinput="handleBubbleSearchInput"
+        bindconfirm="confirmBubbleSearch"
+      />
+      <view wx:if="{{searchKeyword}}" class="bubble-search-clear" bindtap="clearBubbleSearchInput">×</view>
+    </view>
+    <view class="bubble-search-submit" bindtap="confirmBubbleSearch">搜索</view>
   </view>
 
   <scroll-view
-    scroll-y
-    class="page-scroll"
-    scroll-with-animation
+    class="bubble-home__content"
+    scroll-y="{{true}}"
+    enhanced="{{true}}"
+    show-scrollbar="{{false}}"
+    refresher-enabled="{{true}}"
+    refresher-triggered="{{bubbleRefreshing}}"
+    refresher-background="#ffffff"
+    bindscroll="handleBubbleScroll"
+    bindrefresherrefresh="handleBubbleRefresherRefresh"
   >
-    <view class="bubble-page">
-      <view class="bubble-noise"></view>
-      <view class="bubble-scanlines"></view>
+    <view wx:if="{{errorText}}" class="error-strip" bindtap="retryLoad">
+      {{errorText}}
+    </view>
 
-      <view class="bubble-hero">
-        <view class="bubble-pixel bubble-pixel--1"></view>
-        <view class="bubble-pixel bubble-pixel--2"></view>
-        <view class="bubble-pixel bubble-pixel--3"></view>
-        <view class="bubble-pixel bubble-pixel--4"></view>
-        <view class="bubble-pixel bubble-pixel--5"></view>
-        <view class="bubble-pixel bubble-pixel--6"></view>
-        <view class="bubble-pixel bubble-pixel--7"></view>
-        <view class="bubble-pixel bubble-pixel--8"></view>
-        <view class="bubble-pixel bubble-pixel--9"></view>
-        <view class="bubble-pixel bubble-pixel--10"></view>
+    <view wx:if="{{isSearchPanelOpen && !isSearchMode}}" class="bubble-search-start">
+      <view class="bubble-search-start__title">搜索找合作</view>
+      <view class="bubble-search-start__desc">输入贴纸、机会或发现内容开始搜索。</view>
+    </view>
 
-        <view class="bubble-core-wrap">
-          <view class="bubble-core-halo"></view>
-          <view class="bubble-core-glow"></view>
-          <view class="bubble-core-ring"></view>
-          <view class="bubble-core-reflection"></view>
+    <view wx:if="{{isSearchMode}}" class="bubble-search-summary">
+      <text class="bubble-search-summary__title">搜索结果</text>
+      <text class="bubble-search-summary__count">{{searchResultsCount}} 条</text>
+    </view>
 
-          <image
-            wx:if="{{bubbleMainUrl}}"
-            class="bubble-core-image"
-            src="{{bubbleMainUrl}}"
-            mode="aspectFit"
-          />
-          <view wx:else class="bubble-core-placeholder">
-            <text>Bubble</text>
-          </view>
-        </view>
-
-        <view class="bubble-map">
-          <block wx:for="{{starNodes}}" wx:key="key">
-            <view
-              class="bubble-star-node bubble-star-node--{{item.key}}"
-              hover-class="bubble-star-node--pressed"
-              hover-stay-time="80"
-              data-key="{{item.key}}"
-              data-url="{{item.url}}"
-              bindtap="openStarNode"
-            >
-              <view class="bubble-star-node__halo"></view>
-              <view class="bubble-star-node__dot"></view>
-              <view class="bubble-star-node__label">
-                <view wx:if="{{item.isPublish}}" class="bubble-star-node__row">
-                  <text class="bubble-star-node__title">{{item.title}}</text>
-                  <text class="bubble-star-node__desc">{{item.desc}}</text>
+    <view wx:if="{{!isSearchPanelOpen || isSearchMode}}" class="bubble-pool">
+      <block wx:for="{{visibleCards}}" wx:key="id">
+        <view
+          class="pool-note pool-note--{{item.indexMod}} {{item.noteClass}}"
+          data-id="{{item.id}}"
+          data-index="{{index}}"
+          bindtap="openBubble"
+        >
+          <view wx:if="{{item.isContentCard}}" class="content-card">
+            <view class="content-card__cover">
+              <image wx:if="{{item.hasCoverImage}}" class="content-card__image" src="{{item.coverImage}}" mode="aspectFill"></image>
+              <view wx:else class="content-card__placeholder">{{item.contentCardPlaceholder}}</view>
+              <view class="content-card__tag">{{item.contentCardTypeLabel}}</view>
+            </view>
+            <view class="content-card__body">
+              <view class="content-card__title">{{item.contentCardTitle}}</view>
+              <view class="content-card__author">{{item.publisherNickname}}</view>
+              <view class="content-card__meta">
+                <view class="content-card__power">
+                  <view class="power-icon">
+                    <view class="power-icon__spark"></view>
+                  </view>
+                  <text>{{item.powerCountText}}</text>
                 </view>
-                <view wx:if="{{item.isPool}}" class="bubble-star-node__row bubble-star-node__row--pool">
-                  <text class="bubble-star-node__desc">{{item.desc}}</text>
-                  <text class="bubble-star-node__title">{{item.title}}</text>
-                </view>
-                <view class="bubble-star-node__line"></view>
+                <text class="content-card__view">浏览 {{item.viewCount || 0}}</text>
               </view>
             </view>
-          </block>
+          </view>
+          <view wx:else class="pool-note__card" style="background: {{item.cardColor}}; color: {{item.textColor}};">
+            <view class="wish-pin" style="background: {{item.pinColor}}; box-shadow: 4rpx 4rpx 0 {{item.pinShadowColor}};">
+              <view class="wish-pin__needle"></view>
+            </view>
+            <view class="pool-note__halo"></view>
+            <view class="pool-note__content-wrap">
+              <view wx:if="{{item.displayLines && item.displayLines.length}}" class="pool-note__rendered-lines">
+                <block wx:for="{{item.displayLines}}" wx:key="id">
+                  <view
+                    class="pool-note__rendered-line"
+                    style="font-size: {{item.fontSize}}rpx; line-height: {{item.lineHeight}}rpx;"
+                  >
+                    <text>{{item.text}}</text>
+                  </view>
+                </block>
+              </view>
+              <text wx:else class="pool-note__content">{{item.displayContent}}</text>
+            </view>
+            <view class="pool-note__meta">
+              <view class="pool-note__power">
+                <view class="power-icon power-icon--seedling">
+                  <view class="power-icon__spark"></view>
+                </view>
+                <text class="pool-note__power-count">{{item.powerCountText}}</text>
+              </view>
+              <view
+                class="pool-note__author"
+                data-publisher-id="{{item.publisherId}}"
+                data-publisher-id-type="{{item.publisherIdType}}"
+                data-publisher-fc-id="{{item.publisherFcId}}"
+                data-target-fc-id="{{item.publisherFcId}}"
+                data-publisher-store-id="{{item.publisherStoreId}}"
+                data-publisher-merchant-id="{{item.publisherMerchantId}}"
+                data-publisher-entity-id="{{item.publisherEntityId}}"
+                catchtap="openPublisherProfile"
+                hover-class="pool-note__author--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >
+                {{item.publisherNickname}}
+              </view>
+            </view>
+          </view>
         </view>
+      </block>
+
+      <view wx:if="{{!visibleCards.length && !hasLoadedCards && loadingVisible}}" class="bubble-loading">
+        <view class="bubble-loading__spinner"></view>
       </view>
+
+      <view wx:if="{{!isSearchPanelOpen && hasLoadedCards && !visibleCards.length}}" class="bubble-following-empty">
+        <view class="bubble-following-empty__title">{{emptyTitle}}</view>
+        <view class="bubble-following-empty__desc">{{emptyDesc}}</view>
+      </view>
+
+      <view wx:if="{{isSearchMode && hasLoadedCards && !visibleCards.length}}" class="bubble-search-empty">
+        <view class="bubble-search-empty__title">没有找到相关内容</view>
+        <view class="bubble-search-empty__desc">换个关键词再试试。</view>
+      </view>
+
     </view>
   </scroll-view>
+
+  <view wx:if="{{publishPanelVisible}}" class="publish-panel-mask" bindtap="closePublishPanel">
+    <view class="publish-panel" catchtap="stopTap">
+      <view class="publish-panel__head">
+        <view class="publish-panel__title">你想发布什么？</view>
+        <view
+          class="publish-panel__close"
+          bindtap="closePublishPanel"
+          hover-class="publish-panel__close--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          X
+        </view>
+      </view>
+      <view class="publish-type-grid">
+        <block wx:for="{{publishTypeOptions}}" wx:key="key">
+          <view
+            class="publish-type-card"
+            data-type="{{item.routeType}}"
+            bindtap="choosePublishType"
+            hover-class="publish-type-card--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="publish-type-card__title">{{item.label}}</view>
+            <view class="publish-type-card__desc">{{item.desc}}</view>
+          </view>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{selectedCard}}" class="bubble-overlay">
+    <view class="focus-topbar" style="{{bubbleNavTopbarStyle}}">
+      <view
+        class="focus-close"
+        catchtap="closeBubble"
+        hover-class="focus-close--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        X
+      </view>
+      <view
+        class="focus-author-bar"
+        data-publisher-id="{{selectedCard.publisherId}}"
+        data-publisher-id-type="{{selectedCard.publisherIdType}}"
+        data-publisher-fc-id="{{selectedCard.publisherFcId}}"
+        data-publisher-nickname="{{selectedCard.publisherNickname}}"
+        data-target-fc-id="{{selectedCard.publisherFcId}}"
+        data-publisher-store-id="{{selectedCard.publisherStoreId}}"
+        data-publisher-merchant-id="{{selectedCard.publisherMerchantId}}"
+        data-publisher-entity-id="{{selectedCard.publisherEntityId}}"
+        catchtap="openPublisherProfile"
+        hover-class="focus-author-bar--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <text class="focus-author-bar__name">{{selectedCard.publisherNickname}}</text>
+      </view>
+    </view>
+    <swiper
+      class="focus-swiper"
+      vertical="{{true}}"
+      current="{{activeWishIndex}}"
+      duration="220"
+      bindchange="handleWishViewerChange"
+    >
+      <swiper-item
+        wx:for="{{visibleCards}}"
+        wx:key="id"
+        class="focus-swiper__item"
+      >
+        <view class="focus-wrap" catchtap="stopTap">
+          <view wx:if="{{item.isContentCard}}" class="focus-content-card">
+            <view class="focus-content-card__cover">
+              <image wx:if="{{item.hasCoverImage}}" class="focus-content-card__image" src="{{item.coverImage}}" mode="aspectFill"></image>
+              <view wx:else class="focus-content-card__placeholder">{{item.contentCardPlaceholder}}</view>
+              <view class="focus-content-card__tag">{{item.contentCardTypeLabel}}</view>
+            </view>
+            <view class="focus-content-card__body">
+              <view class="focus-content-card__title">{{item.contentCardTitle}}</view>
+              <view class="focus-content-card__author">{{item.publisherNickname}}</view>
+              <view wx:if="{{item.contentCardRows && item.contentCardRows.length}}" class="focus-content-card__rows">
+                <block wx:for="{{item.contentCardRows}}" wx:key="id">
+                  <view class="focus-content-card__row">
+                    <text class="focus-content-card__row-label">{{item.label}}</text>
+                    <text class="focus-content-card__row-value">{{item.value}}</text>
+                  </view>
+                </block>
+              </view>
+              <view class="focus-content-card__content">{{item.displayContent}}</view>
+              <view class="focus-content-card__meta">
+                <text>{{item.powerCountText}} 份支持</text>
+                <text>浏览 {{item.viewCount || 0}}</text>
+              </view>
+            </view>
+          </view>
+          <view
+            wx:else
+            class="focus-note"
+            style="background: {{item.cardColor}}; color: {{item.textColor}};"
+          >
+            <view class="wish-pin" style="background: {{item.pinColor}}; box-shadow: 4rpx 4rpx 0 {{item.pinShadowColor}};">
+              <view class="wish-pin__needle"></view>
+            </view>
+            <view class="pool-note__halo"></view>
+            <view class="pool-note__content-wrap">
+              <view wx:if="{{item.focusDisplayLines && item.focusDisplayLines.length}}" class="pool-note__rendered-lines pool-note__rendered-lines--focus">
+                <block wx:for="{{item.focusDisplayLines}}" wx:key="id">
+                  <view
+                    class="pool-note__rendered-line"
+                    style="font-size: {{item.fontSize}}rpx; line-height: {{item.lineHeight}}rpx;"
+                  >
+                    <text>{{item.text}}</text>
+                  </view>
+                </block>
+              </view>
+              <text wx:else class="pool-note__content">{{item.displayContent}}</text>
+            </view>
+            <view class="pool-note__meta">
+              <view class="pool-note__power">
+                <view class="power-icon power-icon--seedling">
+                  <view class="power-icon__spark"></view>
+                </view>
+                <text class="pool-note__power-count">{{item.powerCountText}}</text>
+              </view>
+              <view
+                class="pool-note__author"
+                data-publisher-id="{{item.publisherId}}"
+                data-publisher-id-type="{{item.publisherIdType}}"
+                data-publisher-fc-id="{{item.publisherFcId}}"
+                data-target-fc-id="{{item.publisherFcId}}"
+                data-publisher-store-id="{{item.publisherStoreId}}"
+                data-publisher-merchant-id="{{item.publisherMerchantId}}"
+                data-publisher-entity-id="{{item.publisherEntityId}}"
+                catchtap="openPublisherProfile"
+                hover-class="pool-note__author--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >
+                {{item.publisherNickname}}
+              </view>
+            </view>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+
+    <view class="focus-actions" catchtap="stopTap">
+      <button
+        class="action-button action-button--contact"
+        bindtap="openNoteForm"
+        hover-class="action-button--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        纸条
+      </button>
+      <button
+        class="action-button action-button--power"
+        bindtap="injectPower"
+        disabled="{{selectedCard.hasPowered}}"
+        hover-class="action-button--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <text class="action-button__label">为 TA 加油</text>
+        <text class="action-button__plus">+</text>
+      </button>
+    </view>
+  </view>
+
+  <view wx:if="{{noteFormVisible}}" class="note-form-mask" catchtap="closeNoteForm">
+    <view class="note-form-card" catchtap="stopTap">
+      <view class="note-form-head">
+        <view class="note-form-title">给TA传递一张小纸条</view>
+        <view
+          class="note-form-close"
+          bindtap="closeNoteForm"
+          hover-class="note-form-close--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          X
+        </view>
+      </view>
+
+      <view class="note-form-field">
+        <textarea
+          class="note-form-textarea"
+          maxlength="80"
+          placeholder="只有贴纸的主人才能看到你给TA的小纸条"
+          value="{{noteMessage}}"
+          bindinput="handleNoteMessageInput"
+        ></textarea>
+      </view>
+
+      <view class="note-form-actions">
+        <button
+          class="note-form-button note-form-button--send"
+          bindtap="submitBubbleNote"
+          loading="{{noteSubmitting}}"
+          disabled="{{noteSubmitting}}"
+          hover-class="note-form-button--pressed"
+        >
+          递出去
+        </button>
+      </view>
+    </view>
+  </view>
 </view>

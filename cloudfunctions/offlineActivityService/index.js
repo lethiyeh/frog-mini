@@ -7,6 +7,9 @@ cloud.init({
 const db = cloud.database()
 const OFFLINE_ACTIVITY_COLLECTION = "fc_offline_activities"
 const OFFLINE_ACTIVITY_DRAFT_COLLECTION = "fc_offline_activity_drafts"
+const MERCHANT_COLLECTION = "fc_merchants"
+const NICKNAMES_COLLECTION = "fc_nicknames"
+const USER_PROFILES_COLLECTION = "fc_user_profiles"
 const UPDATE_FORBIDDEN_FIELDS = [
   "_id",
   "_openid",
@@ -33,6 +36,172 @@ function getNow() {
 
 function safeObject(value) {
   return value && typeof value === "object" && !Array.isArray(value) ? value : {}
+}
+
+function buildError(code, message) {
+  const error = new Error(message)
+  error.errCode = code
+  return error
+}
+
+function pickFcId(record) {
+  return normalizeText(record && (record.fc_id || record.fcId))
+}
+
+function pickMerchantId(record) {
+  return normalizeText(record && (
+    record.merchantId ||
+    record.merchant_id ||
+    record.storeId ||
+    record.store_id
+  ))
+}
+
+function pickStoreId(record) {
+  return normalizeText(record && (
+    record.storeId ||
+    record.store_id ||
+    record.merchantId ||
+    record.merchant_id
+  ))
+}
+
+function pickMerchantOwnerFcId(record) {
+  return normalizeText(record && (
+    record.fc_id ||
+    record.fcId ||
+    record.owner_fc_id ||
+    record.ownerFcId ||
+    record.operator_fc_id ||
+    record.operatorFcId
+  ))
+}
+
+async function findOne(collection, query) {
+  const res = await db.collection(collection)
+    .where(query)
+    .limit(1)
+    .get()
+
+  const list = Array.isArray(res.data) ? res.data : []
+  return list[0] || null
+}
+
+async function findCurrentUser(wxContext) {
+  const openid = normalizeText(wxContext && wxContext.OPENID)
+  if (!openid) throw buildError("NO_OPENID", "未获取到 openid")
+
+  const profile = await findOne(USER_PROFILES_COLLECTION, { _openid: openid })
+  if (profile && pickFcId(profile)) {
+    return {
+      openid,
+      fcId: pickFcId(profile),
+      profile
+    }
+  }
+
+  const nickname = await findOne(NICKNAMES_COLLECTION, { _openid: openid })
+  if (nickname && pickFcId(nickname)) {
+    return {
+      openid,
+      fcId: pickFcId(nickname),
+      profile: nickname
+    }
+  }
+
+  throw buildError("FC_ID_REQUIRED", "请先登录或注册 FC-ID")
+}
+
+function buildMerchantQueries(merchantId, callerFcId) {
+  const safeMerchantId = normalizeText(merchantId)
+  const safeFcId = normalizeText(callerFcId)
+  if (!safeMerchantId || !safeFcId) return []
+
+  return [
+    { merchant_id: safeMerchantId, fc_id: safeFcId },
+    { store_id: safeMerchantId, fc_id: safeFcId },
+    { merchantId: safeMerchantId, fc_id: safeFcId },
+    { storeId: safeMerchantId, fc_id: safeFcId },
+    { merchant_id: safeMerchantId, owner_fc_id: safeFcId },
+    { store_id: safeMerchantId, owner_fc_id: safeFcId },
+    { merchant_id: safeMerchantId, operator_fc_id: safeFcId },
+    { store_id: safeMerchantId, operator_fc_id: safeFcId }
+  ]
+}
+
+async function findMerchantPermission(merchantId, callerFcId) {
+  const queries = buildMerchantQueries(merchantId, callerFcId)
+
+  for (let index = 0; index < queries.length; index += 1) {
+    const merchant = await findOne(MERCHANT_COLLECTION, queries[index])
+    if (merchant) return merchant
+  }
+
+  return null
+}
+
+async function findAnyMerchantForCaller(callerFcId) {
+  const safeFcId = normalizeText(callerFcId)
+  if (!safeFcId) return null
+
+  const queries = [
+    { fc_id: safeFcId },
+    { owner_fc_id: safeFcId },
+    { operator_fc_id: safeFcId }
+  ]
+
+  for (let index = 0; index < queries.length; index += 1) {
+    const merchant = await findOne(MERCHANT_COLLECTION, queries[index])
+    if (merchant) return merchant
+  }
+
+  return null
+}
+
+async function assertMerchantAccess(wxContext, record = {}, currentRecord = null) {
+  const user = await findCurrentUser(wxContext)
+  const targetMerchantId = pickMerchantId(currentRecord) ||
+    pickStoreId(currentRecord) ||
+    pickMerchantId(record) ||
+    pickStoreId(record)
+  let merchant = null
+
+  if (targetMerchantId) {
+    merchant = await findMerchantPermission(targetMerchantId, user.fcId)
+  } else {
+    merchant = await findAnyMerchantForCaller(user.fcId)
+  }
+
+  if (!merchant) {
+    throw buildError("MERCHANT_REQUIRED", "需要商户或店铺操作权限")
+  }
+
+  const merchantId = pickMerchantId(merchant)
+  const storeId = pickStoreId(merchant) || merchantId
+  const merchantFcId = pickMerchantOwnerFcId(merchant) || user.fcId
+
+  return {
+    user,
+    merchant,
+    merchantId,
+    storeId,
+    merchantFcId
+  }
+}
+
+function applyServerOwnerFields(record, access, wxContext, currentRecord = null) {
+  const source = currentRecord || {}
+  const callerOpenid = normalizeText(wxContext && wxContext.OPENID)
+  const creatorOpenid = normalizeText(source.creatorOpenid) || callerOpenid
+  const creatorFcId = normalizeText(source.creatorFcId) || access.user.fcId
+
+  return Object.assign({}, record, {
+    creatorOpenid,
+    creatorFcId,
+    merchantId: normalizeText(source.merchantId) || access.merchantId,
+    storeId: normalizeText(source.storeId) || access.storeId,
+    merchantFcId: normalizeText(source.merchantFcId) || access.merchantFcId
+  })
 }
 
 function normalizeRefundPolicy(value) {
@@ -85,24 +254,25 @@ async function findActivityByActivityId(activityId) {
 }
 
 async function createActivity(payload, wxContext) {
+  const access = await assertMerchantAccess(wxContext, payload)
   const record = normalizeActivityRuleFields(Object.assign({}, safeObject(payload), {
     _openid: wxContext.OPENID || "",
-    creatorOpenid: normalizeText(payload.creatorOpenid) || wxContext.OPENID || "",
     status: "published",
     source: "merchant_publish",
     createdAt: normalizeText(payload.createdAt) || getNow(),
     updatedAt: getNow()
   }))
+  const safeRecord = applyServerOwnerFields(record, access, wxContext)
 
   const res = await db.collection(OFFLINE_ACTIVITY_COLLECTION).add({
-    data: record
+    data: safeRecord
   })
 
   return {
     ok: true,
     id: normalizeText(res && res._id),
-    activityId: normalizeText(record.activityId),
-    record
+    activityId: normalizeText(safeRecord.activityId),
+    record: safeRecord
   }
 }
 
@@ -116,8 +286,15 @@ async function updateActivity(activityId, payload, wxContext) {
   }
 
   const currentRecord = await findActivityByActivityId(safeActivityId)
+  if (!currentRecord) {
+    return {
+      ok: false,
+      message: "activity not found"
+    }
+  }
+
+  const access = await assertMerchantAccess(wxContext, payload, currentRecord)
   const updatePayload = normalizeActivityRuleFields(Object.assign({}, safeObject(payload), {
-    creatorOpenid: normalizeText(payload.creatorOpenid) || (currentRecord && currentRecord.creatorOpenid) || wxContext.OPENID || "",
     updatedAt: getNow()
   }), currentRecord)
   let updated = 0
@@ -125,16 +302,17 @@ async function updateActivity(activityId, payload, wxContext) {
   UPDATE_FORBIDDEN_FIELDS.forEach(field => {
     delete updatePayload[field]
   })
+  const safeUpdatePayload = applyServerOwnerFields(updatePayload, access, wxContext, currentRecord)
 
   const byActivityId = await db.collection(OFFLINE_ACTIVITY_COLLECTION)
     .where({ activityId: safeActivityId })
-    .update({ data: updatePayload })
+    .update({ data: safeUpdatePayload })
   updated = Number((byActivityId && byActivityId.stats && byActivityId.stats.updated) || 0)
 
   if (!updated && currentRecord && currentRecord._id) {
     const byDoc = await db.collection(OFFLINE_ACTIVITY_COLLECTION)
       .doc(currentRecord._id)
-      .update({ data: updatePayload })
+      .update({ data: safeUpdatePayload })
     updated = Number((byDoc && byDoc.stats && byDoc.stats.updated) || 0)
   }
 
@@ -142,18 +320,19 @@ async function updateActivity(activityId, payload, wxContext) {
     ok: true,
     activityId: safeActivityId,
     updated,
-    record: updatePayload
+    record: safeUpdatePayload
   }
 }
 
 async function saveDraft(payload, wxContext) {
   const fields = safeObject(payload.fields)
+  const access = await assertMerchantAccess(wxContext, fields)
   const activityId = normalizeText(payload.activityId || fields.activityId)
   const now = getNow()
   const record = {
     _openid: wxContext.OPENID || "",
     activityId,
-    fields,
+    fields: applyServerOwnerFields(fields, access, wxContext),
     status: "draft",
     source: "merchant_publish_draft",
     updatedAt: now
@@ -190,6 +369,7 @@ async function saveDraft(payload, wxContext) {
 }
 
 async function getDraft(wxContext) {
+  await assertMerchantAccess(wxContext)
   const res = await db.collection(OFFLINE_ACTIVITY_DRAFT_COLLECTION)
     .where({ _openid: wxContext.OPENID || "" })
     .orderBy("updatedAt", "desc")
@@ -204,6 +384,7 @@ async function getDraft(wxContext) {
 }
 
 async function clearDraft(wxContext) {
+  await assertMerchantAccess(wxContext)
   const res = await db.collection(OFFLINE_ACTIVITY_DRAFT_COLLECTION)
     .where({ _openid: wxContext.OPENID || "" })
     .remove()

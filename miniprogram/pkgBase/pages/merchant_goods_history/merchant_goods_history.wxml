@@ -1,0 +1,63 @@
+<view class="history-page">
+
+  <view class="history-intro">
+    <view class="history-intro__title">已删除商品只读留存</view>
+    <view class="history-intro__desc">这些商品不能再次上架，不能编辑，只用于售后、凭证和信任追溯。</view>
+  </view>
+
+  <block wx:if="{{goodsList.length}}">
+    <view
+      wx:for="{{goodsList}}"
+      wx:key="id"
+      class="history-card"
+    >
+      <view class="history-main">
+        <view class="history-cover">
+          <image wx:if="{{item.cover}}" class="history-cover__image" src="{{item.cover}}" mode="aspectFill" />
+          <view wx:else class="history-cover__fallback">史</view>
+        </view>
+        <view class="history-info">
+          <view class="history-name">{{item.name || '未命名商品'}}</view>
+          <view class="history-meta">删除时间：{{item.deletedAtText}}</view>
+          <view class="history-meta">删除原因：{{item.deleteReasonText}}</view>
+        </view>
+      </view>
+
+      <view class="history-tip">该商品已进入历史记录，不能再次上架。</view>
+
+      <view
+        class="history-button"
+        data-id="{{item.id}}"
+        bindtap="handleToggleRecord"
+        hover-class="history-button--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >查看记录</view>
+
+      <view wx:if="{{expandedId === item.id}}" class="history-detail">
+        <view class="detail-row">
+          <text>原状态</text>
+          <text>{{item.originalStatusText}}</text>
+        </view>
+        <view class="detail-row">
+          <text>历史推荐值</text>
+          <text>{{item.recommendValueText}}</text>
+        </view>
+        <view class="detail-row">
+          <text>历史评价数</text>
+          <text>{{item.reviewCountText}}</text>
+        </view>
+        <view class="detail-row">
+          <text>历史订单数</text>
+          <text>{{item.orderCountText}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view wx:elif="{{!loading}}" class="empty-state">
+    <view class="empty-state__icon">史</view>
+    <view class="empty-state__title">暂无历史商品</view>
+    <view class="empty-state__desc">删除后的商品会在这里只读展示。</view>
+  </view>
+</view>

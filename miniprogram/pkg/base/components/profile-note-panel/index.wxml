@@ -1,0 +1,30 @@
+<view class="profile-note-modal" bindtap="handleBackdropTap">
+  <view class="profile-note-panel" catchtap="stopPanelTap">
+    <view class="profile-note-panel__title">写一张小纸条</view>
+    <view class="profile-note-panel__desc">发送给 {{recipientName}}</view>
+    <textarea
+      class="profile-note-panel__input"
+      maxlength="120"
+      value="{{message}}"
+      placeholder="写下想对 TA 说的话..."
+      bindinput="handleInput"
+    ></textarea>
+    <view class="profile-note-panel__count">{{message.length}} / 120</view>
+    <view class="profile-note-panel__actions">
+      <view
+        class="profile-note-panel__button profile-note-panel__button--secondary"
+        bindtap="handleBackdropTap"
+        hover-class="profile-note-panel__button--pressed"
+      >
+        取消
+      </view>
+      <view
+        class="profile-note-panel__button profile-note-panel__button--primary"
+        bindtap="handleSubmitTap"
+        hover-class="profile-note-panel__button--pressed"
+      >
+        {{sending ? "发送中..." : "送出纸条"}}
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,16 @@
+page { min-height: 100%; background: #ffffff; }
+.channel-page { padding: 0 36rpx calc(70rpx + env(safe-area-inset-bottom)); color: #1E2732; box-sizing: border-box; }
+.message-stream { padding-top: 34rpx; }
+.message-block + .message-block { margin-top: 34rpx; }
+.message-time { margin-bottom: 16rpx; color: #9AA29E; font-size: 23rpx; text-align: center; }
+.message-card { padding: 28rpx 28rpx 0; border: 2rpx solid #BFC7C3; border-radius: 18rpx; background: #F7F8F6; box-shadow: 0 7rpx 18rpx rgba(30,39,50,.08); }
+.message-card__head { display: flex; align-items: center; gap: 18rpx; }
+.message-card__title { flex: 1; min-width: 0; color: #1E2732; font-size: 32rpx; line-height: 1.35; font-weight: 820; }
+.message-card__module { padding: 6rpx 12rpx; border-radius: 8rpx; background: #D7FFB8; color: #003C24; font-size: 19rpx; font-weight: 750; flex-shrink: 0; }
+.message-card__desc { margin-top: 18rpx; padding-bottom: 26rpx; color: #3C4654; font-size: 27rpx; line-height: 1.6; }
+.message-card__action { min-height: 88rpx; border-top: 1rpx solid #D5DAD7; color: #00755A; font-size: 28rpx; font-weight: 800; display: flex; align-items: center; justify-content: space-between; }
+.message-card__action--pressed { opacity: .58; }
+.message-card__arrow { width: 17rpx; height: 17rpx; margin-right: 5rpx; border-top: 4rpx solid #7B8580; border-right: 4rpx solid #7B8580; transform: rotate(45deg); }
+.channel-empty { padding: 164rpx 20rpx 50rpx; color: #69746F; font-size: 27rpx; text-align: center; }
+.channel-empty__title { color: #1E2732; font-size: 31rpx; font-weight: 800; }
+.channel-empty__desc { margin-top: 14rpx; font-size: 24rpx; line-height: 1.55; }

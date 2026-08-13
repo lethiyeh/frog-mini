@@ -1,0 +1,73 @@
+<view class="page page--{{category.code}}">
+
+
+  <scroll-view scroll-y class="page-scroll" scroll-with-animation>
+    <view class="page-body">
+      <view
+        class="hero-card hero-card--{{category.code}}"
+        hover-class="hero-card--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="hero-mark">{{category.mark}}</view>
+        <view class="hero-kicker">{{category.kicker}}</view>
+        <view class="hero-title">{{category.title}}</view>
+        <view class="hero-desc">{{category.desc}}</view>
+      </view>
+
+      <view class="editor-section">
+        <view class="section-copy">
+          <view class="section-title">{{category.editorTitle}}</view>
+          <view class="section-desc">{{category.editorDesc}}</view>
+        </view>
+        <view class="pixel-badge">{{category.index}}</view>
+      </view>
+
+      <view class="tile-panel">
+        <view class="tile-grid">
+          <block wx:for="{{tiles}}" wx:key="key">
+            <view
+              class="tile-card tile-card--{{item.tone}}"
+              data-item="{{item}}"
+              bindtap="handleTileTap"
+              hover-class="tile-card--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >
+              <view wx:if="{{item.image}}" class="tile-image-wrap">
+                <image class="tile-image" src="{{item.image}}" mode="aspectFill" />
+                <view class="tile-shade"></view>
+              </view>
+              <view wx:else class="tile-color"></view>
+
+              <view class="tile-name">{{item.title}}</view>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <view class="story-list">
+        <block wx:for="{{stories}}" wx:key="title">
+          <view
+            class="story-card story-card--{{item.tone}}"
+            data-item="{{item}}"
+            bindtap="handleStoryTap"
+            hover-class="story-card--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="story-color">
+              <view class="story-word">{{item.word}}</view>
+            </view>
+            <view class="story-body">
+              <view class="story-title">{{item.title}}</view>
+              <view class="story-desc">{{item.desc}}</view>
+            </view>
+          </view>
+        </block>
+      </view>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+</view>

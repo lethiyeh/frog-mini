@@ -1,11 +1,66 @@
 <view class="page">
-  <fc-header
-    title="评价任务"
-    showBack="{{true}}"
-    background="#eef3ea"
-  />
 
-  <scroll-view scroll-y class="page-scroll">
+
+  <view wx:if="{{showReviewNpcIntro}}" class="review-npc-intro" catchtouchmove="noop">
+    <view class="review-npc-top-divider"></view>
+
+    <view class="review-npc-bg">
+      <view class="review-npc-pixel review-npc-pixel--one"></view>
+      <view class="review-npc-pixel review-npc-pixel--two"></view>
+      <view class="review-npc-pixel review-npc-pixel--three"></view>
+      <view class="review-npc-pixel review-npc-pixel--four"></view>
+      <view class="review-npc-line review-npc-line--x"></view>
+      <view class="review-npc-line review-npc-line--y"></view>
+      <view class="review-npc-ring review-npc-ring--one"></view>
+      <view class="review-npc-ring review-npc-ring--two"></view>
+    </view>
+
+    <view
+      class="review-npc-close"
+      bindtap="closeReviewNpcIntro"
+      hover-class="review-npc-close--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >×</view>
+
+    <view class="review-npc-stage">
+      <view class="review-npc-signature">
+        <view class="review-npc-avatar-wrap">
+          <image
+            class="review-npc-avatar"
+            src="cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/avatars/plain/charlie.png"
+            mode="aspectFit"
+          />
+        </view>
+        <view class="review-npc-signature__label">Charles 的悄悄话</view>
+      </view>
+
+      <view class="review-npc-copy">
+        <view class="review-npc-quote">“</view>
+        <view class="review-npc-line-text review-npc-line-text--main">
+          <text>为保证评价的真实性</text>
+        </view>
+        <view class="review-npc-line-text review-npc-line-text--main">
+          <text>你可以在体验过一段时间后</text>
+        </view>
+        <view class="review-npc-line-text review-npc-line-text--main">
+          <text>来修正你的评价和感受</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="review-npc-action-zone">
+      <button
+        class="review-npc-disable-btn"
+        bindtap="disableReviewNpcIntro"
+        hover-class="review-npc-disable-btn--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >不再显示</button>
+    </view>
+  </view>
+
+  <scroll-view scroll-y show-scrollbar="{{false}}" class="page-scroll">
     <view class="page-body">
       <view class="bg-grid">
         <view class="pixel p1"></view>
@@ -18,55 +73,6 @@
         <view class="line ly1"></view>
         <view class="ring r1"></view>
         <view class="ring r2"></view>
-      </view>
-
-      <view class="main-card-shell">
-        <view class="main-card-frame">
-          <view class="frame-corner tl"></view>
-          <view class="frame-corner tr"></view>
-          <view class="frame-corner bl"></view>
-          <view class="frame-corner br"></view>
-
-          <view class="main-card">
-            <view class="card-grid"></view>
-
-            <view class="main-card-head">
-              <view class="charles-box">
-                <image
-                  class="charles-avatar"
-                  src="cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/avatars/plain/charlie.png"
-                  mode="aspectFit"
-                />
-              </view>
-
-              <view class="title-wrap">
-                <view class="title-topline">
-                  <view class="title-tag">TRUST NODE</view>
-                  <view class="hero-count">共 {{statsCount}} 件</view>
-                </view>
-
-                <view class="title-row">
-                  <text class="title-name">Charles</text>
-                  <text class="title-suffix">的悄悄话</text>
-                </view>
-
-                <view class="title-main">别在这里留场面话</view>
-              </view>
-            </view>
-
-            <view class="main-copy">
-              <text>你的每次评价，</text>
-              <text>以后会影响别人是否还愿意靠近它。</text>
-              <view class="copy-gap"></view>
-              <text>值，就告诉大家。</text>
-              <text>不值，也别替它装体面。</text>
-            </view>
-
-            <view class="hero-tools">
-              <view class="hero-reset-btn" bindtap="handleResetTasks">刷新待评价</view>
-            </view>
-          </view>
-        </view>
       </view>
 
       <block wx:if="{{reviewTasks.length > 0}}">
@@ -82,28 +88,23 @@
                 <view class="task-card">
                   <view class="task-card-grid"></view>
 
-                  <view class="task-card-topbar">
-                    <view class="task-card-flag">待处理</view>
-                    <view class="task-card-index">任务 {{taskIndex + 1}}</view>
-                  </view>
-
                   <view class="task-head">
+                    <view class="task-object-label">评价对象</view>
                     <image class="task-cover" src="{{task.cover}}" mode="aspectFill" />
                     <view class="task-info">
                       <view class="task-meta-row">
-                        <view class="task-shop">{{task.shopName}}</view>
-                        <view class="task-status">{{task.statusText}}</view>
-                      </view>
+                          <view class="task-shop">{{task.shopName}}</view>
+                        </view>
 
-                      <view class="task-name">{{task.itemName}}</view>
+                        <view class="task-name">{{task.itemName}}</view>
                       <view class="task-tip">{{task.rewardText}}</view>
                     </view>
                   </view>
 
                   <view class="rating-block">
-                    <view class="block-top">
-                      <view class="block-title">选择一个正式评价</view>
-                      <view class="block-sub">直接点选</view>
+                    <view class="review-section-head">
+                      <view class="review-section-kicker">真实态度</view>
+                      <view class="review-section-title">这次体验，应该被怎样记住？</view>
                     </view>
 
                     <view class="level-list">
@@ -116,9 +117,10 @@
                         data-task-index="{{taskIndex}}"
                         data-level-key="{{option.key}}"
                         bindtap="selectLevel"
+                        hover-class="level-card--pressed"
+                        hover-start-time="0"
+                        hover-stay-time="100"
                       >
-                        <view class="level-accent"></view>
-
                         <view class="level-main">
                           <view class="level-label-row">
                             <view class="level-label">{{option.label}}</view>
@@ -136,13 +138,13 @@
 
                   <view class="comment-block">
                     <view class="block-top">
-                      <view class="block-title">留一句给后来的人参考</view>
-                      <view class="block-sub">最多 120 字，越具体越有用</view>
+                      <view class="review-section-kicker">体验证词</view>
+                      <view class="block-title">写给后来的人</view>
                     </view>
 
                     <textarea
                       class="comment-textarea"
-                      placeholder="例如：实物和看到的差不多，沟通也顺，我愿意推荐。"
+                      placeholder="把你真实体验到的地方写下来。越具体，后来的人越容易判断。"
                       maxlength="120"
                       auto-height
                       data-task-index="{{taskIndex}}"
@@ -155,6 +157,9 @@
                     class="submit-btn"
                     data-task-index="{{taskIndex}}"
                     bindtap="submitReview"
+                    hover-class="submit-btn--pressed"
+                    hover-start-time="0"
+                    hover-stay-time="100"
                   >
                     提交这条评价
                   </view>
@@ -180,8 +185,8 @@
             <view class="empty-desc">新的待评价商品出现后，这里会再亮起来。</view>
 
             <view class="empty-actions">
-              <view class="empty-reset-btn" bindtap="handleResetTasks">刷新待评价</view>
-              <view class="empty-back-btn" bindtap="goBack">返回情报站</view>
+              <view class="empty-reset-btn" bindtap="handleResetTasks" hover-class="empty-btn--pressed" hover-start-time="0" hover-stay-time="100">刷新待评价</view>
+              <view class="empty-back-btn" bindtap="goBack" hover-class="empty-btn--pressed" hover-start-time="0" hover-stay-time="100">返回情报站</view>
             </view>
           </view>
         </view>

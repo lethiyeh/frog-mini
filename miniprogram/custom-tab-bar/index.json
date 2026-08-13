@@ -1,3 +1,6 @@
 {
-  "component": true
+  "component": true,
+  "usingComponents": {
+    "more-drawer": "../shared/components/more-drawer/index"
+  }
 }

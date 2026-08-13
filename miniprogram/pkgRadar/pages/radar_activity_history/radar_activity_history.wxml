@@ -1,0 +1,71 @@
+<view class="history-page">
+
+  <view class="history-intro">
+    <view class="history-intro__title">已删除活动只读留存</view>
+    <view class="history-intro__desc">这些活动不能再次上架，不能编辑，只用于售后、凭证和信任追溯。</view>
+  </view>
+
+  <block wx:if="{{activityList.length}}">
+    <view
+      wx:for="{{activityList}}"
+      wx:key="id"
+      class="history-card"
+    >
+      <view class="history-main">
+        <view class="history-cover">
+          <image wx:if="{{item.coverImage}}" class="history-cover__image" src="{{item.coverImage}}" mode="aspectFill" />
+          <view wx:else class="history-cover__fallback">{{item.fallbackLabel}}</view>
+        </view>
+        <view class="history-info">
+          <view class="history-name">{{item.title}}</view>
+          <view class="history-meta">活动时间：{{item.timeText}}</view>
+          <view class="history-meta">活动地点：{{item.locationText}}</view>
+        </view>
+      </view>
+
+      <view class="history-tip">该活动已进入历史记录，不能再次上架。</view>
+
+      <view
+        class="history-button"
+        data-id="{{item.id}}"
+        bindtap="handleToggleRecord"
+        hover-class="history-button--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >查看记录</view>
+
+      <view wx:if="{{expandedId === item.id}}" class="history-detail">
+        <view class="detail-row">
+          <text>删除时间</text>
+          <text>{{item.deletedAtText}}</text>
+        </view>
+        <view class="detail-row">
+          <text>删除原因</text>
+          <text>{{item.deleteReasonText}}</text>
+        </view>
+        <view class="detail-row">
+          <text>原状态</text>
+          <text>{{item.originalStatusText}}</text>
+        </view>
+        <view class="detail-row">
+          <text>已报名人数</text>
+          <text>{{item.participantCountText}}</text>
+        </view>
+        <view class="detail-row">
+          <text>已核销人数</text>
+          <text>{{item.verifiedCountText}}</text>
+        </view>
+        <view class="detail-row">
+          <text>推荐值</text>
+          <text>{{item.recommendCountText}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view wx:elif="{{!loading}}" class="empty-state">
+    <view class="empty-state__icon">史</view>
+    <view class="empty-state__title">暂无历史活动</view>
+    <view class="empty-state__desc">删除后的活动会在这里只读展示。</view>
+  </view>
+</view>

@@ -24,12 +24,11 @@ exports.main = async () => {
     .where({
       _openid: openid
     })
-    .limit(1)
+    .limit(20)
     .get()
 
-  const user = Array.isArray(res.data) && res.data.length > 0
-    ? res.data[0]
-    : null
+  const list = Array.isArray(res.data) ? res.data : []
+  const user = list.length === 1 ? list[0] : null
 
   return {
     ok: true,
@@ -37,12 +36,17 @@ exports.main = async () => {
     appid,
     unionid,
     exists: !!user,
+    multiple: list.length > 1,
     user: user
       ? {
           _id: user._id || "",
           fc_id: user.fc_id || "",
+          guest_id: user.guest_id || "",
+          identity_stage: user.identity_stage || (user.fc_id ? "opc" : "guest"),
           nickname: user.nickname || "",
-          user_type: user.user_type || "user",
+          user_type: user.user_type || (user.fc_id ? "user" : "guest"),
+          is_root: !!user.is_root,
+          password_set: !!user.password_set,
           current_upline_id: user.current_upline_id || ""
         }
       : null

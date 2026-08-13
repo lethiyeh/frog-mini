@@ -25,7 +25,10 @@ const REVIEW_STATUS_TEXT = {
 }
 
 function normalizeReviewStatus(status) {
-  return REVIEW_STATUS_TEXT[status] ? status : REVIEW_STATUS.DRAFT
+  const text = String(status || "").trim().toLowerCase()
+  if (text === "pending_review" || text === "reviewing" || text === "submitted") return REVIEW_STATUS.PENDING
+  if (text === "review_failed" || text === "failed" || text === "reject" || text === "rejected") return REVIEW_STATUS.REJECTED
+  return REVIEW_STATUS_TEXT[text] ? text : REVIEW_STATUS.DRAFT
 }
 
 function getReviewStatusMeta(status) {

@@ -1,4 +1,5 @@
 const cloud = require("wx-server-sdk")
+const crypto = require("crypto")
 
 cloud.init({
   env: cloud.DYNAMIC_CURRENT_ENV
@@ -11,14 +12,36 @@ const NICKNAMES_COLLECTION = "fc_nicknames"
 const TOUCH_LOGS_COLLECTION = "fc_touch_logs"
 const SYSTEM_COLLECTION = "fc_system"
 const USER_PROFILES_COLLECTION = "fc_user_profiles"
+const RELATION_BINDINGS_COLLECTION = "fc_relation_bindings"
 const COUNTER_DOC_ID = "fc_counter"
 
-const SYSTEM_STAGE = "internal_test"
+const PUBLIC_LAUNCH_START_AT = new Date("2027-01-01T00:00:00+08:00").getTime()
+const SYSTEM_STAGE = Date.now() >= PUBLIC_LAUNCH_START_AT ? "public_launch" : "internal_test"
 const DEFAULT_BIND_SOURCE = "share_entry"
 const BIND_VALID_DAYS = {
   user: 30,
   merchant: 90
 }
+const MERCHANT_INVITE_USER_SOURCE = "merchant_invite_user"
+const MERCHANT_SHARE_SOURCES = [
+  MERCHANT_INVITE_USER_SOURCE,
+  "merchant_goods_share",
+  "merchant_store_share",
+  "merchant_activity_share"
+]
+const PASSWORD_ITERATIONS = 120000
+const PASSWORD_KEY_LENGTH = 32
+const PASSWORD_DIGEST = "sha256"
+const AVATAR_COLORS = [
+  "#1FAD83",
+  "#E95A4F",
+  "#E9A23B",
+  "#D7B53A",
+  "#3E82D8",
+  "#E978A7",
+  "#6E5AA6",
+  "#3F8F6B"
+]
 
 function successResponse(data, message = "注册成功") {
   return {
@@ -47,6 +70,86 @@ function normalizeNumber(value, fallback = 0) {
   return Number.isFinite(num) ? num : fallback
 }
 
+function getFirstVisibleChar(value) {
+  const chars = Array.from(normalizeText(value))
+  return chars[0] || ""
+}
+
+function hashText(value) {
+  const text = normalizeText(value)
+  let hash = 0
+
+  for (let index = 0; index < text.length; index += 1) {
+    hash = ((hash << 5) - hash) + text.charCodeAt(index)
+    hash |= 0
+  }
+
+  return Math.abs(hash)
+}
+
+function buildAvatarFields(nickname, fcId) {
+  const safeNickname = normalizeText(nickname)
+  const safeFcId = normalizeText(fcId)
+  const nicknameChar = getFirstVisibleChar(safeNickname)
+  const fcTail = safeFcId ? safeFcId.replace(/^FC-/i, "").slice(-2) : ""
+  const avatarText = nicknameChar || fcTail || "F"
+  const colorSeed = safeNickname || safeFcId || avatarText
+
+  return {
+    avatarType: "letter",
+    avatarText: avatarText.length === 1 ? avatarText.toUpperCase() : avatarText,
+    avatarColor: AVATAR_COLORS[hashText(colorSeed) % AVATAR_COLORS.length] || "#1FAD83",
+    avatarUrl: ""
+  }
+}
+
+function maskPhoneNumber(phoneNumber) {
+  const safePhone = normalizeText(phoneNumber)
+  if (safePhone.length < 7) return ""
+  return `${safePhone.slice(0, 3)}****${safePhone.slice(-4)}`
+}
+
+async function tryGetPhoneInfo(phoneCode) {
+  const code = normalizeText(phoneCode)
+  if (!code) {
+    return {
+      phoneBindStatus: "skipped",
+      mobile: "",
+      phoneMasked: ""
+    }
+  }
+
+  try {
+    const res = await cloud.openapi.phonenumber.getPhoneNumber({
+      code
+    })
+    const phoneInfo = (res && res.phoneInfo) || {}
+    const mobile = normalizeText(phoneInfo.purePhoneNumber || phoneInfo.phoneNumber)
+
+    if (!mobile) {
+      return {
+        phoneBindStatus: "failed",
+        mobile: "",
+        phoneMasked: ""
+      }
+    }
+
+    return {
+      phoneBindStatus: "bound",
+      mobile,
+      phoneMasked: maskPhoneNumber(mobile),
+      phoneCountryCode: normalizeText(phoneInfo.countryCode)
+    }
+  } catch (err) {
+    console.warn("[registerByInvite] phone bind skipped:", err)
+    return {
+      phoneBindStatus: "failed",
+      mobile: "",
+      phoneMasked: ""
+    }
+  }
+}
+
 function validateNickname(nickname) {
   if (!nickname) return "请输入代号"
   if (/\s/.test(nickname)) return "代号不能包含空格"
@@ -57,6 +160,34 @@ function validateNickname(nickname) {
   if (specialChars.length > 1) return "特殊字符最多1个"
 
   return ""
+}
+
+function validateLoginPassword(password) {
+  if (!password) return "请设置登录密码"
+  if (/\s/.test(password)) return "登录密码不能包含空格"
+  if (password.length < 6) return "登录密码至少6位"
+  if (password.length > 24) return "登录密码最多24位"
+  return ""
+}
+
+function buildPasswordFields(password, now) {
+  const salt = crypto.randomBytes(16).toString("hex")
+  const hash = crypto.pbkdf2Sync(
+    password,
+    salt,
+    PASSWORD_ITERATIONS,
+    PASSWORD_KEY_LENGTH,
+    PASSWORD_DIGEST
+  ).toString("hex")
+
+  return {
+    password_hash: hash,
+    password_salt: salt,
+    password_algo: `pbkdf2-${PASSWORD_DIGEST}`,
+    password_iterations: PASSWORD_ITERATIONS,
+    password_set: true,
+    password_updated_at: now
+  }
 }
 
 function parseFcIdNumber(fcId) {
@@ -108,6 +239,36 @@ function getBindExpireTime(now, role) {
   return new Date(startTime + days * 24 * 60 * 60 * 1000)
 }
 
+function addDays(now, days) {
+  const startTime = now instanceof Date ? now.getTime() : new Date(now).getTime()
+  if (!Number.isFinite(startTime)) return null
+  return new Date(startTime + days * 24 * 60 * 60 * 1000)
+}
+
+function isFutureTime(value, now) {
+  if (!value) return false
+
+  let time = 0
+  if (value instanceof Date) {
+    time = value.getTime()
+  } else if (value && typeof value.getTime === "function") {
+    time = value.getTime()
+  } else if (value && typeof value.seconds === "number") {
+    time = value.seconds * 1000
+  } else if (value && typeof value._seconds === "number") {
+    time = value._seconds * 1000
+  } else {
+    time = new Date(value).getTime()
+  }
+
+  const nowTime = now instanceof Date ? now.getTime() : new Date(now).getTime()
+  return Number.isFinite(time) && Number.isFinite(nowTime) && time > nowTime
+}
+
+function isMerchantInviteUserTouch(touchRecord) {
+  return MERCHANT_SHARE_SOURCES.indexOf(normalizeText(touchRecord && touchRecord.source_type)) !== -1
+}
+
 function buildBindingFields({ inviterUser, inviterId, now, bindSource, boundRole = "user" }) {
   const uplineLevel1Id = inviterUser
     ? normalizeText(inviterUser.fc_id || inviterId)
@@ -128,6 +289,24 @@ function buildBindingFields({ inviterUser, inviterId, now, bindSource, boundRole
     bind_start_time: hasUpline ? now : null,
     bind_expire_time: bindExpireTime,
     bind_source: hasUpline ? safeBindSource : "",
+    system_stage: SYSTEM_STAGE
+  }
+}
+
+function buildMerchantInviteUserSourceFields({ bindSource }) {
+  const safeBindSource = normalizeText(bindSource) || MERCHANT_INVITE_USER_SOURCE
+
+  // operatorFcId only records the actual operator. Merchant-side revenue ownership
+  // must be resolved from fc_relation_bindings / store/entity rules, not personal upline fields.
+  return {
+    current_upline_id: null,
+    upline_level_1_id: "",
+    upline_level_2_id: "",
+    bind_status: "free",
+    bind_time: null,
+    bind_start_time: null,
+    bind_expire_time: null,
+    bind_source: safeBindSource,
     system_stage: SYSTEM_STAGE
   }
 }
@@ -269,12 +448,19 @@ async function findUserProfile(openid, fcId) {
   return null
 }
 
-function buildBaseProfileData({ openid, fcId, nickname, inviterUser, inviterId, now, coinBalance, giftAmount, giftGranted, bindSource, bindingFields }) {
+function buildBaseProfileData({ openid, fcId, nickname, inviterUser, inviterId, now, coinBalance, giftAmount, giftGranted, bindSource, bindingFields, avatarFields, phoneFields }) {
+  const safePhoneFields = phoneFields || {}
+
   return {
     _openid: openid,
     fc_id: fcId,
     nickname,
     user_type: "user",
+    avatar: "letter",
+    avatarType: avatarFields.avatarType,
+    avatarText: avatarFields.avatarText,
+    avatarColor: avatarFields.avatarColor,
+    avatarUrl: avatarFields.avatarUrl,
     is_root: false,
     inviter_mid: inviterUser ? inviterUser._id || "" : "",
     ...bindingFields,
@@ -290,18 +476,38 @@ function buildBaseProfileData({ openid, fcId, nickname, inviterUser, inviterId, 
     bank_card_masked: "",
     birthday: "",
     gender: "",
-    mobile: "",
+    mobile: safePhoneFields.mobile || "",
+    phoneMasked: safePhoneFields.phoneMasked || "",
+    phoneBindStatus: safePhoneFields.phoneBindStatus || "skipped",
+    phoneCountryCode: safePhoneFields.phoneCountryCode || "",
     region: "",
     email: "",
     updated_at: now,
     coin_balance: coinBalance,
+    trust_chips: 0,
+    trustChips: 0,
+    trust_score: 0,
+    trustScore: 0,
     new_user_coin_granted: giftGranted,
     new_user_coin_amount: giftGranted ? giftAmount : 0,
     new_user_coin_granted_at: giftGranted ? now : null
   }
 }
 
-async function createUserProfileForInvite({ openid, fcId, nickname, inviterUser, inviterId, bindSource, bindingFields, now, rollbackState }) {
+function mergePhoneFields(phoneFields = {}, existingProfile = null) {
+  if (phoneFields.phoneBindStatus === "bound") {
+    return phoneFields
+  }
+
+  return {
+    mobile: normalizeText(existingProfile && existingProfile.mobile),
+    phoneMasked: normalizeText(existingProfile && (existingProfile.phoneMasked || existingProfile.phone_masked)),
+    phoneBindStatus: normalizeText(phoneFields.phoneBindStatus) || "skipped",
+    phoneCountryCode: normalizeText(existingProfile && (existingProfile.phoneCountryCode || existingProfile.phone_country_code))
+  }
+}
+
+async function createUserProfileForInvite({ openid, fcId, nickname, inviterUser, inviterId, bindSource, bindingFields, avatarFields, phoneFields, now, rollbackState }) {
   const giftAmount = 0
   const existingProfile = await findUserProfile(openid, fcId)
 
@@ -329,7 +535,9 @@ async function createUserProfileForInvite({ openid, fcId, nickname, inviterUser,
           giftAmount,
           giftGranted: alreadyGranted ? true : giftGranted,
           bindSource,
-          bindingFields
+          bindingFields,
+          avatarFields,
+          phoneFields: mergePhoneFields(phoneFields, existingProfile)
         })
       })
 
@@ -357,8 +565,14 @@ async function createUserProfileForInvite({ openid, fcId, nickname, inviterUser,
         giftAmount,
         giftGranted,
         bindSource,
-        bindingFields
+        bindingFields,
+        avatarFields,
+        phoneFields: mergePhoneFields(phoneFields)
       }),
+      sticker_count: 0,
+      content_collected_count: 0,
+      following_count: 0,
+      follower_count: 0,
       created_at: now
     }
   })
@@ -436,6 +650,24 @@ async function rollbackRegistration(state) {
     )
   }
 
+  if (state.relationDocId) {
+    if (state.relationCreated) {
+      rollbackTasks.push(
+        db.collection(RELATION_BINDINGS_COLLECTION)
+          .doc(state.relationDocId)
+          .remove()
+      )
+    } else if (state.relationBefore) {
+      rollbackTasks.push(
+        db.collection(RELATION_BINDINGS_COLLECTION)
+          .doc(state.relationDocId)
+          .update({
+            data: omitInternalId(state.relationBefore)
+          })
+      )
+    }
+  }
+
   const results = await Promise.allSettled(rollbackTasks)
   results.forEach(result => {
     if (result.status === "rejected") {
@@ -478,11 +710,29 @@ async function validateTouchRecord({ pendingTouchRecordId, inviterId, visitorTra
     }
   }
 
-  if (normalizeText(touchRecord.source_type) !== "invite_entry") {
+  const sourceType = normalizeText(touchRecord.source_type)
+  if (sourceType !== "invite_entry" && MERCHANT_SHARE_SOURCES.indexOf(sourceType) === -1) {
     return {
       valid: false,
       code: "INVALID_INVITE",
       message: "邀请入口类型无效"
+    }
+  }
+
+  if (MERCHANT_SHARE_SOURCES.indexOf(sourceType) !== -1) {
+    const sourceScene = normalizeText(touchRecord.source_scene)
+    if (
+      normalizeText(touchRecord.invite_owner_type) !== "store" ||
+      !normalizeText(touchRecord.invite_owner_id) ||
+      normalizeText(touchRecord.operator_fc_id) !== inviterId ||
+      MERCHANT_SHARE_SOURCES.indexOf(sourceScene) === -1 ||
+      sourceScene !== sourceType
+    ) {
+      return {
+        valid: false,
+        code: "INVALID_INVITE",
+        message: "商家关系入口信息无效"
+      }
     }
   }
 
@@ -519,6 +769,101 @@ async function validateTouchRecord({ pendingTouchRecordId, inviterId, visitorTra
   }
 }
 
+async function findActiveMerchantInviteUserBinding(touchRecord, targetFcId) {
+  const inviteOwnerType = normalizeText(touchRecord.invite_owner_type)
+  const inviteOwnerId = normalizeText(touchRecord.invite_owner_id)
+  const safeTargetFcId = normalizeText(targetFcId)
+
+  if (!inviteOwnerType || !inviteOwnerId || !safeTargetFcId) return null
+
+  const res = await db.collection(RELATION_BINDINGS_COLLECTION)
+    .where({
+      bindType: MERCHANT_INVITE_USER_SOURCE,
+      inviteOwnerType,
+      inviteOwnerId,
+      targetFcId: safeTargetFcId,
+      bindStatus: "active"
+    })
+    .limit(10)
+    .get()
+
+  const list = Array.isArray(res.data) ? res.data : []
+  return list[0] || null
+}
+
+async function upsertMerchantInviteUserBinding({ touchRecord, targetFcId, now, rollbackState }) {
+  if (!isMerchantInviteUserTouch(touchRecord)) return null
+
+  const inviteOwnerType = normalizeText(touchRecord.invite_owner_type)
+  const inviteOwnerId = normalizeText(touchRecord.invite_owner_id)
+  const operatorFcId = normalizeText(touchRecord.operator_fc_id)
+  const safeTargetFcId = normalizeText(targetFcId)
+  const sourcePath = normalizeText(touchRecord.source_path)
+  const sourceScene = normalizeText(touchRecord.source_scene) || MERCHANT_INVITE_USER_SOURCE
+  const bindExpiresAt = SYSTEM_STAGE === "internal_test" ? null : addDays(now, BIND_VALID_DAYS.merchant)
+  const existing = await findActiveMerchantInviteUserBinding(touchRecord, safeTargetFcId)
+
+  if (existing && existing._id) {
+    rollbackState.relationDocId = existing._id || ""
+    rollbackState.relationCreated = false
+    rollbackState.relationBefore = existing
+
+    const stillActive = SYSTEM_STAGE === "internal_test" ||
+      isFutureTime(existing.bindExpiresAt || existing.bind_expires_at, now)
+    const updateData = stillActive
+      ? {
+        lastTouchedAt: now,
+        touchCount: normalizeNumber(existing.touchCount || existing.touch_count, 0) + 1,
+        updatedAt: now
+      }
+      : {
+        bindStartedAt: now,
+        bindExpiresAt,
+        lastTouchedAt: now,
+        touchCount: normalizeNumber(existing.touchCount || existing.touch_count, 0) + 1,
+        sourceScene,
+        sourcePath,
+        sourceTouchRecordId: normalizeText(touchRecord._id),
+        updatedAt: now
+      }
+
+    await db.collection(RELATION_BINDINGS_COLLECTION)
+      .doc(existing._id)
+      .update({
+        data: updateData
+      })
+
+    return existing._id
+  }
+
+  const addRes = await db.collection(RELATION_BINDINGS_COLLECTION).add({
+    data: {
+      bindType: MERCHANT_INVITE_USER_SOURCE,
+      inviteOwnerType,
+      inviteOwnerId,
+      storeId: normalizeText(touchRecord.store_id) || inviteOwnerId,
+      merchantId: normalizeText(touchRecord.merchant_id) || inviteOwnerId,
+      operatorFcId,
+      targetFcId: safeTargetFcId,
+      bindStatus: "active",
+      bindStartedAt: now,
+      bindExpiresAt,
+      sourceScene,
+      sourcePath,
+      sourceTouchRecordId: normalizeText(touchRecord._id),
+      lastTouchedAt: now,
+      touchCount: 1,
+      createdAt: now,
+      updatedAt: now
+    }
+  })
+
+  rollbackState.relationDocId = addRes._id || ""
+  rollbackState.relationCreated = true
+  rollbackState.relationBefore = null
+  return addRes._id || ""
+}
+
 exports.main = async (event = {}) => {
   const wxContext = cloud.getWXContext()
   const openid = wxContext.OPENID || ""
@@ -528,10 +873,12 @@ exports.main = async (event = {}) => {
   }
 
   const nickname = normalizeText(event.nickname)
+  const loginPassword = normalizeText(event.loginPassword)
   const inviterId = normalizeText(event.inviterId)
   const bindSource = normalizeText(event.bindSource) || DEFAULT_BIND_SOURCE
   const visitorTraceId = normalizeText(event.visitorTraceId)
   const pendingTouchRecordId = normalizeText(event.pendingTouchRecordId)
+  const phoneCode = normalizeText(event.phoneCode)
 
   if (!inviterId) {
     return errorResponse("INVALID_INVITE", "缺少邀请人 FC-ID")
@@ -542,6 +889,11 @@ exports.main = async (event = {}) => {
     return errorResponse("INVALID_NICKNAME", nicknameError)
   }
 
+  const passwordError = validateLoginPassword(loginPassword)
+  if (passwordError) {
+    return errorResponse("INVALID_PASSWORD", passwordError)
+  }
+
   const rollbackState = {
     nicknameDocId: "",
     profileDocId: "",
@@ -549,7 +901,10 @@ exports.main = async (event = {}) => {
     profileBefore: null,
     touchUpdated: false,
     touchRecordBefore: null,
-    pendingTouchRecordId
+    pendingTouchRecordId,
+    relationDocId: "",
+    relationCreated: false,
+    relationBefore: null
   }
 
   try {
@@ -614,12 +969,20 @@ exports.main = async (event = {}) => {
       return errorResponse("FC_ID_CONFLICT", "身份编号生成失败，请稍后再试")
     }
 
-    const bindingFields = buildBindingFields({
-      inviterUser,
-      inviterId,
-      now,
-      bindSource
-    })
+    const isMerchantInviteUser = isMerchantInviteUserTouch(touchCheck.touchRecord)
+    const bindingFields = isMerchantInviteUser
+      ? buildMerchantInviteUserSourceFields({
+        bindSource
+      })
+      : buildBindingFields({
+        inviterUser,
+        inviterId,
+        now,
+        bindSource
+      })
+    const passwordFields = buildPasswordFields(loginPassword, now)
+    const avatarFields = buildAvatarFields(nickname, fcId)
+    const phoneFields = await tryGetPhoneInfo(phoneCode)
 
     const nicknameAddRes = await db.collection(NICKNAMES_COLLECTION).add({
       data: {
@@ -628,9 +991,14 @@ exports.main = async (event = {}) => {
         nickname,
         user_type: "user",
         avatar: "letter",
+        avatarType: avatarFields.avatarType,
+        avatarText: avatarFields.avatarText,
+        avatarColor: avatarFields.avatarColor,
+        avatarUrl: avatarFields.avatarUrl,
         is_root: false,
-        inviter_mid: inviterUser ? inviterUser._id || "" : "",
+        inviter_mid: isMerchantInviteUser ? "" : (inviterUser ? inviterUser._id || "" : ""),
         ...bindingFields,
+        ...passwordFields,
         createTime: now,
         create_source: "invite_entry",
         created_at: now,
@@ -644,10 +1012,12 @@ exports.main = async (event = {}) => {
       openid,
       fcId,
       nickname,
-      inviterUser,
+      inviterUser: isMerchantInviteUser ? null : inviterUser,
       inviterId,
       bindSource,
       bindingFields,
+      avatarFields,
+      phoneFields,
       now,
       rollbackState
     })
@@ -662,7 +1032,7 @@ exports.main = async (event = {}) => {
         bound_fc_id: fcId,
         bound_mid: nicknameAddRes._id || "",
         bound_nickname: nickname,
-        bound_avatar_letter: nickname.charAt(0) || "F",
+        bound_avatar_letter: avatarFields.avatarText || "F",
         bound_at: now,
         bind_time: now,
         last_touch_at: now,
@@ -672,6 +1042,15 @@ exports.main = async (event = {}) => {
 
     rollbackState.touchUpdated = true
 
+    await upsertMerchantInviteUserBinding({
+      touchRecord: Object.assign({}, touchCheck.touchRecord || {}, {
+        _id: pendingTouchRecordId
+      }),
+      targetFcId: fcId,
+      now,
+      rollbackState
+    })
+
     return successResponse({
       fc_id: fcId,
       nickname,
@@ -680,7 +1059,13 @@ exports.main = async (event = {}) => {
       current_upline_id: bindingFields.current_upline_id,
       upline_level_1_id: bindingFields.upline_level_1_id,
       upline_level_2_id: bindingFields.upline_level_2_id,
-      system_stage: SYSTEM_STAGE
+      system_stage: SYSTEM_STAGE,
+      avatarType: avatarFields.avatarType,
+      avatarText: avatarFields.avatarText,
+      avatarColor: avatarFields.avatarColor,
+      avatarUrl: avatarFields.avatarUrl,
+      phoneBindStatus: phoneFields.phoneBindStatus,
+      phoneMasked: phoneFields.phoneMasked || ""
     })
   } catch (err) {
     console.error("[registerByInvite] failed:", err)

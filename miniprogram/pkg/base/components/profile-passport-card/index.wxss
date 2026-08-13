@@ -1,0 +1,66 @@
+:host { display: block; }
+
+.passport-scene {
+  position: relative;
+  z-index: 2;
+  height: 0;
+  min-height: 0;
+  margin: 28rpx -16rpx 0;
+  padding: 0 0 calc(63% + 20rpx);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+  perspective: 1800rpx;
+  transform: translateZ(0);
+}
+
+.passport-scene--pressed { opacity: 0.96; }
+
+.passport-card {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 24rpx;
+  background: transparent;
+  box-shadow: none;
+  box-sizing: border-box;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 0.36s ease;
+  transform: rotateY(0deg);
+  will-change: transform;
+}
+
+.passport-card--partner { background: #003C24; color: #ffffff; }
+.passport-card--flipped { transform: rotateY(180deg); }
+.passport-card--has-back-image.passport-card--flipped { background: transparent; box-shadow: 0 22rpx 48rpx rgba(30, 39, 50, 0.12); }
+
+.passport-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 24rpx;
+  overflow: hidden;
+  transition: opacity 0.12s linear;
+}
+
+.passport-card--partner .passport-face { border-radius: 22rpx; }
+.passport-face--front { background: #003C24; backface-visibility: hidden; -webkit-backface-visibility: hidden; opacity: 1; pointer-events: auto; transform: rotateY(0deg) translateZ(1rpx); z-index: 2; }
+.passport-face--back { background: #F8FBF7; border: 2rpx solid rgba(88, 184, 120, 0.28); backface-visibility: visible; -webkit-backface-visibility: visible; box-sizing: border-box; opacity: 0; pointer-events: none; transform: rotateY(180deg) translateZ(2rpx); z-index: 1; }
+.passport-card--partner .passport-face--back { border-color: rgba(0, 60, 36, 0.14); }
+.passport-card--flipped .passport-face--front { opacity: 0; pointer-events: none; }
+.passport-card--flipped .passport-face--back { opacity: 1; pointer-events: auto; }
+.passport-card--has-back-image .passport-face--back { border: 0; background: transparent; }
+
+.passport-card__bg,
+.passport-back-image { width: 100%; height: 100%; display: block; }
+.passport-card__bg { position: absolute; inset: 0; z-index: 1; }
+.passport-back-image { border-radius: 22rpx; }
+.passport-card__meta { position: absolute; left: 6.5%; bottom: 8.5%; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; }
+.passport-card__meta-line { display: block; max-width: 360rpx; color: rgba(215, 255, 184, 0.92); font-family: "Helvetica Neue", Arial, sans-serif; font-size: 18rpx; line-height: 1.2; font-weight: 500; letter-spacing: 3.5rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.passport-card__meta-joined { margin-top: 10rpx; font-size: 16rpx; letter-spacing: 3rpx; }
+.passport-back-empty { position: absolute; inset: 34rpx; display: flex; align-items: center; justify-content: center; border: 2rpx dashed rgba(88, 184, 120, 0.24); border-radius: 20rpx; box-sizing: border-box; }
+.passport-card--partner .passport-back-empty { border-color: rgba(0, 60, 36, 0.18); }
+.passport-back-empty__plus { width: 132rpx; height: 132rpx; border-radius: 999rpx; border: 2rpx solid rgba(88, 184, 120, 0.22); background: #ffffff; color: rgba(0, 60, 36, 0.70); display: flex; align-items: center; justify-content: center; font-size: 72rpx; line-height: 1; font-weight: 300; box-shadow: 0 14rpx 34rpx rgba(30, 39, 50, 0.10); }
+.passport-card--partner .passport-back-empty__plus { border-color: rgba(0, 60, 36, 0.16); color: rgba(0, 60, 36, 0.74); }
+.passport-back-reupload-zone { position: absolute; top: 0; right: 0; width: 180rpx; height: 120rpx; z-index: 5; background: transparent; }

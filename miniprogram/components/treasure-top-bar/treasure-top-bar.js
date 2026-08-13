@@ -1,30 +1,16 @@
-function triggerLightHaptic() {
-  if (!wx || typeof wx.vibrateShort !== "function") return
-
-  try {
-    wx.vibrateShort({ type: "medium" })
-  } catch (error) {
-    try {
-      wx.vibrateShort()
-    } catch (fallbackError) {
-      // Ignore haptic failures in unsupported environments.
-    }
-  }
-}
-
 Component({
   properties: {
     messageCount: {
       type: Number,
       value: 0
     },
-    cartCount: {
-      type: Number,
-      value: 0
-    },
     searchValue: {
       type: String,
       value: ""
+    },
+    searchFocus: {
+      type: Boolean,
+      value: false
     }
   },
 
@@ -39,16 +25,6 @@ Component({
 
     clearSearch() {
       this.triggerEvent("clearsearch")
-    },
-
-    handleMessageTap() {
-      triggerLightHaptic()
-      this.triggerEvent("message")
-    },
-
-    handleCartTap() {
-      triggerLightHaptic()
-      this.triggerEvent("cart")
     }
   }
 })

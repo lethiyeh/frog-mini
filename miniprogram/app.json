@@ -1,9 +1,8 @@
 {
   "pages": [
-    "pages/account/account",
-    "pages/account_login/account_login",
     "pages/register/register",
-    "pages/share_entry/share_entry",
+    "pages/message_center/message_center",
+    "pages/message_channel/message_channel",
     "pages/treasure/treasure",
     "pages/treasure_top100/treasure_top100",
     "pages/fresh_pick/fresh_pick",
@@ -21,18 +20,6 @@
   ],
   "subpackages": [
     {
-      "root": "pages/index",
-      "pages": [
-        "index"
-      ]
-    },
-    {
-      "root": "pages/cart",
-      "pages": [
-        "cart"
-      ]
-    },
-    {
       "root": "pkg",
       "pages": [
         "cobuild/cobuild/cobuild",
@@ -45,25 +32,25 @@
         "rules/rules_detail/rules_detail",
         "rules/rule_article/rule_article",
         "rules/rule_faq/rule_faq",
-        "base/account/account",
-        "base/account_login/account_login",
         "base/register/register",
-        "base/verify_center/verify_center",
         "base/store_settings/store_settings",
         "base/hunter_apply/hunter_apply",
         "base/hunter_center/hunter_center",
+        "base/recommend_center/recommend_center",
         "base/account_security/account_security",
+        "base/opc_create/opc_create",
+        "base/opc_passport_success/opc_passport_success",
         "base/identity/identity",
         "base/realname_verify/realname_verify",
         "base/bank_verify/bank_verify",
         "base/payment_verify/payment_verify",
         "base/avatar_select/avatar_select",
+        "base/treasure_box/treasure_box",
         "base/vault/vault",
         "base/vault_nodes/vault_nodes",
         "base/vault_records/vault_records",
         "base/invite/invite",
         "base/product/product",
-        "base/treasure_top100/treasure_top100",
         "base/fresh_pick/fresh_pick",
         "base/worth_seeing/worth_seeing",
         "base/gold_exchange/gold_exchange",
@@ -73,6 +60,7 @@
         "base/review_task/review_task",
         "base/base_intel/base_intel",
         "base/base_orders/base_orders",
+        "base/goods_messages/goods_messages",
         "base/intel_detail/intel_detail",
         "base/order_detail/order_detail",
         "base/order_verify/order_verify"
@@ -81,6 +69,7 @@
     {
       "root": "pkgTask",
       "pages": [
+        "pages/light_start_challenge/light_start_challenge",
         "pages/review_line/review_line",
         "pages/review_task/review_task"
       ]
@@ -91,6 +80,8 @@
         "pages/treasure_top100/treasure_top100",
         "pages/fresh_pick/fresh_pick",
         "pages/worth_seeing/worth_seeing",
+        "pages/category_feed/category_feed",
+        "pages/cooperation_goods/cooperation_goods",
         "pages/tasty_find/tasty_find",
         "pages/useful_find/useful_find",
         "pages/product/product"
@@ -99,9 +90,10 @@
     {
       "root": "pkgBubble",
       "pages": [
-        "pages/bubble_intro/bubble_intro",
         "pages/bubble_publish/bubble_publish",
-        "pages/bubble_home/bubble_home"
+        "pages/bubble_home/bubble_home",
+        "pages/order_conversations/order_conversations",
+        "pages/private_chat/private_chat"
       ]
     },
     {
@@ -111,25 +103,31 @@
         "pages/radar_activity_detail/radar_activity_detail",
         "pages/radar_join/radar_join",
         "pages/radar_my_activities/radar_my_activities",
-        "pages/radar_activity_manage/radar_activity_manage"
+        "pages/radar_activity_manage/radar_activity_manage",
+        "pages/radar_activity_history/radar_activity_history"
       ]
     },
     {
       "root": "pkgBase",
       "pages": [
-        "pages/merchant_home/merchant_home",
         "pages/merchant_goods_list/merchant_goods_list",
         "pages/merchant_goods_publish/merchant_goods_publish",
+        "pages/merchant_goods_sku_editor/merchant_goods_sku_editor",
         "pages/merchant_orders/merchant_orders",
         "pages/merchant_profile/merchant_profile",
+        "pages/merchant_store_decoration/merchant_store_decoration",
+        "pages/merchant_store_module_picker/merchant_store_module_picker",
+        "pages/merchant_carousel_ad_editor/merchant_carousel_ad_editor",
+        "pages/merchant_text_module_editor/merchant_text_module_editor",
         "pages/merchant_goods_edit/merchant_goods_edit",
         "pages/merchant_order_detail/merchant_order_detail",
-        "pages/merchant_apply/merchant_apply",
         "pages/merchant_apply_form/merchant_apply_form",
         "pages/merchant_apply_status/merchant_apply_status",
         "pages/merchant_goods_review_status/merchant_goods_review_status",
         "pages/merchant_warehouse_goods/merchant_warehouse_goods",
         "pages/merchant_onshelf_goods/merchant_onshelf_goods",
+        "pages/merchant_goods_history/merchant_goods_history",
+        "pages/merchant_goods_picker/merchant_goods_picker",
         "pages/merchant_goods_onshelf_check/merchant_goods_onshelf_check",
         "pages/merchant_store_list/merchant_store_list",
         "pages/merchant_store_create/merchant_store_create",
@@ -140,16 +138,25 @@
         "pages/merchant_old_customer_offer/merchant_old_customer_offer",
         "pages/merchant_buy_ten_get_one/merchant_buy_ten_get_one",
         "pages/merchant_customer_archive/merchant_customer_archive",
+        "pages/merchant_members/merchant_members",
+        "pages/merchant_member_detail/merchant_member_detail",
+        "pages/merchant_member_rules/merchant_member_rules",
+        "pages/merchant_referrer_applications/merchant_referrer_applications",
+        "pages/merchant_referrer_goods/merchant_referrer_goods",
+        "pages/merchant_referrer_people/merchant_referrer_people",
+        "pages/merchant_partner_applications/merchant_partner_applications",
+        "pages/merchant_partner_companies/merchant_partner_companies",
         "pages/merchant_income_center/merchant_income_center",
         "pages/merchant_offline_activity_list/merchant_offline_activity_list",
-        "pages/merchant_offline_activity_publish/merchant_offline_activity_publish"
+        "pages/merchant_offline_activity_publish/merchant_offline_activity_publish",
+        "pages/merchant_promotion_apply/merchant_promotion_apply"
       ]
     }
   ],
   "window": {
-    "navigationBarBackgroundColor": "#f5f5f5",
+    "navigationBarBackgroundColor": "#ffffff",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#f5f5f5",
+    "backgroundColor": "#ffffff",
     "backgroundTextStyle": "light"
   },
   "tabBar": {
@@ -160,11 +167,11 @@
     "borderStyle": "black",
     "list": [
       {
-        "pagePath": "pages/treasure/treasure",
+        "pagePath": "pages/task/task",
         "text": ""
       },
       {
-        "pagePath": "pages/radar/radar",
+        "pagePath": "pages/treasure/treasure",
         "text": ""
       },
       {
@@ -172,7 +179,7 @@
         "text": ""
       },
       {
-        "pagePath": "pages/task/task",
+        "pagePath": "pages/radar/radar",
         "text": ""
       },
       {
@@ -184,5 +191,6 @@
   "style": "v2",
   "themeLocation": "theme.json",
   "darkmode": true,
+  "lazyCodeLoading": "requiredComponents",
   "sitemapLocation": "sitemap.json"
 }

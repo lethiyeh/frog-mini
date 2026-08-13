@@ -1,6 +1,18 @@
-const goodsCloudService = require("../../services/goods-cloud-service")
+﻿const goodsCloudService = require("../../services/goods-cloud-service")
+const merchantCloudService = require("../../services/merchant-cloud-service")
 const reviewConfig = require("../../config/goods-review-status")
 const lifecycleConfig = require("../../config/goods-lifecycle-status")
+const userStateService = require("../../../shared/services/user-state-service")
+
+function getPrivateIdentity() {
+  const fcId = String(wx.getStorageSync("fc_id") || "").trim()
+  const forceVisitorMode = userStateService.isForceVisitorMode()
+  return {
+    fcId,
+    forceVisitorMode,
+    canUseFcIdentity: !!fcId && !forceVisitorMode
+  }
+}
 
 Page({
   data: {
@@ -10,12 +22,80 @@ Page({
     privateCount: 0
   },
 
-  onLoad() {
-    this.loadGoodsList()
+  async onLoad() {
+    if (!(await this.ensureMerchantAccess())) return
+    await this.loadGoodsList()
   },
 
-  onShow() {
-    this.loadGoodsList()
+  async onShow() {
+    if (!(await this.ensureMerchantAccess({ silent: true }))) return
+    await this.loadGoodsList()
+  },
+
+  showIdentityGuide(identity) {
+    if (this.guardModalVisible) return
+    this.guardModalVisible = true
+    wx.showModal({
+      title: "更多功能请先登录",
+      content: "",
+      showCancel: true,
+      cancelText: "先返回",
+      confirmText: "去登录",
+      success: res => {
+        if (res.confirm) {
+          if (identity.forceVisitorMode && identity.fcId) userStateService.clearForceVisitorMode()
+          wx.navigateTo({
+            url: identity.forceVisitorMode && identity.fcId
+              ? "/pages/register/register" : "/pages/register/register"
+          })
+          return
+        }
+        wx.navigateBack()
+      },
+      complete: () => {
+        this.guardModalVisible = false
+      }
+    })
+  },
+
+  showMerchantRequiredGuide() {
+    if (this.guardModalVisible) return
+    this.guardModalVisible = true
+    wx.showModal({
+      title: "需要商户身份",
+      content: "开通商户身份后，才能管理商品。",
+      showCancel: true,
+      cancelText: "先返回",
+      confirmText: "去开通",
+      success: res => {
+        if (res.confirm) {
+          wx.navigateTo({ url: "/pkgBase/pages/merchant_store_create/merchant_store_create" })
+          return
+        }
+        wx.navigateBack()
+      },
+      complete: () => {
+        this.guardModalVisible = false
+      }
+    })
+  },
+
+  async ensureMerchantAccess(options = {}) {
+    const identity = getPrivateIdentity()
+    if (!identity.canUseFcIdentity) {
+      this.setData({ goodsList: [], totalCount: 0, publicCount: 0, privateCount: 0 })
+      if (!options.silent) this.showIdentityGuide(identity)
+      return false
+    }
+
+    const profile = await merchantCloudService.getMerchantProfile()
+    if (!profile) {
+      this.setData({ goodsList: [], totalCount: 0, publicCount: 0, privateCount: 0 })
+      if (!options.silent) this.showMerchantRequiredGuide()
+      return false
+    }
+
+    return true
   },
 
   async loadGoodsList() {
@@ -43,7 +123,8 @@ Page({
     })
   },
 
-  handleGoodsTap(e) {
+  async handleGoodsTap(e) {
+    if (!(await this.ensureMerchantAccess())) return
     const goodsId = e.currentTarget.dataset.id || ""
 
     wx.navigateTo({
@@ -51,7 +132,8 @@ Page({
     })
   },
 
-  handleReviewStatusTap(e) {
+  async handleReviewStatusTap(e) {
+    if (!(await this.ensureMerchantAccess())) return
     const goodsId = e.currentTarget.dataset.id || ""
 
     wx.navigateTo({
@@ -59,7 +141,8 @@ Page({
     })
   },
 
-  handleOnshelfCheckTap(e) {
+  async handleOnshelfCheckTap(e) {
+    if (!(await this.ensureMerchantAccess())) return
     const goodsId = e.currentTarget.dataset.id || ""
 
     wx.navigateTo({
@@ -68,6 +151,7 @@ Page({
   },
 
   async handleOnshelfTap(e) {
+    if (!(await this.ensureMerchantAccess())) return
     const goodsId = e.currentTarget.dataset.id || ""
     const current = (this.data.goodsList || []).find(item => item.id === goodsId)
 
@@ -95,6 +179,7 @@ Page({
   },
 
   async handleMoveToWarehouseTap(e) {
+    if (!(await this.ensureMerchantAccess())) return
     const goodsId = e.currentTarget.dataset.id || ""
     await goodsCloudService.moveToWarehouse(goodsId)
     await this.loadGoodsList()
@@ -105,19 +190,22 @@ Page({
     })
   },
 
-  handlePublishTap() {
+  async handlePublishTap() {
+    if (!(await this.ensureMerchantAccess())) return
     wx.navigateTo({
       url: "/pkgBase/pages/merchant_goods_publish/merchant_goods_publish"
     })
   },
 
-  handleWarehouseTap() {
+  async handleWarehouseTap() {
+    if (!(await this.ensureMerchantAccess())) return
     wx.navigateTo({
       url: "/pkgBase/pages/merchant_warehouse_goods/merchant_warehouse_goods"
     })
   },
 
-  handleOnshelfPageTap() {
+  async handleOnshelfPageTap() {
+    if (!(await this.ensureMerchantAccess())) return
     wx.navigateTo({
       url: "/pkgBase/pages/merchant_onshelf_goods/merchant_onshelf_goods"
     })

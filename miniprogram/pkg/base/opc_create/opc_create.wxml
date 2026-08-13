@@ -1,0 +1,56 @@
+<view class="opc-create-page">
+  <view class="info-strip">
+    <text>创建 OPC 后，你可以参与任务、推荐商品，并沉淀自己的收益和信任记录。</text>
+  </view>
+
+  <view class="form-shell">
+    <view class="section-block">
+      <view class="section-title">实名资料</view>
+      <view class="status-row">
+        <text class="status-row__label">账号与安全</text>
+        <text class="status-row__value {{accountSecurityCompleted ? 'status-row__value--done' : ''}}">
+          {{accountSecurityCompleted ? "已完成" : "未完成"}}
+        </text>
+      </view>
+      <view
+        wx:if="{{!accountSecurityCompleted}}"
+        class="section-link"
+        bindtap="goAccountSecurity"
+        hover-class="section-link--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >去完成账号与安全</view>
+    </view>
+
+    <view class="section-block">
+      <view class="section-title">支付与结算</view>
+      <view class="section-desc">收益结算可在「支付与结算」中开通。</view>
+    </view>
+
+    <view class="section-block">
+      <view class="section-title">OPC 简介</view>
+      <textarea
+        class="intro-field {{activeField === 'opcIntro' ? 'intro-field--active' : ''}}"
+        data-field="opcIntro"
+        maxlength="60"
+        placeholder="介绍你正在做什么，或你希望别人怎样认识你"
+        placeholder-class="input-placeholder"
+        value="{{opcIntro}}"
+        bindinput="handleOpcIntroInput"
+        bindfocus="onFieldFocus"
+        bindblur="onFieldBlur"
+      ></textarea>
+      <view class="intro-count">{{opcIntro.length}} / 60</view>
+    </view>
+  </view>
+
+  <view class="bottom-submit-wrap">
+    <button
+      class="bottom-submit"
+      loading="{{submitting}}"
+      bindtap="submitCreateOpc"
+    >
+      {{submitting ? "领取中..." : "领取 OPC 通行证"}}
+    </button>
+  </view>
+</view>

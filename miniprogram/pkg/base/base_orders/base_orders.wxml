@@ -1,15 +1,85 @@
 <view class="page">
-  <fc-header title="订单" showBack="{{true}}" background="#F3F5F2" />
 
-  <scroll-view scroll-y class="page-scroll">
+
+  <scroll-view
+    scroll-y
+    class="page-scroll"
+    lower-threshold="160"
+    bindscrolltolower="loadMoreOrders"
+  >
     <view class="page-body">
+      <view class="order-tool-bar">
+        <view class="order-search-box">
+          <view class="order-search-icon"></view>
+          <input
+            class="order-search-input"
+            type="text"
+            confirm-type="search"
+            placeholder="搜索订单 / 商品 / 店铺"
+            value="{{orderSearchValue}}"
+            bindinput="onOrderSearchInput"
+          />
+          <view
+            wx:if="{{orderSearchValue}}"
+            class="order-search-clear"
+            bindtap="clearOrderSearch"
+          >清空</view>
+        </view>
+
+        <view
+          class="order-tool"
+          bindtap="handleMessageTap"
+          hover-class="order-tool--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <image
+            class="order-tool__message"
+            src="/images/navigation/message-center.svg"
+            mode="aspectFit"
+          />
+          <view class="order-tool__text">消息</view>
+        </view>
+      </view>
+
+      <view class="order-summary">
+        <view class="order-summary__title">商品订单</view>
+        <view class="order-summary__desc">已完成并评价的商品，才能进行推荐和放进藏宝箱。</view>
+
+        <view class="summary-stats summary-stats--five">
+          <view class="summary-stat">
+            <view class="summary-stat__value">{{orderSummary.total}}</view>
+            <view class="summary-stat__label">全部</view>
+          </view>
+          <view class="summary-stat">
+            <view class="summary-stat__value">{{orderSummary.active}}</view>
+            <view class="summary-stat__label">进行中</view>
+          </view>
+          <view class="summary-stat">
+            <view class="summary-stat__value">{{orderSummary.done}}</view>
+            <view class="summary-stat__label">已完成</view>
+          </view>
+          <view class="summary-stat">
+            <view class="summary-stat__value">{{orderSummary.toReview}}</view>
+            <view class="summary-stat__label">待评价</view>
+          </view>
+          <view class="summary-stat summary-stat--strong">
+            <view class="summary-stat__value">{{orderSummary.recommendable}}</view>
+            <view class="summary-stat__label">可推荐</view>
+          </view>
+        </view>
+      </view>
+
       <scroll-view scroll-x class="order-tab-scroll" show-scrollbar="{{false}}">
         <view class="order-tab-row">
           <block wx:for="{{orderTabs}}" wx:key="key">
             <view
-              class="order-tab {{currentOrderTab === item.key ? 'active' : ''}}"
+              class="order-tab order-tab--{{item.tone}} {{currentOrderTab === item.key ? 'active' : ''}}"
               data-key="{{item.key}}"
               bindtap="switchOrderTab"
+              hover-class="order-tab--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
             >
               {{item.text}}
             </view>
@@ -44,11 +114,26 @@
               class="order-card"
               data-id="{{item.id}}"
               bindtap="openOrderDetail"
+              hover-class="order-card--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
             >
               <view class="order-top">
-                <view class="order-shop">{{item.shopName}}</view>
-                <view class="order-status order-status--{{item.statusTone}}">
-                  {{item.statusText}}
+                <view
+                  class="order-shop-wrap"
+                  data-storeid="{{item.shopId}}"
+                  catchtap="openShopProfile"
+                  hover-class="order-shop-wrap--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >
+                  <view class="order-shop">{{item.shopName}}</view>
+                  <view class="order-shop-arrow"></view>
+                </view>
+                <view class="order-tags">
+                  <view class="order-status order-status--{{item.statusTone}}">
+                    {{item.statusText}}
+                  </view>
                 </view>
               </view>
 
@@ -62,7 +147,11 @@
                 <view class="order-info">
                   <view class="order-title">{{item.title}}</view>
                   <view class="order-sub">{{item.sub}}</view>
-                  <view class="order-price">{{item.price}}</view>
+                  <view class="order-meta-line">
+                    <view class="order-price">{{item.price}}</view>
+                    <view class="order-type">{{item.orderType === 'verify' ? '到店核销' : '实物订单'}}</view>
+                    <view class="order-buy-count">买过 {{item.purchaseCount}} 次</view>
+                  </view>
                 </view>
               </view>
 
@@ -74,6 +163,9 @@
                     class="order-btn order-btn--outline"
                     data-id="{{item.id}}"
                     catchtap="openOrderReviewEdit"
+                    hover-class="order-btn--pressed"
+                    hover-start-time="0"
+                    hover-stay-time="100"
                   >
                     {{item.reviewActionText}}
                   </view>
@@ -82,8 +174,97 @@
                     class="order-btn {{item.actionTone === 'primary' ? 'order-btn--primary' : ''}}"
                     data-id="{{item.id}}"
                     catchtap="openOrderAction"
+                    hover-class="order-btn--pressed"
+                    hover-start-time="0"
+                    hover-stay-time="100"
                   >
                     {{item.actionText}}
+                  </view>
+                </view>
+              </view>
+
+              <view wx:elif="{{currentOrderTab === 'to_review'}}" class="order-bottom">
+                <view class="order-time">{{item.timeText}}</view>
+
+                <view class="order-actions">
+                  <view
+                    class="order-btn order-btn--primary"
+                    data-id="{{item.id}}"
+                    catchtap="openOrderReviewEdit"
+                    hover-class="order-btn--pressed"
+                    hover-start-time="0"
+                    hover-stay-time="100"
+                  >
+                    去评价
+                  </view>
+                </view>
+              </view>
+
+              <view wx:elif="{{currentOrderTab === 'recommendable'}}" class="order-bottom order-bottom--recommend">
+                <view class="order-time">{{item.timeText}}</view>
+
+                <view wx:if="{{item.inTreasureBox}}" class="order-actions">
+                  <view
+                    class="order-btn order-btn--outline order-btn--stored"
+                    data-id="{{item.id}}"
+                    catchtap="confirmRemoveTreasureBoxByTap"
+                    hover-class="order-btn--pressed"
+                    hover-start-time="0"
+                    hover-stay-time="100"
+                  >
+                    已加入
+                  </view>
+
+                  <view
+                    class="order-btn order-btn--primary"
+                    data-id="{{item.id}}"
+                    catchtap="openOrderAction"
+                    hover-class="order-btn--pressed"
+                    hover-start-time="0"
+                    hover-stay-time="100"
+                  >
+                    {{item.productUnavailableReason ? '查看凭证' : '再来一单'}}
+                  </view>
+                </view>
+
+                <view wx:elif="{{item.productUnavailableReason}}" class="order-actions">
+                  <view class="order-btn order-btn--disabled">
+                    {{item.productUnavailableLabel}}
+                  </view>
+
+                  <view
+                    class="order-btn"
+                    data-id="{{item.id}}"
+                    catchtap="openOrderAction"
+                    hover-class="order-btn--pressed"
+                    hover-start-time="0"
+                    hover-stay-time="100"
+                  >
+                    查看凭证
+                  </view>
+                </view>
+
+                <view wx:else class="order-actions">
+                  <view
+                    class="order-btn order-btn--outline {{treasureBoxFull ? 'order-btn--disabled' : ''}}"
+                    data-id="{{item.id}}"
+                    catchtap="putIntoTreasureBox"
+                    hover-class="order-btn--pressed"
+                    hover-start-time="0"
+                    hover-stay-time="100"
+                  >
+                    {{treasureBoxFull ? '藏宝箱已满' : '加入藏宝箱'}}
+                  </view>
+
+                  <view
+                    class="order-btn order-btn--primary"
+                    data-id="{{item.id}}"
+                    catchtap="openOrderAction"
+                    hover-class="order-btn--pressed"
+                    hover-start-time="0"
+                    hover-stay-time="100"
+                  >
+                    再来一单
                   </view>
                 </view>
               </view>
@@ -91,26 +272,47 @@
               <view wx:else class="order-bottom">
                 <view class="order-time">{{item.timeText}}</view>
 
-                <view
-                  class="order-btn {{item.actionTone === 'primary' ? 'order-btn--primary' : ''}}"
-                  data-id="{{item.id}}"
-                  catchtap="openOrderAction"
-                >
-                  {{item.actionText}}
+                <view class="order-actions">
+                  <view
+                    wx:if="{{item.statusKey === 'to_ship' || item.statusKey === 'to_verify'}}"
+                    class="order-btn order-btn--outline"
+                    data-id="{{item.id}}"
+                    catchtap="confirmRequestRefund"
+                    hover-class="order-btn--pressed"
+                    hover-start-time="0"
+                    hover-stay-time="100"
+                  >
+                    申请退款
+                  </view>
+
+                  <view
+                    wx:if="{{item.statusKey !== 'to_ship'}}"
+                    class="order-btn {{item.actionTone === 'primary' ? 'order-btn--primary' : ''}} {{item.statusKey === 'refunded' ? 'order-btn--disabled' : ''}}"
+                    data-id="{{item.id}}"
+                    catchtap="openOrderAction"
+                    hover-class="order-btn--pressed"
+                    hover-start-time="0"
+                    hover-stay-time="100"
+                  >
+                    {{item.actionText}}
+                  </view>
                 </view>
               </view>
             </view>
           </block>
         </block>
 
-        <view wx:else class="order-empty">
+        <view wx:elif="{{!isOrderLoading && !isOrderAutoFilling}}" class="order-empty">
           <view class="empty-title">
-            {{currentOrderTab === 'history' ? '没搜到对应历史订单' : '这里暂时还没有订单'}}
+            {{currentOrderTab === 'recommendable' ? '你还没有可推荐的商品' : '这里暂时还没有订单'}}
           </view>
           <view class="empty-desc">
-            {{currentOrderTab === 'history' ? '换个商品名、店铺名或订单号再试试。' : '等你第一次下单，这里就会热闹起来。'}}
+            {{currentOrderTab === 'recommendable' ? '完成订单并评价推荐后，商品才适合放进藏宝箱展示。' : '等你第一次下单，这里就会热闹起来。'}}
           </view>
         </view>
+        <view wx:if="{{isOrderLoading || isOrderAutoFilling}}" class="order-list-state">订单加载中…</view>
+        <view wx:elif="{{hasMoreOrders}}" class="order-list-state">继续下滑加载更多</view>
+        <view wx:elif="{{visibleOrders.length > 0 && matchedOrderCount > 20}}" class="order-list-state">已经到底了</view>
       </view>
     </view>
   </scroll-view>

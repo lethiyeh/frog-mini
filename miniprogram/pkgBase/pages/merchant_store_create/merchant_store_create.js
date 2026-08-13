@@ -1,4 +1,6 @@
-const merchantCloudService = require("../../services/merchant-cloud-service")
+﻿const merchantCloudService = require("../../services/merchant-cloud-service")
+const userStateService = require("../../../shared/services/user-state-service")
+const activeSubjectService = require("../../../shared/services/active-subject-service")
 const protectedBrandWords = require("../../config/protected_brand_words")
 const protectedBrandSuffixes = require("../../config/protected_brand_suffixes")
 
@@ -11,6 +13,9 @@ const BRAND_RULE_CONTENT = [
 ].join("\n\n")
 
 const BRAND_RISK_TIP = "该名称可能涉及品牌、商标或授权误导，请更换店名，或提交授权证明后再使用。"
+const IDENTITY_REQUIRED_MESSAGE = "创建店铺前，需要先完成个人 FC-ID 绑定。"
+const IDENTITY_BIND_URL = "/pages/register/register?redirect=%2FpkgBase%2Fpages%2Fmerchant_store_create%2Fmerchant_store_create"
+const PARTNER_ONBOARDING_FLOW_KEY = "partner_onboarding_flow_active"
 
 function triggerLightHaptic() {
   if (!wx || typeof wx.vibrateShort !== "function") return
@@ -26,6 +31,10 @@ function triggerLightHaptic() {
   }
 }
 
+function isPartnerOnboardingFlow() {
+  return wx.getStorageSync(PARTNER_ONBOARDING_FLOW_KEY) === true
+}
+
 Page({
   data: {
     typeList: merchantCloudService.MERCHANT_TYPE_OPTIONS,
@@ -35,6 +44,7 @@ Page({
     coverUploadStatus: "idle",
     logoPreviewUrl: "",
     logoUploadStatus: "idle",
+    activeEntity: null,
     form: {
       shopName: "",
       merchantType: merchantCloudService.MERCHANT_TYPE_OPTIONS[0],
@@ -42,6 +52,18 @@ Page({
       logoUrl: "",
       contact: ""
     }
+  },
+
+  onLoad() {
+    const activeSubject = activeSubjectService.readActiveSubject()
+    const activeEntity = activeSubjectService.isEntitySubject(activeSubject)
+      ? {
+          entId: activeSubject.entId || activeSubject.subjectId,
+          enterpriseName: activeSubject.subjectName
+        }
+      : null
+
+    this.setData({ activeEntity })
   },
 
   handleInput(e) {
@@ -218,6 +240,53 @@ Page({
     return String(value || "").trim().indexOf("cloud://") === 0
   },
 
+  getCurrentFcId() {
+    if (userStateService.isForceVisitorMode()) return ""
+
+    if (merchantCloudService && typeof merchantCloudService.getCurrentFcId === "function") {
+      return merchantCloudService.getCurrentFcId()
+    }
+
+    return String(wx.getStorageSync("fc_id") || "").trim()
+  },
+
+  showIdentityBindRequired(content = IDENTITY_REQUIRED_MESSAGE) {
+    const hasLocalFcId = !!String(wx.getStorageSync("fc_id") || "").trim()
+    const shouldEnterExisting = userStateService.isForceVisitorMode() && hasLocalFcId
+
+    wx.showModal({
+      title: "更多功能请先登录",
+      content: "",
+      showCancel: true,
+      cancelText: "稍后",
+      confirmText: "去登录",
+      success: res => {
+        if (!res.confirm) return
+
+        if (shouldEnterExisting) {
+          userStateService.clearForceVisitorMode()
+        }
+
+        wx.navigateTo({
+          url: shouldEnterExisting ? "/pages/register/register" : IDENTITY_BIND_URL,
+          fail: () => {
+            wx.redirectTo({
+              url: IDENTITY_BIND_URL
+            })
+          }
+        })
+      }
+    })
+  },
+
+  ensureFcIdBeforeCreate() {
+    const activeSubject = activeSubjectService.readActiveSubject()
+    if (activeSubjectService.isEntitySubject(activeSubject) || this.getCurrentFcId()) return true
+
+    this.showIdentityBindRequired()
+    return false
+  },
+
   handleShowRule() {
     wx.showModal({
       title: "店铺名称与 LOGO 规则",
@@ -249,6 +318,10 @@ Page({
 
   async handleCreateTap() {
     triggerLightHaptic()
+
+    if (!this.ensureFcIdBeforeCreate()) {
+      return
+    }
 
     if (!this.data.hasAgreedRule) {
       wx.showModal({
@@ -304,7 +377,23 @@ Page({
 
     wx.showLoading({ title: "创建中..." })
     try {
-      await merchantCloudService.createMerchantStore(this.data.form)
+      const result = await merchantCloudService.createMerchantStore(this.data.form)
+      if (result && (result.success === false || result.ok === false)) {
+        wx.hideLoading()
+        if (result.code === "MISSING_ENTITY_OPERATOR") {
+          wx.showModal({
+            title: "请重新选择经营主体",
+            content: result.message,
+            showCancel: false,
+            confirmText: "我知道了"
+          })
+          return
+        }
+
+        this.showIdentityBindRequired(result.message || IDENTITY_REQUIRED_MESSAGE)
+        return
+      }
+
       wx.hideLoading()
       wx.showToast({
         title: "店铺已创建",
@@ -333,7 +422,9 @@ Page({
     }
 
     wx.redirectTo({
-      url: "/pkgBase/pages/merchant_store_list/merchant_store_list"
+      url: isPartnerOnboardingFlow()
+        ? "/pkgBase/pages/merchant_store_list/merchant_store_list?from=partner_onboarding"
+        : "/pkgBase/pages/merchant_store_list/merchant_store_list"
     })
   }
 })

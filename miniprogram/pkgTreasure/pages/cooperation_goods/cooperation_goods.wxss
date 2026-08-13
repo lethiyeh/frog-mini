@@ -1,0 +1,161 @@
+page {
+  min-height: 100%;
+  background: #ffffff;
+}
+
+.page {
+  padding: 30rpx 32rpx calc(56rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.page-head {
+  margin-bottom: 24rpx;
+}
+
+.page-title {
+  color: #1E2732;
+  font-size: 42rpx;
+  line-height: 1.2;
+  font-weight: 900;
+}
+
+.goods-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30rpx 16rpx;
+}
+
+.goods-card {
+  min-width: 0;
+  overflow: hidden;
+  background: #ffffff;
+  transition: opacity .08s ease, transform .08s ease;
+}
+
+.goods-card--pressed {
+  opacity: .72;
+  transform: scale(.985);
+}
+
+.goods-card__image-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #F1F4F2;
+}
+
+.goods-card__image {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.goods-card__image-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #7B8580;
+  font-size: 22rpx;
+}
+
+.goods-card__body {
+  padding: 14rpx 4rpx 0;
+}
+
+.goods-card__name {
+  min-height: 68rpx;
+  color: #1E2732;
+  font-size: 28rpx;
+  line-height: 1.25;
+  font-weight: 800;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.goods-card__shop {
+  margin-top: 8rpx;
+  overflow: hidden;
+  color: #69746F;
+  font-size: 21rpx;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.goods-card__price-row {
+  width: 100%;
+  min-height: 50rpx;
+  margin-top: 10rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.goods-card__price {
+  color: #003C24;
+  font-size: 30rpx;
+  line-height: 1.2;
+  font-weight: 900;
+}
+
+.goods-card__recommend {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  color: #3F8F6B;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.goods-card__arrow {
+  font-size: 34rpx;
+  line-height: 1;
+}
+
+.goods-card__reward {
+  margin-top: 10rpx;
+  padding: 20rpx 16rpx;
+  border-left: 5rpx solid #E9A23B;
+  background: #FFF8DD;
+  color: #1E2732;
+  font-size: 28rpx;
+  line-height: 1.35;
+  font-weight: 900;
+  box-sizing: border-box;
+}
+
+.initial-state {
+  padding: 100rpx 24rpx;
+  color: #69746F;
+  font-size: 26rpx;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.load-more {
+  height: 88rpx;
+  margin-top: 42rpx;
+  border: 2rpx solid #B8C0BC;
+  background: #ffffff;
+  color: #1E2732;
+  font-size: 28rpx;
+  line-height: 88rpx;
+  font-weight: 800;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.load-more--pressed {
+  opacity: .62;
+}
+
+.load-more--end {
+  border-color: #E1E5E3;
+  color: #8A938F;
+  font-weight: 500;
+}

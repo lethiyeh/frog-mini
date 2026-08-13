@@ -1,4 +1,0 @@
-<view class="section-card {{extraClass}}">
-  <view class="section-title" wx:if="{{title}}">{{title}}</view>
-  <slot></slot>
-</view>

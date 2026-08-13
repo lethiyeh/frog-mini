@@ -1,0 +1,99 @@
+<view class="page">
+  <view class="summary-row">
+    <view class="summary-item">
+      <view class="summary-value">{{totalCount}}</view>
+      <view class="summary-label">全部商品</view>
+    </view>
+    <view class="summary-item">
+      <view class="summary-value">{{activeCount}}</view>
+      <view class="summary-label">已有推荐官</view>
+    </view>
+    <view class="summary-item">
+      <view class="summary-value">{{pendingGoodsCount}}</view>
+      <view class="summary-label">存在待审批</view>
+    </view>
+  </view>
+
+  <view class="search-box">
+    <input
+      class="search-input"
+      value="{{keyword}}"
+      placeholder="搜索商品名称"
+      placeholder-class="search-placeholder"
+      bindinput="handleKeywordInput"
+    />
+  </view>
+
+  <view class="filter-row">
+    <view
+      wx:for="{{filters}}"
+      wx:key="key"
+      class="filter-item {{activeFilter === item.key ? 'filter-item--active' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="handleFilterTap"
+      hover-class="filter-item--pressed"
+    >{{item.label}}</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-card">
+    <view class="state-title">正在读取商品目录</view>
+  </view>
+
+  <view wx:elif="{{!visibleGoodsList.length}}" class="state-card">
+    <view class="state-title">暂无符合条件的商品</view>
+    <view class="state-desc">企业发布的真实商品会显示在这里。</view>
+  </view>
+
+  <view wx:else class="goods-list">
+    <view class="goods-card" wx:for="{{visibleGoodsList}}" wx:key="id">
+      <view
+        class="goods-main"
+        data-id="{{item.id}}"
+        bindtap="handleGoodsTap"
+        hover-class="goods-main--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="goods-cover">
+          <image wx:if="{{item.coverUrl}}" class="goods-cover__image" src="{{item.coverUrl}}" mode="aspectFill" />
+          <view wx:else class="goods-cover__fallback">商</view>
+        </view>
+        <view class="goods-info">
+          <view class="goods-name">{{item.name}}</view>
+          <view class="goods-meta">
+            <text>{{item.statusText}}</text>
+            <text>推荐官 {{item.referrerCount}} 人</text>
+          </view>
+          <view wx:if="{{item.pendingCount}}" class="pending-link" catchtap="handlePendingTap">
+            {{item.pendingCount}} 项待审批
+          </view>
+        </view>
+        <view class="expand-arrow {{item.expanded ? 'expand-arrow--open' : ''}}"></view>
+      </view>
+
+      <view wx:if="{{item.expanded}}" class="referrer-panel">
+        <view class="referrer-panel__title">本商品推荐官</view>
+        <view wx:if="{{!item.referrers.length}}" class="referrer-empty">暂时还没有已通过的推荐官</view>
+        <block wx:else>
+          <view
+            class="referrer-row"
+            wx:for="{{item.referrers}}"
+            wx:for-item="referrer"
+            wx:key="id"
+            data-id="{{referrer.id}}"
+            bindtap="handleReferrerTap"
+            hover-class="referrer-row--pressed"
+          >
+            <view class="referrer-avatar">
+              <image wx:if="{{referrer.avatarUrl}}" class="referrer-avatar__image" src="{{referrer.avatarUrl}}" mode="aspectFill" />
+              <text wx:else>{{referrer.avatarText}}</text>
+            </view>
+            <view class="referrer-name">{{referrer.name}}</view>
+            <view class="opc-badge">OPC</view>
+            <view class="row-arrow"></view>
+          </view>
+        </block>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,156 @@
+<view class="profile-settings-page" catchtap="stopTap">
+  <view class="profile-settings-nav" style="height: {{navBarHeight}}px;">
+    <view
+      class="profile-settings-close"
+      style="top: {{navMenuTop}}px; width: {{navMenuHeight}}px; height: {{navMenuHeight}}px;"
+      bindtap="handleCloseTap"
+      hover-class="profile-settings-close--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      <view class="profile-settings-close__line profile-settings-close__line--one"></view>
+      <view class="profile-settings-close__line profile-settings-close__line--two"></view>
+    </view>
+    <view class="profile-settings-title" style="top: {{navMenuTop}}px; height: {{navMenuHeight}}px;">
+      {{mode === 'partner' ? '企业功能选择' : '个人功能'}}
+    </view>
+  </view>
+
+  <scroll-view scroll-y class="profile-settings-scroll">
+    <view class="profile-settings-content">
+      <block wx:if="{{mode === 'partner'}}">
+        <view class="profile-settings-section-title profile-settings-section-title--banded">交易</view>
+        <view class="profile-settings-list">
+          <view class="profile-settings-row" data-action="partnerPublishGoods" bindtap="handleActionTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+            <image class="profile-settings-row__icon" src="/images/merchant-menu/publish-product.svg" mode="aspectFit" />
+            <text class="profile-settings-row__text">发布商品</text>
+            <view class="profile-settings-row__arrow"></view>
+          </view>
+          <view class="profile-settings-row" data-action="partnerGoods" bindtap="handleActionTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+            <image class="profile-settings-row__icon" src="/images/merchant-menu/manage-products.svg" mode="aspectFit" />
+            <text class="profile-settings-row__text">商品管理</text>
+            <view class="profile-settings-row__arrow"></view>
+          </view>
+          <view class="profile-settings-row" data-action="partnerOrders" bindtap="handleActionTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+            <image class="profile-settings-row__icon" src="/images/merchant-menu/view-orders.svg" mode="aspectFit" />
+            <text class="profile-settings-row__text">查看订单</text>
+            <view class="profile-settings-row__arrow"></view>
+          </view>
+        </view>
+
+        <view class="profile-settings-section-title profile-settings-section-title--spaced profile-settings-section-title--banded">经营</view>
+        <view class="profile-settings-list">
+          <view class="profile-settings-row" data-action="partnerMembers" bindtap="handleActionTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+            <image class="profile-settings-row__icon" src="/images/merchant-menu/customer-management.svg" mode="aspectFit" />
+            <text class="profile-settings-row__text">客户管理</text>
+            <view wx:if="{{hasCustomerManagementTodo}}" class="profile-settings-row__notice-dot profile-settings-row__notice-dot--trailing"></view>
+            <view class="profile-settings-row__arrow"></view>
+          </view>
+          <view class="profile-settings-row" data-action="partnerIncome" bindtap="handleActionTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+            <image class="profile-settings-row__icon" src="/images/merchant-menu/income-assets.svg" mode="aspectFit" />
+            <text class="profile-settings-row__text">收入资产</text>
+            <view class="profile-settings-row__arrow"></view>
+          </view>
+        </view>
+
+        <view class="profile-settings-section-title profile-settings-section-title--spaced profile-settings-section-title--banded">合作</view>
+        <view class="profile-settings-list">
+          <view wx:if="{{relationshipInviteVisible}}" class="profile-settings-row" data-action="invite" bindtap="handleActionTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+            <image class="profile-settings-row__icon" src="/images/merchant-menu/business-cooperation.svg" mode="aspectFit" />
+            <text class="profile-settings-row__text">邀请加入</text>
+            <view class="profile-settings-row__arrow"></view>
+          </view>
+          <view class="profile-settings-row" data-action="partnerGuide" bindtap="handleActionTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+            <image class="profile-settings-row__icon" src="/images/merchant-menu/commercial-cooperation.svg" mode="aspectFit" />
+            <text class="profile-settings-row__text">商务合作</text>
+            <view class="profile-settings-row__arrow"></view>
+          </view>
+        </view>
+
+        <view class="profile-settings-section-title profile-settings-section-title--spaced profile-settings-section-title--banded">设置</view>
+        <view class="profile-settings-list">
+          <view class="profile-settings-row" data-action="partnerStores" bindtap="handleActionTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+            <image class="profile-settings-row__icon" src="/images/merchant-menu/basic-settings.svg" mode="aspectFit" />
+            <text class="profile-settings-row__text">基础设置</text>
+            <view class="profile-settings-row__arrow"></view>
+          </view>
+        </view>
+
+        <view class="profile-settings-section-title profile-settings-section-title--spaced profile-settings-section-title--banded">其他</view>
+        <view class="profile-settings-list">
+          <view wx:if="{{showIdentitySwitch}}" class="profile-settings-row" bindtap="handleIdentitySwitchTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+            <image class="profile-settings-row__icon" src="/images/merchant-menu/switch-identity.svg" mode="aspectFit" />
+            <text class="profile-settings-row__text">{{identitySwitchLabel}}</text>
+            <view class="profile-settings-row__arrow"></view>
+          </view>
+          <view class="profile-settings-row" data-action="partnerPreviewHome" bindtap="handleActionTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+            <image class="profile-settings-row__icon" src="/images/merchant-menu/preview-home.svg" mode="aspectFit" />
+            <text class="profile-settings-row__text">预览主页</text>
+            <view class="profile-settings-row__arrow"></view>
+          </view>
+        </view>
+      </block>
+
+      <block wx:else>
+        <view class="profile-settings-section-title profile-settings-section-title--banded">交易</view>
+        <view class="profile-settings-list">
+          <view class="profile-settings-row" data-action="personalOrders" bindtap="handleActionTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+            <image class="profile-settings-row__icon" src="/images/merchant-menu/product-order.svg" mode="aspectFit" />
+            <text class="profile-settings-row__text">商品订单</text>
+            <view class="profile-settings-row__arrow"></view>
+          </view>
+          <view class="profile-settings-row" data-action="personalActivityOrders" bindtap="handleActionTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+            <image class="profile-settings-row__icon" src="/images/merchant-menu/activity-order.svg" mode="aspectFit" />
+            <text class="profile-settings-row__text">活动订单</text>
+            <view class="profile-settings-row__arrow"></view>
+          </view>
+          <view class="profile-settings-row" data-action="personalVault" bindtap="handleActionTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+            <image class="profile-settings-row__icon" src="/images/merchant-menu/income-assets.svg" mode="aspectFit" />
+            <text class="profile-settings-row__text">收入资产</text>
+            <view class="profile-settings-row__arrow"></view>
+          </view>
+        </view>
+
+        <view class="profile-settings-section-title profile-settings-section-title--spaced profile-settings-section-title--banded">合作</view>
+        <view class="profile-settings-list">
+          <view class="profile-settings-row" data-action="invite" bindtap="handleActionTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+            <image class="profile-settings-row__icon" src="/images/merchant-menu/business-cooperation.svg" mode="aspectFit" />
+            <text class="profile-settings-row__text">邀请加入</text>
+            <view class="profile-settings-row__arrow"></view>
+          </view>
+        </view>
+
+        <view class="profile-settings-section-title profile-settings-section-title--spaced profile-settings-section-title--banded">设置</view>
+        <view class="profile-settings-list">
+          <view class="profile-settings-row" data-action="accountSecurity" bindtap="handleActionTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+            <image class="profile-settings-row__icon" src="/images/merchant-menu/account-security.svg" mode="aspectFit" />
+            <text class="profile-settings-row__text">基础设置</text>
+            <view class="profile-settings-row__arrow"></view>
+          </view>
+        </view>
+
+        <view class="profile-settings-section-title profile-settings-section-title--spaced profile-settings-section-title--banded">其他</view>
+        <view class="profile-settings-list">
+          <view wx:if="{{showIdentitySwitch}}" class="profile-settings-row" bindtap="handleIdentitySwitchTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+            <image class="profile-settings-row__icon" src="/images/merchant-menu/switch-identity.svg" mode="aspectFit" />
+            <text class="profile-settings-row__text">{{identitySwitchLabel}}</text>
+            <view class="profile-settings-row__arrow"></view>
+          </view>
+          <view class="profile-settings-row" data-action="personalPreviewHome" bindtap="handleActionTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+            <image class="profile-settings-row__icon" src="/images/merchant-menu/preview-home.svg" mode="aspectFit" />
+            <text class="profile-settings-row__text">预览主页</text>
+            <view class="profile-settings-row__arrow"></view>
+          </view>
+        </view>
+      </block>
+
+      <view class="profile-settings-list profile-settings-list--logout">
+        <view class="profile-settings-row profile-settings-row--danger" bindtap="handleLogoutTap" hover-class="profile-settings-row--pressed" hover-start-time="0" hover-stay-time="100">
+          <image class="profile-settings-row__icon" src="/images/merchant-menu/logout.svg" mode="aspectFit" />
+          <text class="profile-settings-row__text">退出登录</text>
+          <view class="profile-settings-row__arrow"></view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

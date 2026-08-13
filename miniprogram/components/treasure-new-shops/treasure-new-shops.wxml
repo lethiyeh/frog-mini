@@ -1,10 +1,8 @@
 <view class="new-shops-module">
   <view class="section-head">
     <view>
-      <view class="section-tag">会员店</view>
-      <view class="section-title">新入驻的会员店</view>
+      <view class="section-title">新加入的合作伙伴</view>
     </view>
-    <view class="section-more">左右滑动看看</view>
   </view>
 
   <scroll-view class="horizontal-scroll" scroll-x show-scrollbar="{{false}}">
@@ -33,16 +31,6 @@
           <view class="new-card-body">
             <view class="new-card-title">{{item.name}}</view>
             <view class="new-card-desc">{{item.intro}}</view>
-
-            <view class="new-card-meta">
-              <text class="new-card-time">{{item.time}}</text>
-              <text class="new-card-clue">{{item.clue}}</text>
-            </view>
-
-            <view class="new-card-bottom">
-              <text class="new-card-hint">先进去看看</text>
-              <text class="new-card-btn">进入</text>
-            </view>
           </view>
         </view>
       </block>

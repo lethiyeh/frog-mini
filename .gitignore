@@ -14,6 +14,20 @@ $RECYCLE.BIN/
 node_modules/
 miniprogram_npm/
 **/node_modules/
+admin-web/dist/
+
+# Local environment variables and credentials
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Local editor / CloudBase state
+.vscode/
+.cloudbase/
+
+# Generated deployment and review artifacts
+outputs/
 
 # WeChat Mini Program local/private config
 project.private.config.json

@@ -1,6 +1,10 @@
 const db = wx.cloud.database()
 const GOODS_COLLECTION = "fc_goods"
 const MERCHANT_COLLECTION = "fc_merchants"
+const TREASURE_SNAPSHOT_KEY = "treasure_home_snapshot_v1"
+const TREASURE_SNAPSHOT_TTL = 10 * 60 * 1000
+const TREASURE_PENDING_SCAN_SEARCH_KEY = "treasure_pending_scan_search_v1"
+const informationCenterService = require("../../shared/services/information-center-service")
 
 const {
   featuredShops,
@@ -25,25 +29,194 @@ function triggerLightHaptic() {
   }
 }
 
+const channelCards = [
+  {
+    code: "tasty_find",
+    mark: "吃",
+    title: "好吃的",
+    desc: "认真推荐的味道",
+    keyword: "好吃的",
+    color: "#F8C9A8"
+  },
+  {
+    code: "fun_find",
+    mark: "玩",
+    title: "好玩的",
+    desc: "适合约人一起试",
+    keyword: "好玩的",
+    color: "#F3D36B"
+  },
+  {
+    code: "beauty_find",
+    mark: "看",
+    title: "好看的",
+    desc: "先被吸引再挑",
+    keyword: "好看的",
+    color: "#F7D7DA"
+  },
+  {
+    code: "useful_find",
+    mark: "用",
+    title: "好用的",
+    desc: "真实使用才算数",
+    keyword: "好用的",
+    color: "#C9E38A"
+  },
+  {
+    code: "care_find",
+    mark: "养",
+    title: "好养的",
+    desc: "照顾小家伙们",
+    keyword: "好养的",
+    color: "#A8D5C2"
+  },
+  {
+    code: "study_find",
+    mark: "学",
+    title: "好学的",
+    desc: "越看越想学",
+    keyword: "好学的",
+    color: "#CFE7F7"
+  },
+  {
+    code: "active_find",
+    mark: "动",
+    title: "好动的",
+    desc: "身体和心情动起来",
+    keyword: "好动的",
+    color: "#8FC9F0"
+  },
+  {
+    code: "coin_exchange",
+    mark: "兑",
+    title: "金币兑换处",
+    desc: "把金币换成一点惊喜",
+    keyword: "金币兑换处",
+    color: "#D8C8EA"
+  }
+]
+
 Page({
   data: {
+    treasureNavHeaderStyle: "height: 70px;",
+    treasureMessageCapsuleStyle: "top: 30px; left: 8px; width: 87px; height: 32px;",
+    hasInformationSignal: false,
     featuredShops,
+    channelCards,
     newShops: [],
     newGoods: [],
     allGoods: [],
     searchKeyword: "",
+    isSearchPanelOpen: false,
+    searchInputFocus: false,
     isSearchMode: false,
+    searchLayoutMode: "list",
     searchResults: []
   },
+  hasLoadedTreasureData: false,
+  refreshingTreasureData: null,
 
   onLoad() {
+    this.initTreasureNavigationLayout()
     this.syncCustomTabBar()
+    this.restoreTreasureSnapshot()
     this.refreshTreasureData()
+  },
+
+  onResize() {
+    this.initTreasureNavigationLayout()
+  },
+
+  initTreasureNavigationLayout() {
+    let statusBarHeight = 24
+    let menuTop = 30
+    let menuHeight = 32
+    let menuWidth = 87
+    let menuRightGap = 8
+    let navHeight = 70
+
+    try {
+      const systemInfo = wx.getSystemInfoSync ? wx.getSystemInfoSync() : {}
+      const windowWidth = Number(systemInfo.windowWidth || 375)
+      statusBarHeight = Number(systemInfo.statusBarHeight || statusBarHeight)
+      if (wx.getMenuButtonBoundingClientRect) {
+        const menuRect = wx.getMenuButtonBoundingClientRect()
+        if (menuRect && menuRect.top && menuRect.height) {
+          menuTop = Number(menuRect.top)
+          menuHeight = Number(menuRect.height)
+          menuWidth = Number(menuRect.width || menuWidth)
+          menuRightGap = Math.max(8, windowWidth - Number(menuRect.right || windowWidth - 8))
+          navHeight = Number(menuRect.bottom) + 8
+        } else {
+          menuTop = statusBarHeight + 6
+          navHeight = menuTop + menuHeight + 8
+        }
+      }
+    } catch (error) {
+      menuTop = statusBarHeight + 6
+      navHeight = menuTop + menuHeight + 8
+    }
+
+    this.setData({
+      treasureNavHeaderStyle: `height: ${navHeight}px;`,
+      treasureMessageCapsuleStyle: `top: ${menuTop}px; left: ${menuRightGap}px; width: ${menuWidth}px; height: ${menuHeight}px;`
+    })
   },
 
   onShow() {
     this.syncCustomTabBar()
+    this.refreshInformationSignal()
+    this.consumePendingScanSearch()
+    if (this.hasLoadedTreasureData || this.refreshingTreasureData) return
     this.refreshTreasureData()
+  },
+
+  openInformationCenter() {
+    informationCenterService.openCenter()
+  },
+
+  openTreasureSearch() {
+    triggerLightHaptic()
+    if (this.data.isSearchPanelOpen) {
+      this.closeTreasureSearch(false)
+      return
+    }
+    this.setData({
+      isSearchPanelOpen: true,
+      searchInputFocus: false
+    }, () => {
+      setTimeout(() => this.setData({ searchInputFocus: true }), 60)
+    })
+  },
+
+  closeTreasureSearch(shouldHaptic = true) {
+    if (shouldHaptic) triggerLightHaptic()
+    this.setData({
+      searchKeyword: "",
+      isSearchPanelOpen: false,
+      searchInputFocus: false,
+      isSearchMode: false,
+      searchResults: []
+    })
+  },
+
+  async refreshInformationSignal() {
+    const snapshot = await informationCenterService.loadSnapshot()
+    this.setData({ hasInformationSignal: !!snapshot.hasSignal })
+  },
+
+  consumePendingScanSearch() {
+    let keyword = ""
+    try {
+      keyword = this.normalizeText(wx.getStorageSync(TREASURE_PENDING_SCAN_SEARCH_KEY))
+      if (keyword) wx.removeStorageSync(TREASURE_PENDING_SCAN_SEARCH_KEY)
+    } catch (error) {
+      keyword = ""
+    }
+
+    if (!keyword) return
+    this.applySearch(keyword)
+    wx.showToast({ title: "已按扫码内容搜索", icon: "none" })
   },
 
   syncCustomTabBar() {
@@ -53,12 +226,43 @@ Page({
     if (!tabBar || typeof tabBar.setTabState !== "function") return
 
     tabBar.setTabState({
-      selected: 0,
+      selected: 1,
       theme: "light"
     })
   },
 
   noop() {},
+
+  restoreTreasureSnapshot() {
+    try {
+      const snapshot = wx.getStorageSync(TREASURE_SNAPSHOT_KEY)
+      const updatedAt = Number(snapshot && snapshot.updatedAt)
+      if (!updatedAt || Date.now() - updatedAt > TREASURE_SNAPSHOT_TTL) return
+
+      const newShops = Array.isArray(snapshot.newShops) ? snapshot.newShops : []
+      const newGoods = Array.isArray(snapshot.newGoods) ? snapshot.newGoods : []
+      if (!newShops.length && !newGoods.length) return
+
+      this.setData({
+        newShops,
+        newGoods
+      })
+    } catch (error) {
+      console.warn("恢复宝藏页快照失败：", error)
+    }
+  },
+
+  saveTreasureSnapshot(newShops, newGoods) {
+    try {
+      wx.setStorageSync(TREASURE_SNAPSHOT_KEY, {
+        updatedAt: Date.now(),
+        newShops: Array.isArray(newShops) ? newShops : [],
+        newGoods: Array.isArray(newGoods) ? newGoods : []
+      })
+    } catch (error) {
+      console.warn("保存宝藏页快照失败：", error)
+    }
+  },
 
   normalizeText(value) {
     return String(value || "").trim()
@@ -133,6 +337,7 @@ Page({
       shopName: String(item.shop_name || item.shopName || "会员店").trim(),
       title: String(item.title || "未命名商品").trim(),
       intro: String(item.intro || "").trim(),
+      traceIntro: String(item.trace_intro || item.traceIntro || item.origin_intro || item.originIntro || item.intro || "").trim(),
       price: String(item.price || "0").trim(),
       visibility: String(item.visibility || "public").trim(),
       status: String(item.status || "").trim(),
@@ -140,6 +345,7 @@ Page({
       todayRecommend: this.normalizeNumber(item.todayRecommend || item.today_recommend || 0),
       totalRecommend: this.normalizeNumber(item.totalRecommend || item.total_recommend || 0),
       recommendValue: this.normalizeNumber(item.recommend_value || item.recommendValue || 0),
+      bonusAmount: this.normalizeNumber(item.bonus_amount || item.bonusAmount || 0),
       trustStatus: String(item.trust_status || item.trustStatus || "").trim(),
       trustSummary: String(item.trust_summary || item.trustSummary || "").trim(),
       tags: item.tags || item.tagList || [],
@@ -150,6 +356,9 @@ Page({
       source: String(item.source || item.recordSource || item.record_source || "").trim(),
       activityId: String(item.activityId || item.activity_id || "").trim(),
       activityProductCode: String(item.activityProductCode || item.activity_product_code || "").trim(),
+      imageUrls: Array.isArray(item.image_urls)
+        ? item.image_urls.filter(Boolean)
+        : (Array.isArray(item.imageUrls) ? item.imageUrls.filter(Boolean) : []),
       uniqueReviewUserCount: this.normalizeNumber(item.unique_review_user_count || item.uniqueReviewUserCount || 0),
       reviewSampleStatus: String(item.review_sample_status || item.reviewSampleStatus || "").trim(),
       recommendCount: this.normalizeNumber(item.recommend_count || item.recommendCount || 0),
@@ -182,16 +391,43 @@ Page({
   },
 
   async refreshTreasureData() {
+    if (this.refreshingTreasureData) return this.refreshingTreasureData
+
+    this.refreshingTreasureData = (async () => {
+      try {
+        return await this.doRefreshTreasureData()
+      } finally {
+        this.hasLoadedTreasureData = true
+        this.refreshingTreasureData = null
+      }
+    })()
+
+    return this.refreshingTreasureData
+  },
+
+  async doRefreshTreasureData() {
     try {
-      const cloudGoodsList = await this.fetchCloudGoodsList()
+      const [cloudGoodsList, cloudShops] = await Promise.all([
+        this.fetchCloudGoodsList(),
+        this.fetchCloudNewShops()
+      ])
       const goodsList = cloudGoodsList
         .map(item => this.normalizeGoodsItem(item))
         .filter(Boolean)
         .filter(isOnlineMemberStoreGoods)
+      const newShops = cloudShops
+        .map(item => this.normalizeMerchantShop(item))
+        .filter(Boolean)
+        .slice(0, 8)
+      const visibleShops = newShops.length ? newShops : mockNewShops
+      const newGoods = this.buildNewGoods(goodsList)
 
-      await this.loadFreshShops()
-      this.loadNewGoods(goodsList)
-      this.setData({ allGoods: goodsList })
+      this.setData({
+        allGoods: goodsList,
+        newShops: visibleShops,
+        newGoods
+      })
+      this.saveTreasureSnapshot(visibleShops, newGoods)
       if (this.data.isSearchMode) {
         this.applySearch(this.data.searchKeyword)
       }
@@ -245,6 +481,9 @@ Page({
   async fetchCloudNewShops() {
     try {
       const res = await db.collection(MERCHANT_COLLECTION)
+        .where({
+          merchant_status: "active"
+        })
         .orderBy("created_at", "desc")
         .limit(12)
         .get()
@@ -269,15 +508,17 @@ Page({
 
   getGoodsImage(item) {
     return (
+      (Array.isArray(item.imageUrls) ? item.imageUrls[0] : "") ||
+      (Array.isArray(item.image_urls) ? item.image_urls[0] : "") ||
       item.goodsImages?.squareCover ||
       item.goodsImages?.cover ||
       item.goodsImages?.freshCover ||
       item.goodsImages?.featuredCover ||
-      "https://dummyimage.com/800x800/58cc02/ffffff&text=NEW+GOODS"
+      "https://dummyimage.com/800x800/1FAD83/ffffff&text=NEW+GOODS"
     )
   },
 
-  loadNewGoods(goodsList) {
+  buildNewGoods(goodsList) {
     const now = Date.now()
     const limitMs = 24 * 60 * 60 * 1000
 
@@ -297,7 +538,7 @@ Page({
         return {
           id: item.id || "",
           name: item.title || "未命名商品",
-          intro: item.intro || "刚刚上线的新商品，先看看适不适合下第一单。",
+          intro: item.traceIntro || "刚刚上线的新商品，先看看适不适合下第一单。",
           badge: "新品上线",
           price: item.price || "0",
           shopName: item.shopName || "会员店",
@@ -310,23 +551,22 @@ Page({
         }
       })
 
+    return newGoods
+  },
+
+  loadNewGoods(goodsList) {
     this.setData({
-      newGoods
+      newGoods: this.buildNewGoods(goodsList)
     })
   },
 
   buildSearchResultItem(item) {
-    const merged = this.mergeRecommendStats(item)
-
     return {
       id: item.id || "",
       name: item.title || "未命名商品",
-      intro: item.intro || item.category || "这件宝藏还没有补充介绍。",
-      badge: merged.trustStatusLabel || "会员店宝藏",
+      intro: item.traceIntro || item.category || "这件宝藏还没有补充溯源。",
       price: item.price || "0",
       shopName: item.shopName || item.merchantName || "会员店",
-      time: item.category || "线上商品",
-      clue: merged.todayRecommend > 0 ? `今天 ${merged.todayRecommend} 条推荐` : "进入详情",
       image: this.getGoodsImage(item)
     }
   },
@@ -349,6 +589,8 @@ Page({
 
     this.setData({
       searchKeyword: safeKeyword,
+      isSearchPanelOpen: true,
+      searchInputFocus: false,
       isSearchMode: true,
       searchResults
     })
@@ -377,6 +619,12 @@ Page({
     this.applySearch(keyword)
   },
 
+  handleSearchButtonTap() {
+    triggerLightHaptic()
+    if (wx && typeof wx.hideKeyboard === "function") wx.hideKeyboard()
+    this.applySearch(this.data.searchKeyword)
+  },
+
   handleSearchInput(e) {
     const detail = (e && e.detail) || {}
     const keyword = detail.keyword || ""
@@ -391,6 +639,13 @@ Page({
 
   handleClearSearch() {
     this.applySearch("")
+  },
+
+  toggleSearchLayout() {
+    triggerLightHaptic()
+    this.setData({
+      searchLayoutMode: this.data.searchLayoutMode === "grid" ? "list" : "grid"
+    })
   },
 
   handleEndRefresh() {
@@ -422,11 +677,30 @@ Page({
   },
 
   openFeatured(e) {
-    const title = (e.detail && e.detail.title) || e.currentTarget.dataset.title || "平台精选"
+    triggerLightHaptic()
+
+    const title = this.normalizeText(e.detail && e.detail.title) || "展示位整理中"
     wx.showToast({
       title,
       icon: "none"
     })
+  },
+
+  openChannel(e) {
+    triggerLightHaptic()
+
+    const dataset = (e.currentTarget && e.currentTarget.dataset) || {}
+    const keyword = this.normalizeText(dataset.keyword || dataset.title)
+
+    if (!keyword) {
+      wx.showToast({
+        title: "频道整理中",
+        icon: "none"
+      })
+      return
+    }
+
+    this.applySearch(keyword)
   },
 
   openNewShop(e) {
@@ -475,7 +749,24 @@ Page({
     })
   },
 
+  openCooperationGoods() {
+    triggerLightHaptic()
+    wx.navigateTo({
+      url: "/pkgTreasure/pages/cooperation_goods/cooperation_goods"
+    })
+  },
+
   openSearchResult(e) {
-    this.openNewGoods(e)
+    const dataset = (e && e.currentTarget && e.currentTarget.dataset) || {}
+    const id = this.normalizeText(dataset.id)
+
+    if (!id) {
+      wx.showToast({ title: "商品信息暂不完整", icon: "none" })
+      return
+    }
+
+    wx.navigateTo({
+      url: "/pages/product/product?id=" + encodeURIComponent(id)
+    })
   }
 })

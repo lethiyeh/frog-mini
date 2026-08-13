@@ -1,0 +1,29 @@
+<view class="goods-message-page">
+  <view class="message-list">
+    <view
+      wx:for="{{channels}}"
+      wx:key="key"
+      class="message-row"
+      data-key="{{item.key}}"
+      bindtap="openChannel"
+      hover-class="message-row--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      <view class="message-row__icon-wrap message-row__icon-wrap--{{item.key}}">
+        <image class="message-row__icon" src="{{item.icon}}" mode="aspectFit" />
+      </view>
+      <view class="message-row__main">
+        <view class="message-row__title-line">
+          <view class="message-row__title">{{item.name}}</view>
+          <view wx:if="{{item.latestTime}}" class="message-row__time">{{item.latestTime}}</view>
+        </view>
+        <view class="message-row__summary">{{item.summary}}</view>
+      </view>
+      <view wx:if="{{item.unreadCount}}" class="message-row__count">
+        {{item.unreadCount > 99 ? '99+' : item.unreadCount}}
+      </view>
+      <view wx:else class="message-row__arrow"></view>
+    </view>
+  </view>
+</view>

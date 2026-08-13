@@ -1,9 +1,8 @@
 {
-  "navigationStyle": "custom",
   "usingComponents": {
-    "fc-header": "/components/fc-header/fc-header",
     "section-head": "/components/section-head/section-head",
     "content-card": "/components/content-card/content-card",
     "rank-list-card": "/components/rank-list-card/rank-list-card"
-  }
+  },
+  "navigationBarTitleText": "???"
 }

@@ -1,12 +1,7 @@
 <view class="page">
-  <fc-header
-    title="{{isMerchantView ? '订单详情（商户）' : '订单详情'}}"
-    mode="detail"
-    showBack="{{true}}"
-    background="transparent"
-  />
 
-  <scroll-view scroll-y class="page-scroll">
+
+  <scroll-view scroll-y show-scrollbar="{{false}}" class="page-scroll">
     <view class="page-body">
       <view class="status-card">
         <view class="status-mark">ORDER STATUS</view>
@@ -14,7 +9,13 @@
         <view class="status-desc">{{statusDesc}}</view>
       </view>
 
-      <view class="order-card">
+      <view
+        class="order-card order-card--clickable"
+        bindtap="openProductDetail"
+        hover-class="order-card--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
         <view class="section-title">订单信息</view>
 
         <view class="goods-row">
@@ -51,6 +52,41 @@
         </view>
 
         <view class="info-row">
+          <view class="info-label">所选规格</view>
+          <view class="info-value">{{specLabel}}</view>
+        </view>
+
+        <view wx:if="{{specNote}}" class="info-row">
+          <view class="info-label">补充说明</view>
+          <view class="info-value">{{specNote}}</view>
+        </view>
+
+        <view class="info-row">
+          <view class="info-label">成交单价</view>
+          <view class="info-value">{{unitPriceText}}</view>
+        </view>
+
+        <view class="info-row">
+          <view class="info-label">购买数量</view>
+          <view class="info-value">{{quantityText}}</view>
+        </view>
+
+        <view class="info-row">
+          <view class="info-label">订单金额</view>
+          <view class="info-value">{{price}}</view>
+        </view>
+
+        <view wx:if="{{weightText}}" class="info-row">
+          <view class="info-label">单件重量</view>
+          <view class="info-value">{{weightText}}</view>
+        </view>
+
+        <view wx:if="{{purchaseLimitText}}" class="info-row">
+          <view class="info-label">限购规则</view>
+          <view class="info-value">{{purchaseLimitText}}</view>
+        </view>
+
+        <view class="info-row">
           <view class="info-label">创建时间</view>
           <view class="info-value">{{timeText}}</view>
         </view>
@@ -63,28 +99,63 @@
 
       <view wx:if="{{!isMerchantView}}" class="action-card">
         <view class="section-title">订单动作</view>
+        <view class="action-list action-list--contact">
+          <view class="action-btn action-btn--contact" bindtap="openOrderConversation" hover-class="action-btn--pressed" hover-start-time="0" hover-stay-time="100">
+            联系商家
+          </view>
+        </view>
+        <view wx:if="{{canRequestRefund || isRefunding || isRefunded}}" class="refund-tip">
+          当前为测试阶段，退款需人工处理。
+        </view>
 
         <view wx:if="{{orderType === 'physical'}}" class="action-list">
-          <view wx:if="{{statusKey === 'to_ship'}}" class="action-btn" bindtap="handleCheckLogistics">
+          <view wx:if="{{canCancelOrder}}" class="action-btn action-btn--ghost" bindtap="handleCancelOrder" hover-class="action-btn--pressed" hover-start-time="0" hover-stay-time="100">
+            取消订单
+          </view>
+
+          <view wx:if="{{canRequestRefund}}" class="action-btn action-btn--refund" bindtap="handleRequestRefund" hover-class="action-btn--pressed" hover-start-time="0" hover-stay-time="100">
+            申请退款
+          </view>
+
+          <view wx:if="{{isRefunding}}" class="action-btn action-btn--ghost" bindtap="handleAftersale" hover-class="action-btn--pressed" hover-start-time="0" hover-stay-time="100">
+            查看进度
+          </view>
+
+          <view wx:if="{{isRefunded}}" class="action-btn action-btn--disabled">
+            已退款
+          </view>
+
+          <view wx:if="{{statusKey === 'to_ship' && !canRequestRefund}}" class="action-btn" bindtap="handleCheckLogistics" hover-class="action-btn--pressed" hover-start-time="0" hover-stay-time="100">
             查看物流
           </view>
 
-          <view wx:if="{{statusKey === 'to_receive'}}" class="action-btn" bindtap="handleConfirmReceive">
+          <view wx:if="{{statusKey === 'to_receive'}}" class="action-btn" bindtap="handleConfirmReceive" hover-class="action-btn--pressed" hover-start-time="0" hover-stay-time="100">
             确认收货
           </view>
 
-          <view wx:if="{{statusKey === 'done'}}" class="action-btn" bindtap="handleEvaluate">
-            {{reviewCompleted ? '查看 / 修改评价' : '去评价推荐'}}
+          <view wx:if="{{canShowReviewAction}}" class="action-btn" bindtap="handleEvaluate" hover-class="action-btn--pressed" hover-start-time="0" hover-stay-time="100">
+            {{reviewActionText}}
           </view>
 
-          <view class="action-btn action-btn--ghost" bindtap="handleAftersale">
+          <view wx:if="{{statusKey !== 'canceled' && !isRefunding && !isRefunded}}" class="action-btn action-btn--ghost" bindtap="handleAftersale" hover-class="action-btn--pressed" hover-start-time="0" hover-stay-time="100">
             申请售后
           </view>
         </view>
 
         <view wx:if="{{orderType === 'verify'}}" class="action-list">
-          <view class="action-btn" bindtap="handleShowVerify">查看核销凭证</view>
-          <view class="action-btn action-btn--ghost" bindtap="handleRuleTap">使用规则</view>
+          <view wx:if="{{canRequestRefund}}" class="action-btn action-btn--refund" bindtap="handleRequestRefund" hover-class="action-btn--pressed" hover-start-time="0" hover-stay-time="100">
+            申请退款
+          </view>
+          <view wx:if="{{isRefunding}}" class="action-btn action-btn--ghost" bindtap="handleAftersale" hover-class="action-btn--pressed" hover-start-time="0" hover-stay-time="100">
+            查看进度
+          </view>
+          <view wx:if="{{isRefunded}}" class="action-btn action-btn--disabled">
+            已退款
+          </view>
+          <view wx:if="{{!isRefunding && !isRefunded}}" class="action-btn" bindtap="handleShowVerify" hover-class="action-btn--pressed" hover-start-time="0" hover-stay-time="100">查看核销凭证</view>
+          <view wx:if="{{canShowReviewAction}}" class="action-btn action-btn--ghost" bindtap="handleEvaluate" hover-class="action-btn--pressed" hover-start-time="0" hover-stay-time="100">
+            {{reviewActionText}}
+          </view>
         </view>
       </view>
 

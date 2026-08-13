@@ -1,9 +1,6 @@
 {
-  "navigationStyle": "custom",
-  "backgroundColor": "#F8FBF9",
+  "backgroundColor": "#ffffff",
   "backgroundTextStyle": "dark",
-  "usingComponents": {
-    "fc-header": "/components/fc-header/fc-header",
-    "base-action-slider": "/components/base-action-slider/index"
-  }
+  "usingComponents": {},
+  "navigationBarTitleText": "Base"
 }

@@ -1,0 +1,35 @@
+<view class="information-page">
+  <view class="subject-line">
+    <view class="subject-line__label">当前身份</view>
+    <view class="subject-line__name">{{subjectName}}</view>
+    <view class="subject-line__type">{{subjectType === 'enterprise' ? '企业' : '个人'}}</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="information-empty">正在整理当前身份的信息…</view>
+
+  <view wx:else class="channel-list">
+    <view
+      wx:for="{{channels}}"
+      wx:key="key"
+      class="channel-row"
+      data-channel="{{item.key}}"
+      bindtap="openChannel"
+      hover-class="channel-row--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      <view class="channel-icon channel-icon--{{item.tone}}">
+        <image class="channel-icon__image" src="{{item.icon}}" mode="aspectFit" />
+      </view>
+      <view class="channel-main">
+        <view class="channel-title-row">
+          <view class="channel-title">{{item.name}}</view>
+          <view wx:if="{{item.timeText}}" class="channel-time">{{item.timeText}}</view>
+        </view>
+        <view class="channel-summary">{{item.summary}}</view>
+      </view>
+      <view wx:if="{{item.todoCount}}" class="channel-count">{{item.todoCount > 99 ? '99+' : item.todoCount}}</view>
+      <view wx:elif="{{item.unreadCount}}" class="channel-dot"></view>
+    </view>
+  </view>
+</view>

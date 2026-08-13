@@ -1,0 +1,174 @@
+<view class="rules-page">
+
+  <view wx:if="{{loading}}" class="empty-card">
+    <view class="empty-title">正在读取规则</view>
+    <view class="empty-desc">正在整理当前店铺的会员等级设置。</view>
+  </view>
+
+  <block wx:else>
+    <view class="switch-card">
+      <view class="switch-main">
+        <view class="switch-title">自动升级</view>
+      </view>
+      <switch
+        checked="{{autoUpgradeEnabled}}"
+        color="#1FAD83"
+        bindchange="handleAutoUpgradeChange"
+      />
+    </view>
+
+    <view class="section-divider"></view>
+
+    <view class="section">
+      <view class="level-list">
+        <view
+          wx:for="{{levels}}"
+          wx:key="level_key"
+          class="level-card"
+        >
+        <view class="field-label level-name-label">等级名称</view>
+        <view class="level-head">
+          <view class="level-mark">V{{item.level_index}}</view>
+          <input
+            class="name-input level-head-main"
+            value="{{item.level_name}}"
+            data-index="{{index}}"
+            data-field="level_name"
+            bindinput="handleLevelInput"
+            placeholder="{{index === 0 ? '例如：新客' : '请输入等级名称'}}"
+            placeholder-class="input-placeholder"
+          />
+          <view
+            wx:if="{{index > 0}}"
+            class="level-remove"
+            data-index="{{index}}"
+            bindtap="handleRemoveLevel"
+            hover-class="level-remove--pressed"
+          >删除</view>
+        </view>
+
+        <view class="upgrade-section">
+          <view class="subsection-title">升级条件设置</view>
+          <view class="subsection-desc">下面任意一项达标，即可自动升级。</view>
+          <view class="threshold-list">
+          <view class="condition-row">
+            <view class="condition-main">
+              <view class="field-label">购买次数</view>
+              <view class="condition-desc">客户成功支付订单的累计次数。</view>
+            </view>
+            <view class="condition-input-wrap">
+            <input
+              class="number-input"
+              type="number"
+              value="{{item.min_paid_orders}}"
+              data-index="{{index}}"
+              data-field="min_paid_orders"
+              bindinput="handleLevelInput"
+            />
+              <view class="condition-unit">次</view>
+            </view>
+          </view>
+          <view class="condition-row">
+            <view class="condition-main">
+              <view class="field-label">活动参与</view>
+              <view class="condition-desc">客户报名或参与本企业活动的次数。</view>
+            </view>
+            <view class="condition-input-wrap">
+            <input
+              class="number-input"
+              type="number"
+              value="{{item.min_activity_count}}"
+              data-index="{{index}}"
+              data-field="min_activity_count"
+              bindinput="handleLevelInput"
+            />
+              <view class="condition-unit">次</view>
+            </view>
+          </view>
+          <view class="condition-row">
+            <view class="condition-main">
+              <view class="field-label">累计消费</view>
+              <view class="condition-desc">客户在本企业商品和活动中的累计实付金额。</view>
+            </view>
+            <view class="condition-input-wrap">
+            <input
+              class="number-input"
+              type="digit"
+              value="{{item.min_total_paid_amount}}"
+              data-index="{{index}}"
+              data-field="min_total_paid_amount"
+              bindinput="handleLevelInput"
+            />
+              <view class="condition-unit">元</view>
+            </view>
+          </view>
+          </view>
+        </view>
+
+        <view class="discount-box">
+          <view class="discount-row">
+            <view>
+              <view class="subsection-title">开启会员折扣</view>
+              <view class="subsection-desc">仅适用于本企业自营商品。</view>
+            </view>
+            <switch
+              checked="{{item.discount_enabled}}"
+              color="#1FAD83"
+              data-index="{{index}}"
+              bindchange="handleDiscountChange"
+            />
+          </view>
+          <view wx:if="{{item.discount_enabled}}" class="discount-input-row">
+            <input
+              class="discount-input"
+              type="digit"
+              value="{{item.discount_rate}}"
+              data-index="{{index}}"
+              data-field="discount_rate"
+              bindinput="handleLevelInput"
+              placeholder="例如 9.5"
+            />
+            <view class="discount-unit">折</view>
+          </view>
+        </view>
+
+        <view class="benefit-box">
+          <view class="field-label">补充说明（选填）</view>
+          <textarea
+            class="benefit-input"
+            value="{{item.benefits_text}}"
+            data-index="{{index}}"
+            data-field="benefits_text"
+            bindinput="handleLevelInput"
+            maxlength="120"
+            auto-height="{{true}}"
+            placeholder="例如专属服务或内部管理备注"
+          />
+        </view>
+        </view>
+
+        <view
+          wx:if="{{levels.length < 5}}"
+          class="add-level"
+          bindtap="handleAddLevel"
+          hover-class="add-level--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >＋ 添加新等级</view>
+        <view wx:else class="level-limit-tip">最多设置 5 个会员等级</view>
+      </view>
+    </view>
+  </block>
+
+  <view class="bottom-action">
+    <button
+      class="save-button"
+      loading="{{saving}}"
+      disabled="{{saving || loading}}"
+      bindtap="handleSaveTap"
+      hover-class="save-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >保存等级规则</button>
+  </view>
+</view>

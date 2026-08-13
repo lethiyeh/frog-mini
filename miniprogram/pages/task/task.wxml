@@ -1,35 +1,49 @@
 <view class="page">
-  <view class="page-header">
-    <fc-header
-      title="Task"
-      mode="hub"
-      showBack="{{false}}"
-      background="#F4FAF1"
-    />
-  </view>
 
   <view wx:if="{{taskTabHintVisible}}" class="task-tab-hint-layer">
-    <view class="task-tab-hint-card">
-      <view class="task-tab-hint-card__grid"></view>
-      <view class="task-tab-hint-card__head">
-        <view class="task-tab-hint-card__avatar-shell">
+    <view
+      class="task-tab-hint-close"
+      bindtap="closeTaskTabHint"
+      hover-class="task-tab-hint-close--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    ></view>
+
+    <view class="task-tab-hint-content">
+      <view class="task-tab-hint-signature">
+        <view class="task-tab-hint-avatar">
           <image
-            class="task-tab-hint-card__avatar"
+            class="task-tab-hint-avatar__image"
             src="{{taskTabHintCard.avatar}}"
             mode="aspectFit"
           />
         </view>
-        <view class="task-tab-hint-card__meta">
-          <view class="task-tab-hint-card__name">
-            <text class="task-tab-hint-card__npc">{{taskTabHintCard.name}}</text>
-            <text class="task-tab-hint-card__whisper"> 的悄悄话</text>
-          </view>
-          <view class="task-tab-hint-card__tag">SECRET ENTRY</view>
-        </view>
+        <view class="task-tab-hint-label">{{taskTabHintCard.whisperLabel}}</view>
       </view>
 
-      <view class="task-tab-hint-card__title">{{taskTabHintCard.title}}</view>
-      <view class="task-tab-hint-card__desc">{{taskTabHintCard.desc}}</view>
+      <view class="task-tab-hint-copy">
+        <view class="task-tab-hint-quote">“</view>
+        <view class="task-tab-hint-line task-tab-hint-line--main">{{taskTabHintCard.desc}}</view>
+      </view>
+    </view>
+
+    <view class="task-tab-hint-footer">
+      <button
+        class="task-tab-hint-disable"
+        bindtap="disableCurrentTaskTabHint"
+        hover-class="task-tab-hint-disable--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        不再显示
+      </button>
+    </view>
+  </view>
+
+  <view class="task-global-nav" style="{{taskNavHeaderStyle}}">
+    <view class="task-message-capsule" style="{{taskMessageCapsuleStyle}}" bindtap="openInformationCenter">
+      <image class="task-message-capsule__icon" src="/images/navigation/message-center.svg" mode="aspectFit" />
+      <view wx:if="{{hasInformationSignal}}" class="global-information-dot"></view>
     </view>
   </view>
 
@@ -37,6 +51,7 @@
     scroll-y
     class="page-scroll"
     scroll-with-animation
+    show-scrollbar="{{false}}"
   >
     <view class="page-body">
       <view class="bg-grid">
@@ -47,9 +62,51 @@
       </view>
 
       <view class="task-banner-wrap">
-        <task-guide-banner
-          imageSrc="cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/illustrations/task/task-banner-illustration.png"
-        />
+        <swiper
+          class="task-banner-swiper"
+          autoplay="{{true}}"
+          circular="{{true}}"
+          previous-margin="0rpx"
+          next-margin="72rpx"
+          interval="3400"
+          duration="360"
+          bindchange="handleTaskBannerChange"
+        >
+          <block wx:for="{{taskBanners}}" wx:key="key">
+            <swiper-item>
+              <view
+                class="task-banner-card task-banner-card--{{item.tone}}"
+                data-tab="{{item.tab}}"
+                bindtap="handleTaskBannerTap"
+                hover-class="task-banner-card--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >
+                <block wx:if="{{item.image}}">
+                  <image
+                    class="task-banner-card__image"
+                    src="{{item.image}}"
+                    mode="aspectFill"
+                  />
+                </block>
+                <block wx:else>
+                  <view class="task-banner-card__skeleton">
+                    <view class="task-banner-card__skeleton-glow"></view>
+                    <view class="task-banner-card__skeleton-line task-banner-card__skeleton-line--top"></view>
+                    <view class="task-banner-card__skeleton-line task-banner-card__skeleton-line--middle"></view>
+                    <view class="task-banner-card__skeleton-line task-banner-card__skeleton-line--bottom"></view>
+                  </view>
+                </block>
+              </view>
+            </swiper-item>
+          </block>
+        </swiper>
+
+        <view class="task-banner-dots">
+          <block wx:for="{{taskBanners}}" wx:key="key">
+            <view class="task-banner-dot {{currentTaskBannerIndex === index ? 'task-banner-dot--active' : ''}}"></view>
+          </block>
+        </view>
       </view>
 
       <view class="task-tabs-wrap">
@@ -59,6 +116,9 @@
               wx:for="{{taskTabs}}"
               wx:key="key"
               class="task-tab-card {{currentTaskTab === item.key ? 'task-tab-card--active' : ''}}"
+              hover-class="task-tab-card--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
               data-key="{{item.key}}"
               bindtap="handleTaskTabTap"
               bindtouchstart="handleTaskTabTouchStart"
@@ -76,10 +136,15 @@
       <view class="task-list-wrap">
         <view wx:if="{{currentTaskTab === 'newbie'}}" class="task-newbie-wrap">
           <newbie-task-list
+            wx:if="{{newbieTaskItems.length}}"
             items="{{newbieTaskItems}}"
             binditemtap="handleTaskListTap"
             bindrestarttask="handleNewbieTaskRestart"
           />
+          <view wx:else class="task-hall-empty">
+            <view class="task-hall-empty__title">{{currentTaskEmptyText.title}}</view>
+            <view wx:if="{{currentTaskEmptyText.desc}}" class="task-hall-empty__desc">{{currentTaskEmptyText.desc}}</view>
+          </view>
         </view>
 
         <view
@@ -87,11 +152,11 @@
           class="task-hall-empty"
         >
           <view class="task-hall-empty__title">{{currentTaskEmptyText.title}}</view>
-          <view class="task-hall-empty__desc">{{currentTaskEmptyText.desc}}</view>
+          <view wx:if="{{currentTaskEmptyText.desc}}" class="task-hall-empty__desc">{{currentTaskEmptyText.desc}}</view>
         </view>
 
         <task-list
-          wx:elif="{{currentTaskTab !== 'honor'}}"
+          wx:elif="{{currentTaskTab !== 'honor' && visibleTaskCards.length}}"
           items="{{visibleTaskCards}}"
           variant="entry"
           binditemtap="handleTaskListTap"
@@ -107,7 +172,7 @@
 
         <view wx:else class="task-hall-empty">
           <view class="task-hall-empty__title">{{currentTaskEmptyText.title}}</view>
-          <view class="task-hall-empty__desc">{{currentTaskEmptyText.desc}}</view>
+          <view wx:if="{{currentTaskEmptyText.desc}}" class="task-hall-empty__desc">{{currentTaskEmptyText.desc}}</view>
         </view>
       </view>
 

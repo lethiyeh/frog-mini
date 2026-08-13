@@ -1,8 +1,20 @@
-const db = wx.cloud.database()
+﻿const db = wx.cloud.database()
 const ORDERS_COLLECTION = "orders"
 const TOUCH_LOGS_COLLECTION = "fc_touch_logs"
 const USER_PROFILES_COLLECTION = "fc_user_profiles"
 const COIN_RECORDS_COLLECTION = "fc_coin_records"
+const userStateService = require("../../../shared/services/user-state-service")
+
+function getVaultIdentity() {
+  const fcId = String(wx.getStorageSync("fc_id") || "").trim()
+  const forceVisitorMode = userStateService.isForceVisitorMode()
+
+  return {
+    fcId,
+    forceVisitorMode,
+    canUseFcIdentity: !!fcId && !forceVisitorMode
+  }
+}
 
 const PENDING_NODE_STATUS_LIST = [
   "pending",
@@ -20,6 +32,8 @@ Page({
   data: {
     coinBalance: 0,
     coinBalanceText: "0",
+    trustChipBalance: 0,
+    trustChipBalanceText: "0",
     todayCoinGain: 0,
     todayCoinGainText: "0",
     reviewCoinCount: 0,
@@ -30,6 +44,7 @@ Page({
     arrivedIncome: "0.00",
     nodeCount: 0,
     nodes: [],
+    isRealnameVerified: false,
     sourceCards: [
       {
         key: "user",
@@ -54,11 +69,47 @@ Page({
   },
 
   onLoad() {
+    if (!this.ensureVaultIdentity()) return
     this.loadVaultData()
   },
 
   onShow() {
+    if (!this.ensureVaultIdentity()) return
     this.loadVaultData()
+  },
+
+  ensureVaultIdentity() {
+    const identity = getVaultIdentity()
+    if (identity.canUseFcIdentity) return true
+
+    this.showVaultIdentityGuide(identity)
+    return false
+  },
+
+  showVaultIdentityGuide(identity = getVaultIdentity()) {
+    const shouldEnterExisting = identity.forceVisitorMode && !!identity.fcId
+
+    wx.showModal({
+      title: "更多功能请先登录",
+      content: "",
+      confirmText: "去登录",
+      cancelText: "先返回",
+      success: res => {
+        if (!res || !res.confirm) return
+
+        if (shouldEnterExisting) {
+          userStateService.clearForceVisitorMode()
+          wx.navigateTo({
+            url: "/pages/register/register"
+          })
+          return
+        }
+
+        wx.navigateTo({
+          url: "/pages/register/register"
+        })
+      }
+    })
   },
 
   openNodeProfile(e) {
@@ -118,6 +169,10 @@ Page({
       return String(Math.round(num))
     }
     return num.toFixed(1)
+  },
+
+  formatChip(value) {
+    return this.formatCoin(value)
   },
 
   toTimestamp(value) {
@@ -419,6 +474,51 @@ Page({
     )
   },
 
+  async fetchProfileUplineFcId(fcId) {
+    const safeFcId = this.normalizeText(fcId)
+    if (!safeFcId) return ""
+
+    try {
+      const res = await db.collection(USER_PROFILES_COLLECTION)
+        .where({ fc_id: safeFcId })
+        .limit(1)
+        .get()
+      const list = Array.isArray(res.data) ? res.data : []
+      const profile = list[0] || null
+
+      return this.normalizeText(profile && (
+        profile.current_upline_id ||
+          profile.upline_level_1_id ||
+          profile.currentUplineId ||
+          profile.uplineLevel1Id
+      ))
+    } catch (error) {
+      console.error("读取节点当前上级失败：", error)
+      return ""
+    }
+  },
+
+  async isCurrentNodeRecord(item, ownerFcId) {
+    const status = this.resolveNodeStatus(item)
+    if (status === "pending") return true
+
+    const boundFcId = this.getNodeFcId(item)
+    if (!boundFcId) return false
+
+    const currentUpline = await this.fetchProfileUplineFcId(boundFcId)
+    return currentUpline === this.normalizeText(ownerFcId)
+  },
+
+  async filterCurrentNodeRecords(list, ownerFcId) {
+    const checks = await Promise.all(
+      (list || []).map(async item => {
+        return await this.isCurrentNodeRecord(item, ownerFcId) ? item : null
+      })
+    )
+
+    return checks.filter(Boolean)
+  },
+
   getNodeDedupeKey(item) {
     const openid = this.normalizeText(item && item._openid)
     const boundFcId = this.getNodeFcId(item)
@@ -541,7 +641,8 @@ Page({
       const dedupedList = this.mergeDuplicateNodeRecords(
         rawList.filter(item => this.isNodeRecord(item))
       )
-      const nodeList = dedupedList.sort((a, b) => this.getNodeSortTime(b) - this.getNodeSortTime(a))
+      const currentList = await this.filterCurrentNodeRecords(dedupedList, fcId)
+      const nodeList = currentList.sort((a, b) => this.getNodeSortTime(b) - this.getNodeSortTime(a))
 
       return {
         nodeCount: nodeList.length,
@@ -722,6 +823,52 @@ Page({
     }
   },
 
+  getTrustChipBalance(profile = {}) {
+    const candidateFields = [
+      "trust_chips",
+      "trustChips",
+      "trust_score",
+      "trustScore"
+    ]
+
+    for (let i = 0; i < candidateFields.length; i += 1) {
+      const field = candidateFields[i]
+      const value = Number(profile[field])
+      if (Number.isFinite(value)) {
+        return value
+      }
+    }
+
+    return 0
+  },
+
+  async loadTrustChipsFromCloud() {
+    const fcId = wx.getStorageSync("fc_id") || ""
+    if (!fcId) {
+      return {
+        trustChipBalance: 0,
+        trustChipBalanceText: "0"
+      }
+    }
+
+    try {
+      const profile = await this.fetchUserProfileByFcId(fcId)
+      const trustChipBalance = profile ? this.getTrustChipBalance(profile) : 0
+      const safeBalance = trustChipBalance < 0 ? 0 : trustChipBalance
+
+      return {
+        trustChipBalance: safeBalance,
+        trustChipBalanceText: this.formatChip(safeBalance)
+      }
+    } catch (error) {
+      console.error("读取信任筹码失败：", error)
+      return {
+        trustChipBalance: 0,
+        trustChipBalanceText: "0"
+      }
+    }
+  },
+
   async loadIncomeFromOrders() {
     const fcId = wx.getStorageSync("fc_id") || ""
     if (!fcId) {
@@ -789,15 +936,45 @@ Page({
   },
 
   async loadVaultData() {
-    const [coinData, nodeData, incomeData] = await Promise.all([
+    const state = await userStateService.refreshUserState()
+    const isRealnameVerified = userStateService.isRealnameVerified(state)
+
+    if (!isRealnameVerified) {
+      this.setData({
+        isRealnameVerified: false,
+        coinBalance: 0,
+        coinBalanceText: "0",
+        trustChipBalance: 0,
+        trustChipBalanceText: "0",
+        todayCoinGain: 0,
+        todayCoinGainText: "0",
+        reviewCoinCount: 0,
+        reviewCoinCountText: "0",
+        coinRecords: [],
+        totalIncome: "0.00",
+        pendingIncome: "0.00",
+        arrivedIncome: "0.00",
+        sourceCards: [],
+        records: [],
+        nodeCount: 0,
+        nodes: []
+      })
+      return
+    }
+
+    const [coinData, trustChipData, nodeData, incomeData] = await Promise.all([
       this.loadCoinsFromCloud(),
+      this.loadTrustChipsFromCloud(),
       this.loadNodesFromCloud(),
       this.loadIncomeFromOrders()
     ])
 
     this.setData({
+      isRealnameVerified: true,
       coinBalance: coinData.coinBalance,
       coinBalanceText: coinData.coinBalanceText,
+      trustChipBalance: trustChipData.trustChipBalance,
+      trustChipBalanceText: trustChipData.trustChipBalanceText,
       todayCoinGain: coinData.todayCoinGain,
       todayCoinGainText: coinData.todayCoinGainText,
       reviewCoinCount: coinData.reviewCoinCount,
@@ -840,6 +1017,12 @@ Page({
   viewAllRecords() {
     wx.navigateTo({
       url: "/pkg/base/vault_records/vault_records"
+    })
+  },
+
+  goRealnameVerify() {
+    wx.navigateTo({
+      url: "/pkg/base/account_security/account_security"
     })
   }
 })

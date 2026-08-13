@@ -1,269 +1,46 @@
-<view class="page">
-  <fc-header
-    title="资料与设置"
-    mode="detail"
-    showBack="{{true}}"
-    background="#F6EEDD"
-  />
-
-  <view class="page-body">
-    <view class="profile-top">
-      <view class="profile-cover" style="background: {{profileBannerColor}};">
-        <view class="profile-cover__base"></view>
-        <view class="profile-cover__shine"></view>
-        <view class="profile-cover__frame"></view>
-
-        <view class="profile-cover__person">
-          <view class="profile-cover__person-head"></view>
-          <view class="profile-cover__person-body"></view>
-          <view class="profile-cover__person-shoulder profile-cover__person-shoulder--left"></view>
-          <view class="profile-cover__person-shoulder profile-cover__person-shoulder--right"></view>
-        </view>
-
-        <view class="profile-cover__block profile-cover__block--1"></view>
-        <view class="profile-cover__block profile-cover__block--2"></view>
-        <view class="profile-cover__block profile-cover__block--3"></view>
-        <view class="profile-cover__block profile-cover__block--4"></view>
-
-        <view class="profile-cover__grid"></view>
-      </view>
-
-      <view class="profile-avatar">
-        <view class="profile-avatar__ring">
-          <block wx:if="{{avatarType === 'letter'}}">
-            <view class="profile-avatar__letter" style="background: {{avatarColor}};">
-              {{avatarLetter}}
-            </view>
-          </block>
-
-          <block wx:elif="{{avatarType === 'image'}}">
-            <image
-              class="profile-avatar__image"
-              src="{{avatarUrl}}"
-              mode="aspectFill"
-            />
-          </block>
-
-          <block wx:else>
-            <view class="profile-avatar__letter profile-avatar__letter--fallback">
-              {{avatarLetter}}
-            </view>
-          </block>
-        </view>
-      </view>
-
-      <view class="profile-name">资料与设置</view>
-
-      <view class="profile-meta">
-        <text class="profile-meta__item">ID {{userId || "Pending"}}</text>
-        <view class="profile-meta__dot"></view>
-        <text class="profile-meta__item">Joined {{joinDate || "Pending"}}</text>
+<view class="profile-page">
+  <view class="profile-form">
+    <view class="field">
+      <view class="field__label">昵称</view>
+      <view class="field-control field-control--readonly" bindtap="openAccountSecurity" hover-class="field-control--pressed">
+        <text class="field-control__value">{{nickname}}</text>
+        <text class="field-control__action">基础设置修改 ›</text>
       </view>
     </view>
 
-    <view class="section-switch">
-      <view
-        class="section-switch__item {{activeSection === 'basic' ? 'section-switch__item--active' : ''}}"
-        data-section="basic"
-        bindtap="switchSection"
-        hover-class="section-switch__item--pressed"
-        hover-start-time="0"
-        hover-stay-time="100"
-      >
-        个人资料
-      </view>
-      <view
-        class="section-switch__item {{activeSection === 'advanced' ? 'section-switch__item--active' : ''}}"
-        data-section="advanced"
-        bindtap="switchSection"
-        hover-class="section-switch__item--pressed"
-        hover-start-time="0"
-        hover-stay-time="100"
-      >
-        高级设置
-      </view>
+    <view class="field">
+      <view class="field__label">性别</view>
+      <picker mode="selector" range="{{profileGenderOptions}}" value="{{profileGenderIndex}}" bindchange="onProfileGenderChange">
+        <view class="field-control">
+          <text class="field-control__value">{{profileGender}}</text>
+          <text class="field-control__arrow">›</text>
+        </view>
+      </picker>
     </view>
 
-    <view wx:if="{{activeSection === 'basic'}}" class="group-card">
-      <view class="group-card__head">
-        <view class="group-card__mark">PROFILE</view>
-        <view class="group-card__title">个人资料</view>
-      </view>
-
-      <view class="profile-form-stack">
-        <view class="profile-module">
-          <view class="profile-module__head">
-            <view>
-              <view class="profile-module__label">INFO</view>
-              <view class="profile-module__title">资料填写</view>
-            </view>
-            <view class="profile-module__note">主页身份</view>
-          </view>
-
-          <view class="editor-field">
-            <input
-              class="editor-input"
-              maxlength="24"
-              placeholder="昵称（30天内只能修改1次）"
-              value="{{nickname}}"
-              bindinput="onNicknameInput"
-            />
-          </view>
-
-          <view class="editor-field">
-            <picker
-              mode="selector"
-              range="{{profileGenderOptions}}"
-              value="{{profileGenderIndex}}"
-              bindchange="onProfileGenderChange"
-            >
-              <view class="editor-input">性别：{{profileGender}}</view>
-            </picker>
-          </view>
-
-          <view class="editor-field">
-            <picker mode="date" value="{{profileBirthday}}" bindchange="onProfileBirthdayChange">
-              <view class="editor-input {{profileBirthday ? '' : 'editor-input--placeholder'}}">
-                {{profileBirthday ? "生日：" + profileBirthday : "生日（选填）"}}
-              </view>
-            </picker>
-          </view>
-
-          <view class="editor-field">
-            <input
-              class="editor-input"
-              maxlength="24"
-              placeholder="所在地区，例如：云南昆明"
-              value="{{profileRegion}}"
-              bindinput="onProfileRegionInput"
-            />
-          </view>
-
-          <view class="editor-field">
-            <input
-              class="editor-input"
-              maxlength="24"
-              placeholder="职业 / 身份"
-              value="{{profileJobTag}}"
-              bindinput="onProfileJobTagInput"
-            />
-          </view>
-
-          <view class="editor-field editor-field--last">
-            <input
-              class="editor-input"
-              maxlength="32"
-              placeholder="学校 / 机构"
-              value="{{profileSchool}}"
-              bindinput="onProfileSchoolInput"
-            />
-          </view>
-        </view>
-
-        <view class="profile-module">
-          <view class="profile-module__head">
-            <view>
-              <view class="profile-module__label">BIO</view>
-              <view class="profile-module__title">编辑个人简介</view>
-            </view>
-            <view class="profile-module__note">{{profileIntroCount}} / {{profileIntroMax}}</view>
-          </view>
-
-          <view class="editor-field editor-field--last">
-            <textarea
-              class="editor-textarea"
-              maxlength="{{profileIntroMax}}"
-              placeholder="个人简介：写一句让别人认识你的介绍"
-              value="{{profileIntro}}"
-              bindinput="onProfileIntroInput"
-            />
-            <view class="editor-count">{{profileIntroCount}} / {{profileIntroMax}}</view>
-          </view>
-        </view>
-
-        <view class="profile-module profile-module--color">
-          <view class="profile-module__head">
-            <view>
-              <view class="profile-module__label">COLOR</view>
-              <view class="profile-module__title">改变背景色</view>
-            </view>
-            <view class="profile-module__note">24 色</view>
-          </view>
-
-          <view class="module-subtitle">挑选一个你喜欢的幸运色</view>
-          <view class="banner-palette">
-            <block wx:for="{{profileBannerColors}}" wx:key="index">
-              <view
-                class="banner-swatch {{profileBannerColor === item ? 'banner-swatch--active' : ''}}"
-                style="background: {{item}};"
-                data-color="{{item}}"
-                bindtap="selectBannerColor"
-                hover-class="banner-swatch--pressed"
-                hover-start-time="0"
-                hover-stay-time="100"
-                >
-                </view>
-            </block>
-          </view>
-        </view>
-
-        <view class="role-tags">
-          <block wx:for="{{roleTags}}" wx:key="index">
-            <view class="role-tag">{{item}}</view>
-          </block>
-        </view>
-
-        <button
-          class="save-btn"
-          bindtap="saveProfile"
-          loading="{{saving}}"
-          hover-class="save-btn--pressed"
-          hover-start-time="0"
-          hover-stay-time="100"
-        >
-          保存个人资料
-        </button>
-      </view>
+    <view class="field">
+      <view class="field__label">职业 / 身份</view>
+      <input class="field-input" maxlength="24" placeholder="未填写" placeholder-class="field-placeholder" value="{{profileJobTag}}" bindinput="onProfileJobTagInput" />
     </view>
 
-    <view wx:if="{{activeSection === 'advanced'}}" class="group-card">
-      <view class="group-card__head">
-        <view class="group-card__mark">ADVANCED</view>
-        <view class="group-card__title">高级设置</view>
-      </view>
-
-      <block wx:for="{{advancedGroups}}" wx:key="title">
-        <view class="settings-group">
-          <view class="settings-group__title">{{item.title}}</view>
-          <view class="entry-list">
-            <block wx:for="{{item.items}}" wx:for-item="entry" wx:for-index="entryIndex" wx:key="key">
-              <view
-                class="entry-row"
-                data-key="{{entry.key}}"
-                bindtap="handleAdvancedItemTap"
-                hover-class="entry-row--pressed"
-                hover-start-time="0"
-                hover-stay-time="100"
-              >
-                <view class="entry-icon entry-icon--rules">
-                  <view class="entry-icon__pixel entry-icon__pixel--a"></view>
-                  <view class="entry-icon__pixel entry-icon__pixel--b"></view>
-                  <view class="entry-icon__pixel entry-icon__pixel--c"></view>
-                </view>
-
-                <view class="entry-main">
-                  <view class="entry-main__title">{{entry.title}}</view>
-                </view>
-
-                <view class="entry-status entry-status--ghost">{{entry.status}}</view>
-                <view class="entry-arrow">›</view>
-              </view>
-            </block>
-          </view>
+    <view class="field">
+      <view class="field__label">所在地</view>
+      <picker mode="region" value="{{profileRegionValue}}" bindchange="onProfileRegionChange">
+        <view class="field-control {{profileRegion ? '' : 'field-control--placeholder'}}">
+          <text class="field-control__value">{{profileRegion || "未填写"}}</text>
+          <text class="field-control__arrow">›</text>
         </view>
-      </block>
+      </picker>
     </view>
 
-    <view class="bottom-space"></view>
+    <view class="field field--last">
+      <view class="field__label">个人简介</view>
+      <textarea class="field-textarea" maxlength="{{profileIntroMax}}" placeholder="介绍你正在做什么，或希望别人怎样认识你" value="{{profileIntro}}" bindinput="onProfileIntroInput" />
+      <view class="field-count">{{profileIntroCount}} / {{profileIntroMax}}</view>
+    </view>
+  </view>
+
+  <view class="bottom-action">
+    <button class="save-btn" bindtap="saveProfile" loading="{{saving}}" hover-class="save-btn--pressed" hover-start-time="0" hover-stay-time="100">保存资料</button>
   </view>
 </view>

@@ -4,12 +4,7 @@
   <view class="nodes-glow nodes-glow--green"></view>
   <view class="nodes-glow nodes-glow--purple"></view>
 
-  <fc-header
-    title="全部节点"
-    mode="detail"
-    showBack="{{true}}"
-    background="#F8FBF9"
-  />
+
 
   <scroll-view scroll-y class="nodes-scroll" lower-threshold="120" bindscrolltolower="onReachBottom">
     <view class="nodes-body">

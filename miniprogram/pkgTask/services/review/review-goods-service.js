@@ -232,9 +232,12 @@ async function rebuildGoodsTrustSummary(db, productId) {
   })
 }
 
-async function syncGoodsRecommend(productId, prevLevel, nextLevel) {
+async function syncGoodsRecommend(productId, prevLevel, nextLevel, options = {}) {
   const safeProductId = normalizeText(productId)
   if (!safeProductId) return
+
+  const orderId = normalizeText(options.orderId || options.order_id)
+  const userFcId = normalizeText(options.userFcId || options.user_fc_id || options.reviewerFcId)
 
   try {
     const res = await wx.cloud.callFunction({
@@ -242,7 +245,9 @@ async function syncGoodsRecommend(productId, prevLevel, nextLevel) {
       data: {
         productId: safeProductId,
         prevLevel: normalizeText(prevLevel).toLowerCase(),
-        nextLevel: normalizeText(nextLevel).toLowerCase()
+        nextLevel: normalizeText(nextLevel).toLowerCase(),
+        orderId,
+        userFcId
       }
     })
 

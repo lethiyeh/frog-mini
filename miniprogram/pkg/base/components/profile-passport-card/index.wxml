@@ -1,0 +1,36 @@
+<view
+  class="passport-scene passport-scene--{{kind}}"
+  bindtap="handleFlip"
+  hover-class="passport-scene--pressed"
+  hover-start-time="0"
+  hover-stay-time="100"
+>
+  <view class="passport-card passport-card--{{kind}} {{flipped ? 'passport-card--flipped' : ''}} {{backImageUrl ? 'passport-card--has-back-image' : ''}}">
+    <view class="passport-face passport-face--front">
+      <image
+        class="passport-card__bg"
+        src="{{kind === 'partner' ? '/images/base/partner-card-front.svg' : '/images/base/opc-card-front.svg'}}"
+        mode="aspectFill"
+      />
+      <view class="passport-card__meta">
+        <text class="passport-card__meta-line">{{subjectId || (kind === 'partner' ? 'ENT-PENDING' : 'FC-PENDING')}}</text>
+        <text class="passport-card__meta-line passport-card__meta-joined">MEMBER SINCE {{joinedDate || "--"}}</text>
+      </view>
+    </view>
+    <view class="passport-face passport-face--back">
+      <image wx:if="{{backImageUrl}}" class="passport-back-image" src="{{backImageUrl}}" mode="aspectFill" />
+      <view wx:else class="passport-back-empty">
+        <view wx:if="{{isSelf}}" class="passport-back-empty__plus" catchtap="handleChoose">
+          {{uploading ? "..." : "+"}}
+        </view>
+      </view>
+      <view
+        wx:if="{{isSelf && backImageUrl}}"
+        class="passport-back-reupload-zone"
+        catchtap="handleChoose"
+        aria-role="button"
+        aria-label="重新上传卡片背面图片"
+      ></view>
+    </view>
+  </view>
+</view>

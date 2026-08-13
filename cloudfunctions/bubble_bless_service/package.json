@@ -1,0 +1,9 @@
+{
+  "name": "bubble_bless_service",
+  "version": "1.0.0",
+  "description": "Record Bubble encouragement logs and update power count",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

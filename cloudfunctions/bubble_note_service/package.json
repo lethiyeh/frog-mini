@@ -1,0 +1,9 @@
+{
+  "name": "bubble_note_service",
+  "version": "1.0.0",
+  "description": "Send and list private Bubble notes",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

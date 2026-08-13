@@ -1,4 +1,5 @@
-const salesGuideService = require("../../services/merchant-sales-guide-service")
+﻿const salesGuideService = require("../../services/merchant-sales-guide-service")
+const merchantAccessGuard = require("../../services/merchant-access-guard")
 
 Page({
   data: {
@@ -9,11 +10,20 @@ Page({
   },
 
   async onLoad() {
+    if (!(await this.ensureMerchantAccess())) return
     await this.loadPageData()
   },
 
   async onShow() {
+    if (!(await this.ensureMerchantAccess({ silent: true }))) return
     await this.loadPageData()
+  },
+
+  ensureMerchantAccess(options = {}) {
+    return merchantAccessGuard.ensureMerchantAccess(this, Object.assign({
+      identityMessage: "更多功能请先登录",
+      merchantMessage: "开通商户身份后，才能配置老客户专享。"
+    }, options))
   },
 
   async loadPageData() {
@@ -49,6 +59,7 @@ Page({
   },
 
   async handleSave(e) {
+    if (!(await this.ensureMerchantAccess())) return
     const index = Number(e.currentTarget.dataset.index)
     const goods = this.data.goodsList[index]
     if (!goods) return

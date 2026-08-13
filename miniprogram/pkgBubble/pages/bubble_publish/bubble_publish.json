@@ -1,9 +1,6 @@
 {
-  "navigationStyle": "custom",
-  "navigationBarTitleText": "写泡泡贴",
+  "navigationBarTitleText": "贴纸",
   "navigationBarBackgroundColor": "#f4f4f4",
   "navigationBarTextStyle": "black",
-  "usingComponents": {
-    "fc-header": "/components/fc-header/fc-header"
-  }
+  "usingComponents": {}
 }

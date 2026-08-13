@@ -1,0 +1,9 @@
+{
+  "name": "bubble_publish_service",
+  "version": "1.0.0",
+  "description": "Publish Bubble stickers with backend content safety check",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

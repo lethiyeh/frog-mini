@@ -1,19 +1,7 @@
 <view class="my-activities-page">
-  <view class="page-header">
-    <fc-header
-      title="我的活动"
-      mode="detail"
-      showBack="{{true}}"
-      background="#f3f5f2"
-    />
-  </view>
 
   <scroll-view scroll-y class="page-scroll">
     <view class="page-body">
-      <view class="hero-block">
-        <view class="hero-subtitle">查看参与订单和自己发布的线下活动。</view>
-      </view>
-
       <view class="tab-panel">
         <view
           wx:for="{{tabs}}"
@@ -30,127 +18,373 @@
       </view>
 
       <view wx:if="{{activeTab === 'joined'}}" class="list-section">
+        <view class="order-tool-bar">
+          <view class="order-search-box">
+            <view class="order-search-icon"></view>
+            <input
+              class="order-search-input"
+              type="text"
+              confirm-type="search"
+              placeholder="搜索活动 / 主办方 / 地点"
+              value="{{orderSearchValue}}"
+              bindinput="onOrderSearchInput"
+            />
+            <view
+              wx:if="{{orderSearchValue}}"
+              class="order-search-clear"
+              bindtap="clearOrderSearch"
+            >清空</view>
+          </view>
+        </view>
+
+        <view class="order-summary">
+          <view class="order-summary__title">活动票夹</view>
+          <view class="order-summary__desc">已完成并评价的活动，才能进行推荐和放进藏宝箱。</view>
+
+          <view class="summary-stats summary-stats--five">
+            <view class="summary-stat">
+              <view class="summary-stat__value">{{activitySummary.total}}</view>
+              <view class="summary-stat__label">全部</view>
+            </view>
+            <view class="summary-stat">
+              <view class="summary-stat__value">{{activitySummary.active}}</view>
+              <view class="summary-stat__label">进行中</view>
+            </view>
+            <view class="summary-stat">
+              <view class="summary-stat__value">{{activitySummary.done}}</view>
+              <view class="summary-stat__label">已完成</view>
+            </view>
+            <view class="summary-stat">
+              <view class="summary-stat__value">{{activitySummary.toReview}}</view>
+              <view class="summary-stat__label">待评价</view>
+            </view>
+            <view class="summary-stat summary-stat--strong">
+              <view class="summary-stat__value">{{activitySummary.recommendable}}</view>
+              <view class="summary-stat__label">可推荐</view>
+            </view>
+          </view>
+        </view>
+
+        <scroll-view scroll-x class="order-tab-scroll" show-scrollbar="{{false}}">
+          <view class="order-tab-row">
+            <block wx:for="{{activityOrderTabs}}" wx:key="key">
+              <view
+                class="order-tab order-tab--{{item.tone}} {{currentOrderTab === item.key ? 'active' : ''}}"
+                data-key="{{item.key}}"
+                bindtap="switchOrderTab"
+                hover-class="order-tab--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >
+                {{item.text}}
+              </view>
+            </block>
+          </view>
+        </scroll-view>
+
         <view wx:if="{{loadingJoined}}" class="loading-card">正在读取我的活动...</view>
 
-        <view wx:elif="{{joinedOrders.length}}" class="card-list">
-          <view wx:for="{{joinedOrders}}" wx:key="id" class="activity-card">
+        <view wx:elif="{{visibleJoinedOrders.length}}" class="card-list">
+          <view
+            wx:for="{{visibleJoinedOrders}}"
+            wx:key="id"
+            class="activity-card"
+            data-id="{{item.activityId}}"
+            bindtap="handleViewDetail"
+            hover-class="activity-card--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
             <view class="card-head">
-              <view class="card-title">{{item.activityTitle}}</view>
-            </view>
-
-            <view class="meta-grid">
-              <view class="meta-item">
-                <view class="meta-label">参与方式</view>
-                <view class="meta-value">{{item.participationTypeText}}</view>
+              <view class="order-host-wrap">
+                <view class="order-host">{{item.organizerName}}</view>
+                <view class="order-host-arrow"></view>
               </view>
-              <view class="meta-item">
-                <view class="meta-label">金额</view>
-                <view class="meta-value">{{item.amountText}}</view>
-              </view>
-              <view class="meta-item">
-                <view class="meta-label">{{item.confirmStatusLabel}}</view>
-                <view class="meta-value">{{item.confirmStatusText}}</view>
-              </view>
-              <view class="meta-item">
-                <view class="meta-label">创建时间</view>
-                <view class="meta-value">{{item.createdAtText}}</view>
+              <view class="order-tags">
+                <view
+                  class="order-delete-btn"
+                  data-id="{{item.id}}"
+                  catchtap="handleDeleteOrder"
+                  hover-class="order-delete-btn--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >
+                  删除
+                </view>
+                <view class="status-chip status-chip--{{item.statusTone}}">{{item.statusText}}</view>
               </view>
             </view>
 
-            <view class="card-actions">
+            <view class="order-main">
+              <image wx:if="{{item.activityImage}}" class="order-img" src="{{item.activityImage}}" mode="aspectFill" />
+              <view wx:else class="order-img order-img--fallback">{{item.fallbackLabel}}</view>
+
+              <view class="order-info">
+                <view class="order-title">{{item.activityTitle}}</view>
+                <view class="order-sub">{{item.activityTimeText}}</view>
+                <view class="order-sub">{{item.locationText}}</view>
+                <view class="order-meta-line">
+                  <view class="order-price">{{item.amountText}}</view>
+                  <view class="order-type">{{item.participationTypeText}}</view>
+                  <view class="order-buy-count">参加 {{item.joinedCount}} 次</view>
+                </view>
+              </view>
+            </view>
+
+            <view wx:if="{{currentOrderTab === 'recommendable'}}" class="order-bottom order-bottom--recommend">
+              <view class="order-time">下单时间 {{item.createdAtText}}</view>
+
+              <view class="order-actions">
+                <view
+                  class="order-btn order-btn--outline {{item.inTreasureBox || treasureBoxFull ? 'order-btn--disabled' : ''}}"
+                  data-id="{{item.id}}"
+                  catchtap="putIntoTreasureBox"
+                  hover-class="order-btn--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >
+                  {{item.inTreasureBox ? '已放入' : (treasureBoxFull ? '藏宝箱已满' : '放入藏宝箱')}}
+                </view>
+
+                <view
+                  class="order-btn order-btn--primary"
+                  data-id="{{item.id}}"
+                  catchtap="handlePrimaryOrderAction"
+                  hover-class="order-btn--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >
+                  再参加
+                </view>
+              </view>
+            </view>
+
+            <view wx:else class="order-bottom">
+              <view class="order-time">下单时间 {{item.createdAtText}}</view>
+
               <view
-                class="card-button card-button--secondary"
-                data-id="{{item.activityId}}"
-                bindtap="handleViewDetail"
-                hover-class="card-button--pressed"
-                hover-start-time="0"
-                hover-stay-time="100"
-              >查看详情</view>
-              <view
-                wx:if="{{item.showConfirmCodeButton}}"
-                class="card-button card-button--primary"
+                class="order-btn {{item.actionTone === 'primary' ? 'order-btn--primary' : ''}}"
                 data-id="{{item.id}}"
-                bindtap="handleShowVerifyCode"
-                hover-class="card-button--pressed"
+                catchtap="handlePrimaryOrderAction"
+                hover-class="order-btn--pressed"
                 hover-start-time="0"
                 hover-stay-time="100"
-              >{{item.confirmCodeButtonText}}</view>
-              <view
-                wx:else
-                class="card-button card-button--muted"
-              >无需核销</view>
-              <view
-                wx:if="{{item.showRefundButton}}"
-                class="card-button card-button--{{item.refundButtonTone}}"
-                data-id="{{item.id}}"
-                bindtap="handleRefundRequest"
-                hover-class="card-button--pressed"
-                hover-start-time="0"
-                hover-stay-time="100"
-              >{{item.refundButtonText}}</view>
-              <view
-                wx:if="{{item.canDeleteOrder}}"
-                class="card-button card-button--{{item.deleteOrderTone}}"
-                data-id="{{item.id}}"
-                bindtap="handleDeleteOrder"
-                hover-class="card-button--pressed"
-                hover-start-time="0"
-                hover-stay-time="100"
-              >删除订单</view>
+              >
+                {{item.actionText}}
+              </view>
             </view>
           </view>
         </view>
 
         <view wx:else class="empty-card">
-          <view class="empty-title">还没有参与过活动</view>
-          <view class="empty-text">报名、接龙或预售购买后，会在这里看到记录。</view>
+          <view class="empty-title">{{currentOrderTab === 'recommendable' ? '你还没有可推荐的活动' : '这里暂时还没有活动订单'}}</view>
+          <view class="empty-text">{{currentOrderTab === 'recommendable' ? '完成活动并评价推荐后，活动才适合放进藏宝箱展示。' : '报名、接龙或预售购买后，会在这里看到记录。'}}</view>
         </view>
       </view>
 
       <view wx:if="{{activeTab === 'published'}}" class="list-section">
-        <view wx:if="{{loadingPublished}}" class="loading-card">正在读取我的发布...</view>
+        <view class="order-summary publish-summary">
+          <view class="order-summary__title">我发布的活动</view>
+          <view class="order-summary__desc">管理你发布的活动、报名和核销。</view>
 
-        <view wx:elif="{{publishedActivities.length}}" class="card-list">
-          <view wx:for="{{publishedActivities}}" wx:key="id" class="activity-card">
-            <view class="card-head">
-              <view class="card-title">{{item.title}}</view>
-              <view class="status-chip {{item.isDraft ? 'status-chip--draft' : ''}}">{{item.status}}</view>
+          <view class="summary-stats summary-stats--four">
+            <view class="summary-stat summary-stat--strong">
+              <view class="summary-stat__value">{{publishedSummary.active}}</view>
+              <view class="summary-stat__label">上架中</view>
             </view>
-
-            <view class="meta-grid">
-              <view class="meta-item meta-item--wide">
-                <view class="meta-label">活动时间</view>
-                <view class="meta-value">{{item.timeText}}</view>
-              </view>
-              <view class="meta-item meta-item--wide">
-                <view class="meta-label">活动地点</view>
-                <view class="meta-value">{{item.location}}</view>
-              </view>
-              <view class="meta-item">
-                <view class="meta-label">参与方式</view>
-                <view class="meta-value">{{item.participationTypeText}}</view>
-              </view>
-              <view class="meta-item">
-                <view class="meta-label">价格</view>
-                <view class="meta-value">{{item.priceText}}</view>
-              </view>
+            <view class="summary-stat">
+              <view class="summary-stat__value">{{publishedSummary.pendingVerify}}</view>
+              <view class="summary-stat__label">待核销</view>
             </view>
+            <view class="summary-stat">
+              <view class="summary-stat__value">{{publishedSummary.participants}}</view>
+              <view class="summary-stat__label">已报名</view>
+            </view>
+            <view class="summary-stat">
+              <view class="summary-stat__value">{{publishedSummary.recommend}}</view>
+              <view class="summary-stat__label">推荐值</view>
+            </view>
+          </view>
+        </view>
 
-            <view class="card-actions card-actions--single">
+        <scroll-view scroll-x class="order-tab-scroll" show-scrollbar="{{false}}">
+          <view class="order-tab-row">
+            <block wx:for="{{publishedTabs}}" wx:key="key">
               <view
-                class="card-button card-button--primary"
-                data-id="{{item.activityId}}"
-                bindtap="handleManageActivity"
-                hover-class="card-button--pressed"
+                class="order-tab order-tab--{{item.tone}} {{currentPublishedTab === item.key ? 'active' : ''}}"
+                data-key="{{item.key}}"
+                bindtap="switchPublishedTab"
+                hover-class="order-tab--pressed"
                 hover-start-time="0"
                 hover-stay-time="100"
-              >{{item.actionText}}</view>
+              >
+                {{item.text}}
+              </view>
+            </block>
+            <view
+              class="order-tab order-tab--history"
+              bindtap="handleOpenActivityHistory"
+              hover-class="order-tab--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >
+              历史记录
+            </view>
+          </view>
+        </scroll-view>
+
+        <view wx:if="{{loadingPublished}}" class="loading-card">正在读取我的发布...</view>
+
+        <view wx:elif="{{visiblePublishedActivities.length}}" class="card-list">
+          <view wx:for="{{visiblePublishedActivities}}" wx:key="id" class="activity-card publish-card">
+            <view class="card-head">
+              <view class="card-title">{{item.title}}</view>
+              <view class="publish-head-actions">
+                <view
+                  wx:if="{{item.canDelete}}"
+                  class="publish-delete-btn"
+                  data-id="{{item.activityId}}"
+                  catchtap="handleDeletePublishedActivity"
+                  hover-class="publish-icon-btn--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >×</view>
+                <view
+                  wx:elif="{{item.canPreview}}"
+                  class="publish-preview-btn"
+                  data-id="{{item.activityId}}"
+                  catchtap="handlePreviewPublishedActivity"
+                  hover-class="publish-icon-btn--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >
+                  <view class="fc-share-glyph publish-preview-icon"></view>
+                </view>
+                <view class="status-chip status-chip--{{item.statusTone}}">{{item.status}}</view>
+              </view>
+            </view>
+
+            <view wx:if="{{item.isReviewFailed && item.reviewFailReason}}" class="review-failed-text">
+              {{item.reviewFailReason}}
+            </view>
+
+            <view class="publish-info">
+              <view class="publish-line">
+                <view class="publish-label">活动时间</view>
+                <view class="publish-value">{{item.timeText}}</view>
+              </view>
+              <view class="publish-line">
+                <view class="publish-label">活动地点</view>
+                <view class="publish-value">{{item.location}}</view>
+              </view>
+            </view>
+
+            <view class="publish-metrics">
+              <view class="publish-metric">
+                <view class="publish-metric__value">{{item.participantCount}}</view>
+                <view class="publish-metric__label">已报名</view>
+              </view>
+              <view class="publish-metric">
+                <view class="publish-metric__value">{{item.pendingVerifyCount}}</view>
+                <view class="publish-metric__label">待核销</view>
+              </view>
+              <view class="publish-metric">
+                <view class="publish-metric__value">{{item.recommendCount}}</view>
+                <view class="publish-metric__label">推荐</view>
+              </view>
+              <view class="publish-metric">
+                <view class="publish-metric__value">{{item.priceText}}</view>
+                <view class="publish-metric__label">{{item.participationTypeText}}</view>
+              </view>
+            </view>
+
+            <view class="order-bottom">
+              <view wx:if="{{item.isActive}}" class="order-actions publish-actions publish-actions--three">
+                <view
+                  class="order-btn order-btn--outline"
+                  data-id="{{item.activityId}}"
+                  catchtap="handlePublishedMore"
+                  hover-class="order-btn--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >更多</view>
+                <view
+                  class="order-btn order-btn--outline"
+                  data-id="{{item.activityId}}"
+                  catchtap="handleViewPublishedParticipants"
+                  hover-class="order-btn--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >{{item.secondaryActionText}}</view>
+                <view
+                  class="order-btn order-btn--danger"
+                  data-id="{{item.activityId}}"
+                  catchtap="handlePublishedPrimaryAction"
+                  hover-class="order-btn--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >{{item.actionText}}</view>
+              </view>
+              <view wx:elif="{{item.isEnded}}" class="order-actions publish-actions publish-actions--three">
+                <view
+                  class="order-btn order-btn--outline"
+                  data-id="{{item.activityId}}"
+                  catchtap="handleViewPublishedParticipants"
+                  hover-class="order-btn--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >查看报名</view>
+                <view
+                  class="order-btn order-btn--outline"
+                  data-id="{{item.activityId}}"
+                  catchtap="handleViewPublishedVerifications"
+                  hover-class="order-btn--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >查看核销</view>
+                <view
+                  class="order-btn order-btn--primary"
+                  data-id="{{item.activityId}}"
+                  catchtap="handlePublishedPrimaryAction"
+                  hover-class="order-btn--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >复制再发布</view>
+              </view>
+              <view wx:elif="{{item.isReview}}" class="order-actions publish-actions publish-actions--single">
+                <view
+                  class="order-btn {{item.isReviewFailed ? 'order-btn--primary' : 'order-btn--outline'}}"
+                  data-id="{{item.activityId}}"
+                  catchtap="handlePublishedPrimaryAction"
+                  hover-class="order-btn--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >{{item.actionText}}</view>
+              </view>
+              <view wx:else class="order-actions publish-actions publish-actions--two">
+                <view
+                  class="order-btn order-btn--outline"
+                  data-id="{{item.activityId}}"
+                  catchtap="handleManageActivity"
+                  hover-class="order-btn--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >编辑</view>
+                <view
+                  class="order-btn order-btn--primary"
+                  data-id="{{item.activityId}}"
+                  catchtap="handlePublishedPrimaryAction"
+                  hover-class="order-btn--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >上架</view>
+              </view>
             </view>
           </view>
         </view>
 
         <view wx:else class="empty-card">
-          <view class="empty-title">还没有发布过活动</view>
+          <view class="empty-title">{{currentPublishedTab === 'active' ? '现在没有上架中的活动' : '这个栏目暂时没有活动'}}</view>
           <view class="empty-text">发布线下活动后，会在这里看到管理入口。</view>
         </view>
       </view>

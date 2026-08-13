@@ -1,4 +1,5 @@
 {
-  "navigationStyle": "custom",
-  "usingComponents": {}
+  "usingComponents": {},
+  "navigationBarTitleText": "头像与通行证外观",
+  "backgroundColor": "#ffffff"
 }

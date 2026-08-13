@@ -97,16 +97,17 @@ Component({
       const menuHeight = Number((menuRect && menuRect.height) || 32)
       const menuWidth = Number((menuRect && menuRect.width) || 96)
       const reserveRight = Math.round(menuWidth + 16)
+      const controlSize = Math.round(menuHeight)
 
       this.setData({
         detailTopbarStyle: [
-          `padding-top:${menuTop}px`,
+          `top:${menuTop}px`,
           `padding-right:${reserveRight}px`,
-          `min-height:${menuHeight}px`
+          `height:${menuHeight}px`
         ].join(";"),
         detailControlStyle: [
-          `width:${menuHeight}px`,
-          `height:${menuHeight}px`
+          `width:${controlSize}px`,
+          `height:${controlSize}px`
         ].join(";")
       })
     },

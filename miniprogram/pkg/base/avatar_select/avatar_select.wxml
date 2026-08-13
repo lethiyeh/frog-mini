@@ -1,27 +1,14 @@
 <view class="page">
   <view class="bg-grid"></view>
 
-  <view class="nav" style="height: {{navTotalHeight}}px; padding-top: {{navTop}}px;">
-    <view class="nav-inner" style="height: {{navHeight}}px;">
-      <view
-        class="back-btn"
-        style="width: {{navHeight}}px; height: {{navHeight}}px;"
-        bindtap="goBack"
-        hover-class="back-btn--pressed"
-        hover-start-time="0"
-        hover-stay-time="100"
-      >
-        <view class="back-arrow"></view>
-      </view>
-      <view class="title">选择头像</view>
-      <view class="nav-space"></view>
-    </view>
-  </view>
-
-  <view class="page-content" style="padding-top: {{contentTop}}px;">
+  <view class="page-content">
     <view class="section-head">
-      <view class="section-tag">YOUR AVATAR</view>
-      <view class="section-title">你的头像</view>
+      <view class="section-title">头像与通行证外观</view>
+      <view class="section-desc">只调整头像和 OPC 通行证底色。</view>
+    </view>
+
+    <view class="section-head section-head--small">
+      <view class="section-title section-title--small">更换头像</view>
     </view>
 
     <view class="top-row">
@@ -57,8 +44,7 @@
       </view>
     </view>
 
-    <view class="section-head role-head">
-      <view class="section-tag">OG ROLE AVATARS</view>
+    <view class="section-head role-head section-head--small">
       <view class="section-title">OG 角色头像</view>
     </view>
 
@@ -87,12 +73,32 @@
       </block>
     </view>
 
+    <view class="appearance-card">
+      <view class="appearance-title">选择通行证底色</view>
+      <view class="appearance-desc">挑一个你喜欢的通行证颜色</view>
+      <view class="color-grid">
+        <block wx:for="{{profileBannerColors}}" wx:key="*this">
+          <view
+            class="color-chip {{profileBannerColor === item ? 'color-chip--active' : ''}}"
+            style="background-color: {{item}};"
+            data-color="{{item}}"
+            bindtap="selectBannerColor"
+            hover-class="color-chip--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          ></view>
+        </block>
+      </view>
+    </view>
+
     <button
       class="main-btn"
       bindtap="confirmSelection"
       hover-class="main-btn--pressed"
       hover-start-time="0"
       hover-stay-time="100"
-    >确认选择</button>
+      loading="{{saving}}"
+      disabled="{{saving}}"
+    >保存外观</button>
   </view>
 </view>

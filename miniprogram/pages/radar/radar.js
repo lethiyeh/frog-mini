@@ -1,7 +1,9 @@
-const radarStore = require("../../services/radar/radar_mock_store")
+﻿const activityStatus = require("../../shared/services/activity_status")
+const userStateService = require("../../shared/services/user-state-service")
+const activeSubjectService = require("../../shared/services/active-subject-service")
+const informationCenterService = require("../../shared/services/information-center-service")
 
 const CATEGORY_ICON_BASE = "cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/radar/category-icons/"
-const ORDER_COLLECTION = "fc_offline_activity_orders"
 const ACTIVITY_COLLECTION = "fc_offline_activities"
 
 const SIGNAL_FILTERS = [
@@ -21,7 +23,6 @@ const SIGNAL_FILTERS = [
   { id: "charity", name: "公益", iconText: "GY", tone: "charity", icon: `${CATEGORY_ICON_BASE}radar-charity.png` },
   { id: "lecture", name: "讲座", iconText: "JZ", tone: "lecture", icon: `${CATEGORY_ICON_BASE}radar-talk.png` }
 ]
-
 const WEEKDAY_TEXT = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"]
 const HIDDEN_ACTIVITY_STATUSES = ["ended", "draft", "offline", "deleted"]
 const RADAR_CATEGORY_TEXT_MAP = {
@@ -51,6 +52,17 @@ function safeText(value, fallback = "") {
   return text || fallback
 }
 
+function getPublishIdentityState() {
+  const fcId = safeText(wx.getStorageSync("fc_id"))
+  const forceVisitorMode = userStateService.isForceVisitorMode()
+
+  return {
+    fcId,
+    forceVisitorMode,
+    canUseFcIdentity: !!fcId && !forceVisitorMode
+  }
+}
+
 function isCollectionNotExists(error) {
   const message = `${safeText(error && error.errMsg)} ${safeText(error && error.message)}`
   return message.includes("collection not exists") ||
@@ -77,6 +89,37 @@ function triggerLightHaptic() {
       // Ignore haptic failures in unsupported environments.
     }
   }
+}
+
+function showPublishIdentityGuide(identity = getPublishIdentityState()) {
+  userStateService.showRegisterGuide({
+    content: ""
+  })
+}
+
+function showMerchantRequiredGuide() {
+  wx.showModal({
+    title: "需要商户身份",
+    content: "开通商户身份后，才能发布活动。",
+    confirmText: "去开通",
+    cancelText: "先返回",
+    success: res => {
+      if (!res || !res.confirm) return
+      wx.navigateTo({
+        url: "/pkgBase/pages/merchant_store_list/merchant_store_list"
+      })
+    }
+  })
+}
+
+function getLocalMerchantContextId() {
+  const activeSubject = activeSubjectService.readActiveSubject()
+  if (!activeSubjectService.isStoreSubject(activeSubject)) return ""
+  return safeText(activeSubject.merchantId || activeSubject.storeId || activeSubject.subjectId)
+}
+
+function hasMerchantPublishAccess() {
+  return !!getLocalMerchantContextId()
 }
 
 function warnInvalidDateTime(label, value) {
@@ -202,109 +245,30 @@ function buildEndDateTime(activity = {}) {
   return null
 }
 
-function isOrderAttentionNeeded(order = {}) {
-  const payStatus = safeText(order.payStatus)
-  const joinStatus = safeText(order.joinStatus)
-  const verifyStatus = safeText(order.verifyStatus, "pending")
+async function fetchPublicCloudActivities() {
+  if (!wx.cloud || typeof wx.cloud.database !== "function") return []
 
-  return payStatus === "pending" ||
-    payStatus === "failed" ||
-    payStatus === "cancelled" ||
-    joinStatus === "pending" ||
-    verifyStatus === "pending"
-}
-
-function isPublishedActivityAttentionNeeded(activity = {}, now = new Date()) {
-  const status = safeText(activity.status).toLowerCase()
-  if (["ended", "offline", "deleted", "cancelled"].includes(status)) return false
-
-  const endDateTime = buildEndDateTime(activity)
-  if (endDateTime && endDateTime.getTime() < now.getTime()) return false
-
-  return true
-}
-
-async function fetchMyActivitySignals() {
-  const fcId = safeText(wx.getStorageSync("fc_id"))
-  const openid = safeText(wx.getStorageSync("fc_openid"))
-  const result = {
-    total: radarStore.listMyJoins().length,
-    attentionNeeded: false
-  }
-
-  if (!wx.cloud || typeof wx.cloud.database !== "function") {
-    return result
-  }
-
-  const db = wx.cloud.database()
-
-  if (fcId) {
-    try {
-      const orderRes = await db.collection(ORDER_COLLECTION)
-        .where({ participantFcId: fcId })
-        .limit(50)
-        .get()
-      const orders = Array.isArray(orderRes.data) ? orderRes.data : []
-      result.total += orders.length
-      result.attentionNeeded = result.attentionNeeded || orders.some(isOrderAttentionNeeded)
-    } catch (error) {
-      if (!isCollectionNotExists(error)) {
-        console.error("读取我的活动提醒订单失败：", error)
-      }
-    }
-  }
-
-  const queryList = []
-  if (openid) {
-    queryList.push(db.collection(ACTIVITY_COLLECTION).where({ _openid: openid }).limit(20).get())
-  }
-  if (fcId) {
-    queryList.push(db.collection(ACTIVITY_COLLECTION).where({ creatorFcId: fcId }).limit(20).get())
-    queryList.push(db.collection(ACTIVITY_COLLECTION).where({ merchantFcId: fcId }).limit(20).get())
-    queryList.push(db.collection(ACTIVITY_COLLECTION).where({ fc_id: fcId }).limit(20).get())
-  }
-
-  if (!queryList.length) return result
-
-  const activityResults = await Promise.all(queryList.map(task => task.catch(error => {
+  try {
+    const db = wx.cloud.database()
+    const _ = db.command
+    const res = await db.collection(ACTIVITY_COLLECTION)
+      .where({
+        status: _.in(["published", "enrolling", "upcoming", "ongoing", "full"])
+      })
+      .orderBy("updatedAt", "desc")
+      .limit(100)
+      .get()
+    return Array.isArray(res.data) ? res.data : []
+  } catch (error) {
     if (!isCollectionNotExists(error)) {
-      console.error("读取我的活动提醒发布失败：", error)
+      console.error("读取 Radar 真实活动失败：", error)
     }
-    return { data: [] }
-  })))
-  const activityMap = Object.create(null)
-  const now = new Date()
-
-  activityResults.forEach(res => {
-    const list = Array.isArray(res.data) ? res.data : []
-    list.forEach(item => {
-      const id = safeText(item && (item._id || item.activityId || item.id))
-      if (!id || activityMap[id]) return
-
-      activityMap[id] = true
-      result.total += 1
-      if (isPublishedActivityAttentionNeeded(item, now)) {
-        result.attentionNeeded = true
-      }
-    })
-  })
-
-  return result
+    return []
+  }
 }
 
 function shouldShowActivityOnRadarHome(activity = {}, now = new Date()) {
-  const status = safeText(activity.publishStatus || activity.status).toLowerCase()
-
-  if (status && HIDDEN_ACTIVITY_STATUSES.includes(status)) {
-    return false
-  }
-
-  const endDateTime = buildEndDateTime(activity)
-  if (endDateTime && endDateTime.getTime() < now.getTime()) {
-    return false
-  }
-
-  return true
+  return activityStatus.shouldShowActivityAsOpen(activity, now.getTime())
 }
 
 function formatGroupTitle(date) {
@@ -363,8 +327,8 @@ function getClockOffset(date) {
 
 function buildRadarDisplayOccurrence(activity = {}, fields = {}) {
   return {
-    id: safeText(activity.id || activity.activityId),
-    activityId: safeText(activity.activityId || activity.id),
+    id: safeText(activity.id || activity.activityId || activity._id),
+    activityId: safeText(activity.activityId || activity.id || activity._id),
     activityProductCode: safeText(activity.activityProductCode),
     startDate: safeText(activity.startDate),
     startTime: safeText(activity.startTime),
@@ -670,8 +634,9 @@ function normalizeActivity(activity = {}) {
     activity.location || activity.address || activity.place || activity.locationText || activity.venueName || activity.district,
     "活动信号点"
   )
-  const status = safeText(activity.statusText || activity.tag || activity.badge, "报名中")
-  const statusType = safeText(activity.status, "enrolling")
+  const displayStatus = activityStatus.getActivityDisplayStatus(activity)
+  const status = displayStatus.displayStatus || safeText(activity.statusText || activity.tag || activity.badge, "报名中")
+  const statusType = displayStatus.statusKey || safeText(activity.status, "enrolling")
   const typeText = getRadarCategoryText(activity.activityType || activity.typeText || activity.categoryText, "活动")
   const categoryText = getRadarCategoryText(
     activity.categoryLabel || activity.signalCategoryText || activity.categoryKey || activity.activityType || typeText,
@@ -698,8 +663,8 @@ function normalizeActivity(activity = {}) {
   const publishSortValue = resolvePublishSortValue(activity)
 
   return Object.assign({
-    id: safeText(activity.id || activity.activityId, `${title}_${date ? date.getTime() : "date_pending"}`),
-    activityId: safeText(activity.activityId || activity.id),
+    id: safeText(activity.id || activity.activityId || activity._id, `${title}_${date ? date.getTime() : "date_pending"}`),
+    activityId: safeText(activity.activityId || activity.id || activity._id),
     activityProductCode: safeText(activity.activityProductCode)
   }, buildSignalDateFields(startInfo.hasDate ? date : null), {
     startDate: safeText(activity.startDate),
@@ -726,7 +691,7 @@ function normalizeActivity(activity = {}) {
     signalType: typeText,
     signalCategoryText: categoryText,
     signalCategoryKey: inferCategoryKey(activity),
-    signalAvailable: activity.isAvailable !== false && !["full", "ended"].includes(String(activity.status || "")),
+    signalAvailable: activity.isAvailable !== false && !["full", "ended"].includes(statusType),
     heatCount,
     favoriteCount,
     signupCount,
@@ -780,26 +745,128 @@ function groupActivities(activities = []) {
 
 Page({
   data: {
+    radarNavHeaderStyle: "height: 70px;",
+    radarMessageCapsuleStyle: "top: 30px; left: 8px; width: 87px; height: 32px;",
+    hasInformationSignal: false,
     signalFilters: SIGNAL_FILTERS,
     selectedFilter: "all",
     searchKeyword: "",
-    myActivityCount: 0,
-    myActivitySignalVisible: false,
-    myActivitySignalTone: "done",
+    searchInputFocus: false,
+    isSearchPanelOpen: false,
+    isSearchMode: false,
+    isSearchingActivities: false,
+    searchResultsCount: 0,
     radarRefreshing: false,
+    categoryCollapsed: false,
     groupedActivities: []
   },
 
   onLoad() {
+    this.initRadarNavigationLayout()
+    this._skipNextOnShowRefresh = true
     this.syncCustomTabBar()
-    this.refreshToolbarState()
-    this.refreshActivities()
+    this.refreshRadarData()
+  },
+
+  onResize() {
+    this.initRadarNavigationLayout()
+  },
+
+  initRadarNavigationLayout() {
+    let statusBarHeight = 24
+    let menuTop = 30
+    let menuHeight = 32
+    let menuWidth = 87
+    let menuRightGap = 8
+    let navHeight = 70
+
+    try {
+      const systemInfo = wx.getSystemInfoSync ? wx.getSystemInfoSync() : {}
+      const windowWidth = Number(systemInfo.windowWidth || 375)
+      statusBarHeight = Number(systemInfo.statusBarHeight || statusBarHeight)
+      if (wx.getMenuButtonBoundingClientRect) {
+        const menuRect = wx.getMenuButtonBoundingClientRect()
+        if (menuRect && menuRect.top && menuRect.height) {
+          menuTop = Number(menuRect.top)
+          menuHeight = Number(menuRect.height)
+          menuWidth = Number(menuRect.width || menuWidth)
+          menuRightGap = Math.max(8, windowWidth - Number(menuRect.right || windowWidth - 8))
+          navHeight = Number(menuRect.bottom) + 8
+        } else {
+          menuTop = statusBarHeight + 6
+          navHeight = menuTop + menuHeight + 8
+        }
+      }
+    } catch (error) {
+      menuTop = statusBarHeight + 6
+      navHeight = menuTop + menuHeight + 8
+    }
+
+    this.setData({
+      radarNavHeaderStyle: `height: ${navHeight}px;`,
+      radarMessageCapsuleStyle: `top: ${menuTop}px; left: ${menuRightGap}px; width: ${menuWidth + menuHeight}px; height: ${menuHeight}px;`
+    })
   },
 
   onShow() {
     this.syncCustomTabBar()
-    this.refreshToolbarState()
+    this.refreshInformationSignal()
+    if (this._skipNextOnShowRefresh) {
+      this._skipNextOnShowRefresh = false
+      return
+    }
+    this.refreshRadarData()
+  },
+
+  openInformationCenter() {
+    informationCenterService.openCenter()
+  },
+
+  openRadarSearch() {
+    triggerLightHaptic()
+    if (this.data.isSearchPanelOpen) {
+      this.closeRadarSearch()
+      return
+    }
+    this.setData({
+      isSearchPanelOpen: true,
+      isSearchMode: false,
+      searchInputFocus: true,
+      searchKeyword: "",
+      searchResultsCount: 0,
+      isSearchingActivities: false,
+      groupedActivities: []
+    })
+  },
+
+  closeRadarSearch() {
+    triggerLightHaptic()
+    this.setData({
+      isSearchPanelOpen: false,
+      isSearchMode: false,
+      searchInputFocus: false,
+      searchKeyword: "",
+      searchResultsCount: 0,
+      isSearchingActivities: false,
+      categoryCollapsed: false
+    })
     this.refreshActivities()
+  },
+
+  clearRadarSearch() {
+    this.setData({
+      searchKeyword: "",
+      searchInputFocus: true,
+      isSearchMode: false,
+      searchResultsCount: 0,
+      isSearchingActivities: false,
+      groupedActivities: []
+    })
+  },
+
+  async refreshInformationSignal() {
+    const snapshot = await informationCenterService.loadSnapshot()
+    this.setData({ hasInformationSignal: !!snapshot.hasSignal })
   },
 
   onPullDownRefresh() {
@@ -813,27 +880,39 @@ Page({
     if (!tabBar || typeof tabBar.setTabState !== "function") return
 
     tabBar.setTabState({
-      selected: 1,
+      selected: 3,
       theme: "radar"
     })
   },
 
-  async refreshActivities() {
-    const filterId = this.data.selectedFilter
-    const keyword = safeText(this.data.searchKeyword).toLowerCase()
-    const now = new Date()
-    const listActivities = typeof radarStore.listActivitiesAsync === "function"
-      ? await radarStore.listActivitiesAsync("all", "all")
-      : radarStore.listActivities("all", "all")
+  refreshRadarData() {
+    if (this._radarLoadPromise) return this._radarLoadPromise
 
-    const activities = listActivities
+    const task = this.refreshActivities()
+    this._radarLoadPromise = task.finally(() => {
+      this._radarLoadPromise = null
+    })
+    return this._radarLoadPromise
+  },
+
+  async refreshActivities() {
+    const requestToken = Number(this._radarActivityRequestToken || 0) + 1
+    this._radarActivityRequestToken = requestToken
+    const filterId = this.data.selectedFilter
+    const isSearchMode = this.data.isSearchPanelOpen && this.data.isSearchMode
+    const keyword = isSearchMode ? safeText(this.data.searchKeyword).toLowerCase() : ""
+    const now = new Date()
+    const listActivities = await fetchPublicCloudActivities()
+    if (requestToken !== this._radarActivityRequestToken) return
+
+    const matchedActivities = listActivities
       .filter(activity => {
         if (!shouldShowActivityOnRadarHome(activity, now)) return false
         return true
       })
       .map(normalizeActivity)
       .filter(activity => {
-        if (filterId !== "all" && activity.signalCategoryKey !== filterId) return false
+        if (!isSearchMode && filterId !== "all" && activity.signalCategoryKey !== filterId) return false
 
         if (!keyword) return true
 
@@ -842,23 +921,22 @@ Page({
           activity.signalOrganizer,
           activity.signalLocation,
           activity.signalStatus,
-          activity.participationText
+          activity.participationText,
+          activity.signalType,
+          activity.signalCategoryText,
+          activity.startDate,
+          activity.startTime,
+          activity.endDate,
+          activity.endTime
         ].join(" ").toLowerCase().includes(keyword)
       })
+    const activities = matchedActivities
       .reduce((items, activity) => items.concat(expandActivityAcrossDisplayDays(activity, now)), [])
 
     this.setData({
-      groupedActivities: groupActivities(activities)
-    })
-  },
-
-  async refreshToolbarState() {
-    const signalState = await fetchMyActivitySignals()
-
-    this.setData({
-      myActivityCount: signalState.total,
-      myActivitySignalVisible: signalState.total > 0,
-      myActivitySignalTone: signalState.attentionNeeded ? "attention" : "done"
+      groupedActivities: groupActivities(activities),
+      searchResultsCount: isSearchMode ? matchedActivities.length : 0,
+      isSearchingActivities: false
     })
   },
 
@@ -868,10 +946,7 @@ Page({
     this.setData({ radarRefreshing: true })
 
     try {
-      await Promise.all([
-        this.refreshToolbarState(),
-        this.refreshActivities()
-      ])
+      await this.refreshActivities()
     } catch (error) {
       console.error("Radar 下拉刷新失败：", error)
       wx.showToast({
@@ -890,6 +965,17 @@ Page({
     this.refreshByPullDown()
   },
 
+  handlePageScroll(event) {
+    const scrollTop = Number(event && event.detail && event.detail.scrollTop) || 0
+    const categoryCollapsed = this.data.categoryCollapsed
+      ? scrollTop > 118
+      : scrollTop > 176
+
+    if (categoryCollapsed === this.data.categoryCollapsed) return
+
+    this.setData({ categoryCollapsed })
+  },
+
   handleFilterTap(event) {
     const selectedFilter = String(event.currentTarget.dataset.id || "all")
     triggerLightHaptic()
@@ -901,10 +987,27 @@ Page({
     this.setData({
       searchKeyword: event.detail.value || ""
     })
-    this.refreshActivities()
   },
 
   handleTopSearch() {
+    const keyword = safeText(this.data.searchKeyword)
+    if (!keyword) {
+      wx.showToast({ title: "请输入搜索内容", icon: "none" })
+      return
+    }
+    triggerLightHaptic()
+    this.setData({
+      isSearchMode: true,
+      searchInputFocus: false,
+      groupedActivities: [],
+      searchResultsCount: 0,
+      isSearchingActivities: true
+    })
+    if (wx.hideKeyboard) wx.hideKeyboard()
+    this.refreshActivities()
+  },
+
+  handleRadarRefresh() {
     triggerLightHaptic()
     this.refreshActivities()
   },
@@ -919,17 +1022,30 @@ Page({
     })
   },
 
-  handlePublishTap() {
+  async handlePublishTap() {
     triggerLightHaptic()
+
+    const identity = getPublishIdentityState()
+    if (!identity.canUseFcIdentity) {
+      showPublishIdentityGuide(identity)
+      return
+    }
+
+    let canPublish = false
+    try {
+      canPublish = await hasMerchantPublishAccess()
+    } catch (error) {
+      console.error("检查活动发布商户权限失败：", error)
+    }
+
+    if (!canPublish) {
+      showMerchantRequiredGuide()
+      return
+    }
+
     wx.navigateTo({
       url: "/pkgBase/pages/merchant_offline_activity_publish/merchant_offline_activity_publish"
     })
   },
 
-  handleMyRadarTap() {
-    triggerLightHaptic()
-    wx.navigateTo({
-      url: "/pkgRadar/pages/radar_my_activities/radar_my_activities"
-    })
-  }
 })

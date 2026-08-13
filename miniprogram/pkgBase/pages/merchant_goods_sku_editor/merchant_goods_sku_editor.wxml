@@ -1,0 +1,51 @@
+<view class="page" wx:if="{{ready}}">
+  <scroll-view class="scroll" scroll-y enhanced show-scrollbar="{{false}}">
+    <view class="content">
+      <view class="list-title">规格列表</view>
+      <view wx:for="{{skuList}}" wx:key="skuId" class="model-card">
+        <view class="model-head">
+          <view class="model-image" data-group-index="0" data-value-index="{{index}}" bindtap="chooseSpecValueImage">
+            <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="aspectFill" />
+            <view wx:else class="image-empty"><text>＋</text><text>图片</text></view>
+          </view>
+          <view class="remove" data-group-index="0" data-value-index="{{index}}" bindtap="removeSpecValue">删除</view>
+        </view>
+        <view class="row">
+          <view class="label required">规格</view>
+          <input value="{{item.label}}" maxlength="24" placeholder="如：红色-L码、500ml、套餐A" data-index="{{index}}" bindinput="handleSingleLevelNameInput" />
+        </view>
+        <view class="row">
+          <view class="label required">价格</view>
+          <input value="{{item.price}}" type="digit" placeholder="请填写商品价格" data-index="{{index}}" data-field="price" bindinput="handleSkuFieldInput" />
+          <text class="unit">元</text>
+        </view>
+        <view class="row">
+          <view class="label required">库存</view>
+          <input value="{{item.stock}}" type="number" placeholder="请填写商品库存" data-index="{{index}}" data-field="stock" bindinput="handleSkuFieldInput" />
+          <text class="unit">件</text>
+        </view>
+        <view class="row">
+          <view class="label">重量</view>
+          <input value="{{item.weight}}" type="digit" placeholder="选填" data-index="{{index}}" data-field="weight" bindinput="handleSkuFieldInput" />
+          <picker class="unit-picker" mode="selector" range="{{weightUnitOptions}}" value="{{item.weightUnit === 'g' ? 0 : 1}}" data-index="{{index}}" bindchange="handleSkuWeightUnitChange">
+            <view>{{item.weightUnit || 'kg'}} ›</view>
+          </picker>
+        </view>
+        <view class="sku-note-field">
+          <input
+            value="{{item.specNote}}"
+            maxlength="50"
+            placeholder="补充说明，例如：一盒包含12个"
+            data-index="{{index}}"
+            data-field="specNote"
+            bindinput="handleSkuFieldInput"
+          />
+        </view>
+      </view>
+      <view class="add-button" bindtap="addSingleLevelModel">添加规格</view>
+    </view>
+  </scroll-view>
+  <view class="actions">
+    <button class="primary" bindtap="saveSkuEditor">保存</button>
+  </view>
+</view>

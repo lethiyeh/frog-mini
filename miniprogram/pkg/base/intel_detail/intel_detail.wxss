@@ -14,13 +14,11 @@
 
 .detail-card {
   padding: 24rpx 24rpx 28rpx;
-  border: 4rpx solid #dbe5dd;
-  border-radius: 24rpx;
   background: #ffffff;
-  box-shadow:
-    0 10rpx 0 #d5ded7,
-    inset 0 2rpx 0 rgba(255, 255, 255, 0.88);
   box-sizing: border-box;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .detail-top {

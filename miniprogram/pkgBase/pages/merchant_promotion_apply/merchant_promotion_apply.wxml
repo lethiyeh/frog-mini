@@ -1,0 +1,194 @@
+<view class="promotion-page">
+
+  <scroll-view scroll-y class="page-scroll" show-scrollbar="{{false}}">
+    <view class="hero">
+      <view class="hero-kicker">
+        <text class="hero-kicker__block"></text>
+        <text>PLATFORM COOPERATION</text>
+      </view>
+      <view class="hero-title">把你的店，放进一场真实的增长实验里</view>
+      <view class="hero-desc">
+        选择一种合作方式，留下最关键的信息。Frog Mini 平台会根据你的店铺、商品和合作目标进行评估，并与你联系。
+      </view>
+    </view>
+
+    <view class="entrance-section">
+      <view class="section-title">选择合作方向</view>
+
+      <view class="entrance-list">
+        <view
+          wx:for="{{sections}}"
+          wx:key="key"
+          class="entrance-card {{activeSectionKey === item.key ? 'entrance-card--active' : ''}}"
+          style="--entrance-accent: {{item.accent}};"
+          data-key="{{item.key}}"
+          bindtap="handleSectionTap"
+          hover-class="entrance-card--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="entrance-card__index">{{item.index}}</view>
+          <view class="entrance-card__main">
+            <view class="entrance-card__title">{{item.title}}</view>
+            <view class="entrance-card__desc">{{item.desc}}</view>
+          </view>
+          <view class="entrance-card__arrow">›</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="cards-section">
+      <block wx:for="{{sections}}" wx:key="key">
+        <view wx:if="{{activeSectionKey === item.key}}" class="cards-panel">
+          <view class="cards-panel__head">
+            <view>
+              <view class="section-label">COOPERATION OPTIONS</view>
+              <view class="cards-panel__title">{{item.title}}</view>
+            </view>
+            <view class="cards-panel__count">3 种</view>
+          </view>
+
+          <view class="cooperation-list">
+            <view
+              wx:for="{{item.items}}"
+              wx:for-item="card"
+              wx:key="type"
+              class="cooperation-card {{selectedType === card.type ? 'cooperation-card--active' : ''}}"
+              data-type="{{card.type}}"
+              bindtap="handleOpenApplyDrawer"
+              hover-class="cooperation-card--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >
+              <view class="cooperation-card__top">
+                <view class="cooperation-card__no">{{card.no}}</view>
+                <view class="cooperation-card__apply">申请</view>
+              </view>
+              <view class="cooperation-card__title">{{card.title}}</view>
+              <view class="cooperation-card__tagline">{{card.tagline}}</view>
+              <view class="cooperation-card__desc">{{card.desc}}</view>
+              <view class="cooperation-card__arrow">→</view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <view wx:if="{{activeSectionKey}}" class="business-note">
+      <view class="business-note__title">合作边界</view>
+      <view class="business-note__item" wx:for="{{businessNotes}}" wx:key="*this">{{item}}</view>
+    </view>
+
+    <view class="bottom-space"></view>
+  </scroll-view>
+
+  <view
+    wx:if="{{applyDrawerVisible}}"
+    class="drawer-mask"
+    bindtap="closeApplyDrawer"
+    catchtouchmove="stopDrawerTap"
+  ></view>
+
+  <view
+    wx:if="{{applyDrawerVisible}}"
+    class="apply-drawer {{applyDrawerVisible ? 'apply-drawer--show' : ''}}"
+    catchtap="stopDrawerTap"
+  >
+    <view class="drawer-handle"></view>
+    <view class="drawer-head">
+      <view>
+        <view class="drawer-kicker">{{selectedItem.no}} / {{selectedItem.title}}</view>
+        <view class="drawer-title">留下合作意向</view>
+        <view class="drawer-desc">只需要先留下最关键的信息，详细方案后续由平台与你确认。</view>
+      </view>
+      <view
+        class="drawer-close"
+        bindtap="closeApplyDrawer"
+        hover-class="drawer-close--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >×</view>
+    </view>
+
+    <scroll-view scroll-y class="drawer-scroll" show-scrollbar="{{false}}">
+      <view class="drawer-fields">
+        <view class="field-row">
+          <view class="field-label">联系人</view>
+          <input
+            class="field-input"
+            value="{{form.contactName}}"
+            data-field="contactName"
+            bindinput="handleInput"
+            placeholder="怎么称呼你"
+            placeholder-class="field-placeholder"
+          />
+        </view>
+
+        <view class="field-row">
+          <view class="field-label">联系电话</view>
+          <input
+            class="field-input"
+            value="{{form.contactPhone}}"
+            data-field="contactPhone"
+            bindinput="handleInput"
+            type="number"
+            placeholder="方便平台联系"
+            placeholder-class="field-placeholder"
+          />
+        </view>
+
+        <view class="field-row">
+          <view class="field-label">合作目标</view>
+          <textarea
+            class="field-textarea"
+            value="{{form.cooperationGoal}}"
+            data-field="cooperationGoal"
+            bindinput="handleInput"
+            placeholder="你希望通过这次合作达成什么"
+            placeholder-class="field-placeholder"
+            auto-height="{{false}}"
+          />
+        </view>
+
+        <view class="field-row">
+          <view class="field-label">{{selectedItem.customLabel}}</view>
+          <textarea
+            class="field-textarea field-textarea--short"
+            value="{{form.customFieldValue}}"
+            data-field="customFieldValue"
+            bindinput="handleInput"
+            placeholder="{{selectedItem.customPlaceholder}}"
+            placeholder-class="field-placeholder"
+            auto-height="{{false}}"
+          />
+        </view>
+
+        <view class="field-row">
+          <view class="field-label">补充一句，可选</view>
+          <textarea
+            class="field-textarea field-textarea--short"
+            value="{{form.cooperationNote}}"
+            data-field="cooperationNote"
+            bindinput="handleInput"
+            placeholder="其他想让平台先知道的信息"
+            placeholder-class="field-placeholder"
+            auto-height="{{false}}"
+          />
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="drawer-footer">
+      <button
+        class="submit-btn"
+        loading="{{submitting}}"
+        bindtap="handleSubmit"
+        hover-class="submit-btn--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        提交合作意向
+      </button>
+    </view>
+  </view>
+</view>

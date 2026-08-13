@@ -1,104 +1,180 @@
 <view class="bubble-publish">
-  <fc-header
-    title="写泡泡贴"
-    mode="detail"
-    showBack="{{true}}"
-    background="#f4f4f4"
-    backMode="custom"
-    bind:back="handleNavBack"
-  />
-
-  <view wx:if="{{showWriteStep}}" class="write-step">
-    <view class="write-card">
-      <view class="write-card__halo"></view>
-      <view class="wish-input-wrap" bindtap="focusWishInput">
-        <textarea
-          wx:if="{{inputActive}}"
-          class="wish-input"
-          value="{{content}}"
-          focus="{{inputFocused}}"
-          maxlength="{{limit}}"
-          show-confirm-bar="{{false}}"
-          disable-default-padding="{{true}}"
-          bindinput="onInput"
-          bindfocus="onInputFocus"
-          bindblur="onInputBlur"
-        />
-        <text wx:if="{{!inputActive && !content}}" class="wish-placeholder">写下你的愿望</text>
+  <scroll-view
+    class="publish-scroll"
+    scroll-y="{{true}}"
+    enhanced="{{true}}"
+    show-scrollbar="{{false}}"
+  >
+    <view wx:if="{{isStickerType}}" class="write-step write-step--sticker write-step--{{publishStep}}">
+      <view
+        wx:if="{{publishStep === 'write'}}"
+        class="write-card write-card--input {{inputCardCompactClass}}"
+        style="background: #FFFFFF; color: {{noteTextColor}}; {{inputCardHeightStyle}}"
+      >
+        <view class="wish-input-wrap" bindtap="focusWishInput">
+          <textarea
+            class="wish-input"
+            value="{{content}}"
+            focus="{{inputFocused}}"
+            maxlength="{{limit}}"
+            placeholder="{{contentPlaceholder}}"
+            placeholder-class="wish-input-placeholder"
+            adjust-position="{{true}}"
+            cursor-spacing="28"
+            show-confirm-bar="{{false}}"
+            disable-default-padding="{{true}}"
+            bindinput="onInput"
+            bindfocus="onInputFocus"
+            bindblur="onInputBlur"
+            bindkeyboardheightchange="onKeyboardHeightChange"
+          />
+        </view>
+        <view class="write-input-meta">
+          <text>{{contentCount}}/{{limit}}</text>
+        </view>
+        <button
+          class="input-next-button"
+          bindtap="handlePrimaryAction"
+          disabled="{{isSubmitting}}"
+          hover-class="input-next-button--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          {{isSubmitting ? "处理中" : "下一步"}}
+        </button>
       </view>
-      <view class="write-card__meta">
-        <text class="write-card__count">{{contentCount}}/{{limit}}</text>
-        <text class="write-card__nickname">{{publisherNickname}}</text>
-      </view>
-    </view>
 
-    <view wx:if="{{errorText}}" class="error-box">{{errorText}}</view>
+      <view
+        wx:else
+        class="write-card write-card--preview"
+        style="background: {{cardColor}}; color: {{noteTextColor}};"
+      >
+        <view class="preview-pin" style="background: {{pinColor}};"></view>
 
-    <view class="write-bottom-actions">
-      <button
-        class="next-button"
-        bindtap="goNextStep"
-        hover-class="next-button--pressed"
-        hover-start-time="0"
-        hover-stay-time="100"
-      >下一步</button>
-    </view>
-  </view>
-
-  <view wx:if="{{transitionVisible}}" class="bubble-transition">
-    <view class="transition-orb">
-      <view class="transition-orb__core"></view>
-    </view>
-    <text class="transition-text">正在把你的愿望装进泡泡里</text>
-  </view>
-
-  <view wx:if="{{showFinishStep}}" class="finish-step">
-    <view class="preview-wrap">
-      <view class="preview-card-shell">
-        <view class="write-card preview-card" style="background: {{cardColor}}; color: {{noteTextColor}};">
-          <view class="write-card__halo"></view>
-          <view class="wish-input-wrap">
-            <text class="wish-content">{{displayContent}}</text>
-          </view>
-          <view class="write-card__meta">
-            <text class="write-card__count">{{contentCount}}/{{limit}}</text>
-            <text class="write-card__nickname">{{publisherNickname}}</text>
+        <view class="wish-rendered-lines">
+          <view
+            wx:for="{{displayLines}}"
+            wx:key="id"
+            class="wish-rendered-line"
+            style="font-size: {{item.fontSize}}rpx; line-height: {{item.lineHeight}}rpx;"
+          >
+            {{item.text}}
           </view>
         </view>
-      </view>
-    </view>
 
-    <view class="option-section">
-      <text class="section-title">挑一个你的幸运色</text>
-      <view class="palette-frame">
-        <view class="pixel-palette">
-          <block wx:for="{{colorOptions}}" wx:key="color">
+        <view class="write-card__meta">
+          <text class="write-card__count">{{contentCount}}/{{limit}}</text>
+          <text class="write-card__nickname">{{publisherNickname}}</text>
+        </view>
+      </view>
+
+      <block wx:if="{{publishStep === 'style'}}">
+        <view class="style-step-back" bindtap="handleNavBack">返回修改内容</view>
+        <view class="option-section">
+          <text class="section-title">贴纸颜色</text>
+          <view class="palette-frame">
+            <view class="pixel-palette">
+              <view
+                wx:for="{{colorOptions}}"
+                wx:key="color"
+                class="pixel-swatch {{item.activeClass}}"
+                style="background: {{item.color}};"
+                data-color="{{item.color}}"
+                bindtap="selectCardColor"
+              >
+                <view wx:if="{{item.activeClass}}" class="pixel-swatch__mark"></view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="option-section">
+          <text class="section-title">图钉颜色</text>
+          <view class="pin-palette">
             <view
-              class="pixel-swatch {{item.activeClass}}"
+              wx:for="{{pinColorOptions}}"
+              wx:key="color"
+              class="pin-swatch {{item.activeClass}}"
               style="background: {{item.color}};"
               data-color="{{item.color}}"
-              bindtap="selectCardColor"
-            >
-              <view wx:if="{{item.activeClass}}" class="pixel-swatch__mark"></view>
-            </view>
-          </block>
+              bindtap="selectPinColor"
+            ></view>
+          </view>
+        </view>
+      </block>
+
+      <view wx:if="{{errorText}}" class="error-box">{{errorText}}</view>
+    </view>
+
+    <view wx:else class="content-publish">
+      <view class="cover-picker" bindtap="chooseCoverImage" hover-class="cover-picker--pressed">
+        <image wx:if="{{coverImage}}" class="cover-picker__image" src="{{coverImage}}" mode="aspectFill"></image>
+        <view wx:else class="cover-picker__empty">
+          <text class="cover-picker__plus">+</text>
+          <text class="cover-picker__title">{{coverPickerTitle}}</text>
         </view>
       </view>
-    </view>
 
-    <view wx:if="{{errorText}}" class="error-box">{{errorText}}</view>
+      <view wx:if="{{coverImage}}" class="remove-cover" bindtap="removeCoverImage">移除图片</view>
 
-    <view class="bottom-actions">
-      <button
-        class="{{submitButtonClass}}"
-        bindtap="submitWish"
-        disabled="{{isSubmitting}}"
-        hover-class="primary-button--pressed"
-        hover-start-time="0"
-        hover-stay-time="100"
-      >
-        开始收集念力
-      </button>
+      <view class="content-form">
+        <view class="field-block">
+          <text class="field-label">标题</text>
+          <input
+            class="field-input"
+            value="{{title}}"
+            maxlength="40"
+            placeholder="{{titlePlaceholder}}"
+            bindinput="onTitleInput"
+          />
+        </view>
+
+        <block wx:for="{{contentFormFields}}" wx:key="key">
+          <view class="field-block">
+            <text class="field-label">{{item.label}}</text>
+            <scroll-view class="field-input-scroll" scroll-x="true" enhanced="{{true}}" show-scrollbar="{{false}}">
+              <input
+                class="field-input field-input--scroll"
+                value="{{item.value}}"
+                maxlength="80"
+                placeholder="{{item.placeholder}}"
+                data-key="{{item.key}}"
+                bindinput="onContentFieldInput"
+              />
+            </scroll-view>
+          </view>
+        </block>
+
+        <view class="field-block">
+          <text class="field-label">具体内容</text>
+          <textarea
+            class="field-textarea"
+            value="{{content}}"
+            maxlength="{{limit}}"
+            placeholder="{{contentPlaceholder}}"
+            placeholder-class="field-placeholder"
+            show-confirm-bar="{{false}}"
+            disable-default-padding="{{true}}"
+            bindinput="onInput"
+          ></textarea>
+          <view class="field-count">{{contentCount}}/{{limit}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{errorText}}" class="error-box">{{errorText}}</view>
     </view>
+  </scroll-view>
+
+  <view wx:if="{{!isStickerType || publishStep === 'style'}}" class="write-bottom-actions">
+    <button
+      class="{{submitButtonClass}}"
+      bindtap="handlePrimaryAction"
+      disabled="{{isSubmitting}}"
+      hover-class="primary-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      {{isSubmitting ? "发布中" : "发布"}}
+    </button>
   </view>
 </view>

@@ -1,4 +1,5 @@
 const FC_CLOUD_ENV = "cloud1-8gi8g015cd3ae8de"
+const activeSubjectService = require("./shared/services/active-subject-service")
 
 App({
   messageBadgeTimer: null,
@@ -35,6 +36,7 @@ App({
     }
 
     this.initTheme()
+    activeSubjectService.sanitizeCurrentAccountStorage()
 
     if (wx.getStorageSync("fc_has_unread_message") === "") {
       wx.setStorageSync("fc_has_unread_message", true)
@@ -44,6 +46,7 @@ App({
   },
 
   onShow() {
+    activeSubjectService.sanitizeCurrentAccountStorage()
     this.scheduleMessageBadgeSync()
   },
 

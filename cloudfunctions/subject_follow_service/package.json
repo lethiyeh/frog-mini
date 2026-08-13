@@ -1,0 +1,9 @@
+{
+  "name": "subject_follow_service",
+  "version": "1.0.0",
+  "description": "Unified personal and enterprise follow relationships",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~3.0.1"
+  }
+}

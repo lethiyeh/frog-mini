@@ -1,0 +1,59 @@
+<view
+  wx:if="{{visible && open}}"
+  class="more-drawer-mask more-drawer-mask--{{variant}}"
+  catchtap="handleMaskTap"
+></view>
+
+<view
+  wx:if="{{visible}}"
+  class="more-drawer more-drawer--{{theme}} more-drawer--{{variant}} {{open ? 'more-drawer--open' : ''}}"
+  catchtap="stopTap"
+>
+  <view
+    class="more-drawer__item"
+    data-type="profile"
+    bindtap="handleItemTap"
+    hover-class="more-drawer__item--pressed"
+    hover-start-time="0"
+    hover-stay-time="100"
+  >
+    <image class="more-drawer__icon-image" src="./assets/alien-profile.svg" mode="aspectFit" />
+    <text class="more-drawer__text">我</text>
+  </view>
+
+  <view
+    class="more-drawer__item"
+    data-type="opc"
+    bindtap="handleItemTap"
+    hover-class="more-drawer__item--pressed"
+    hover-start-time="0"
+    hover-stay-time="100"
+  >
+    <image class="more-drawer__icon-image" src="./assets/alien-opc.svg" mode="aspectFit" />
+    <text class="more-drawer__text">OPC</text>
+  </view>
+
+  <view
+    class="more-drawer__item"
+    data-type="partner"
+    bindtap="handleItemTap"
+    hover-class="more-drawer__item--pressed"
+    hover-start-time="0"
+    hover-stay-time="100"
+  >
+    <image class="more-drawer__icon-image" src="./assets/alien-partner.svg" mode="aspectFit" />
+    <text class="more-drawer__text">合作伙伴</text>
+  </view>
+
+  <view
+    class="more-drawer__item"
+    data-type="more"
+    bindtap="handleItemTap"
+    hover-class="more-drawer__item--pressed"
+    hover-start-time="0"
+    hover-stay-time="100"
+  >
+    <image class="more-drawer__icon-image" src="./assets/alien-more.svg" mode="aspectFit" />
+    <text class="more-drawer__text">更多内容</text>
+  </view>
+</view>

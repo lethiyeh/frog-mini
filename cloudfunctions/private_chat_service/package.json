@@ -1,0 +1,9 @@
+{
+  "name": "private_chat_service",
+  "version": "1.0.0",
+  "description": "Private subject-to-subject conversations",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

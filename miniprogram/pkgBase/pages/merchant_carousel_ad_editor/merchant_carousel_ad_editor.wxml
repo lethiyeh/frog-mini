@@ -1,0 +1,66 @@
+<view class="carousel-editor-page">
+
+  <scroll-view class="carousel-editor-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+    <view class="carousel-editor-content">
+      <view class="ratio-row">
+        <view class="ratio-row__label">广告图片比例</view>
+        <view class="ratio-row__value">1:1</view>
+      </view>
+
+      <view class="ad-slot-list">
+        <view wx:for="{{adSlots}}" wx:key="id" class="ad-slot-card">
+          <view class="ad-slot-head">
+            <view class="ad-slot-title">广告 {{index + 1}}</view>
+            <view class="ad-slot-actions">
+              <view
+                wx:if="{{index > 0}}"
+                class="ad-slot-link"
+                data-index="{{index}}"
+                bindtap="handleMoveUp"
+              >上移</view>
+              <view
+                class="ad-slot-link ad-slot-link--danger"
+                data-index="{{index}}"
+                bindtap="handleDeleteSlot"
+              >删除</view>
+            </view>
+          </view>
+
+          <view
+            class="ad-image-picker"
+            data-index="{{index}}"
+            bindtap="handleChooseImage"
+            hover-class="ad-image-picker--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <image wx:if="{{item.imageUrl}}" class="ad-image" src="{{item.imageUrl}}" mode="aspectFill" />
+            <view wx:else class="ad-image-empty">
+              <view class="ad-image-empty__plus">+</view>
+              <view class="ad-image-empty__text">选择图片</view>
+            </view>
+            <view wx:if="{{item.uploading}}" class="ad-image-uploading">上传中</view>
+          </view>
+        </view>
+      </view>
+
+      <button
+        class="add-slot-button"
+        bindtap="handleAddSlot"
+        hover-class="add-slot-button--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >添加广告</button>
+    </view>
+  </scroll-view>
+
+  <view class="bottom-action">
+    <button
+      class="done-button"
+      bindtap="handleDone"
+      hover-class="done-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >完成</button>
+  </view>
+</view>

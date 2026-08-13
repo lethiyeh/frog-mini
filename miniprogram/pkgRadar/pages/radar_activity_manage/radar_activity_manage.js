@@ -1,6 +1,8 @@
-const ACTIVITY_COLLECTION = "fc_offline_activities"
+﻿const ACTIVITY_COLLECTION = "fc_offline_activities"
 const ORDER_COLLECTION = "fc_offline_activity_orders"
 const USER_PROFILE_COLLECTION = "fc_user_profiles"
+const activityStatus = require("../../services/activity_status")
+const userStateService = require("../../../shared/services/user-state-service")
 
 const AVATAR_CLOUD_MAP = {
   charlie: "cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/avatars/og/charlie.png",
@@ -24,7 +26,7 @@ const AVATAR_LETTER_COLORS = [
 const TAB_LIST = [
   { id: "overview", text: "活动概览" },
   { id: "participants", text: "参与名单" },
-  { id: "verifications", text: "核销记录" }
+  { id: "verifications", text: "核销中心" }
 ]
 
 const PARTICIPATION_TYPE_TEXT = {
@@ -67,7 +69,7 @@ const ACTIVITY_STATUS_TEXT = {
   deleted: "已删除"
 }
 
-const EDITABLE_ACTIVITY_STATUSES = ["published", "enrolling", "upcoming", "ongoing"]
+const EDITABLE_ACTIVITY_STATUSES = ["published", "enrolling", "upcoming", "ongoing", "draft"]
 const OFFLINE_ACTIVITY_STATUSES = ["published", "enrolling", "upcoming", "ongoing"]
 
 function safeText(value, fallback = "") {
@@ -194,7 +196,8 @@ function formatMoney(record = {}) {
 
 function normalizeActivity(record = {}) {
   const participationType = safeText(record.participationType, "none")
-  const status = safeText(record.status, "published").toLowerCase()
+  const displayStatus = activityStatus.getActivityDisplayStatus(record)
+  const status = displayStatus.statusKey
   const completionMethod = safeText(record.completionMethod, "open_experience")
   const confirmMode = safeText(record.confirmMode)
 
@@ -206,7 +209,7 @@ function normalizeActivity(record = {}) {
     timeText: formatActivityTime(record),
     location: safeText(record.location || record.address || record.place || record.venueName, "地点待确认"),
     status,
-    statusText: ACTIVITY_STATUS_TEXT[status] || status,
+    statusText: displayStatus.displayStatus || ACTIVITY_STATUS_TEXT[status] || status,
     creatorFcId: safeText(record.creatorFcId || record.fc_id),
     creatorOpenid: safeText(record.creatorOpenid || record._openid || record.openid),
     merchantFcId: safeText(record.merchantFcId),
@@ -258,16 +261,77 @@ function getActivityParticipantCount(activity = {}, orders = []) {
   return Math.max(orderCount, activityCount)
 }
 
-function showDeleteBlockedToast() {
-  wx.showToast({
-    title: "已有用户加入，不能删除",
-    icon: "none"
+function buildOrderImpactStats(activity = {}, orders = []) {
+  const list = Array.isArray(orders) ? orders : []
+  const fallbackParticipantCount = Number(activity.signupCount || 0) +
+    Number(activity.relayCount || 0) +
+    Number(activity.presaleCount || 0)
+
+  return {
+    participantCount: Math.max(list.length, fallbackParticipantCount),
+    pendingPayCount: list.filter(item => item.payStatus === "pending" || item.orderStatus === "pending_payment").length,
+    paidCount: list.filter(item => item.payStatus === "paid").length,
+    pendingVerifyCount: list.filter(item => item.verifyStatus === "pending").length,
+    verifiedCount: list.filter(item => item.verifyStatus === "verified" || item.verifyStatus === "done").length
+  }
+}
+
+function buildPublishedDeleteBlockedContent(activity = {}, orders = []) {
+  const stats = buildOrderImpactStats(activity, orders)
+  const lines = [
+    `当前已有 ${stats.participantCount} 条参与记录，不能直接删除活动。`,
+    "",
+    "如果强删，会影响参与者票夹、核销码、支付/退款、评价推荐和后续凭证。"
+  ]
+
+  if (stats.pendingPayCount > 0) lines.push(`待支付 ${stats.pendingPayCount} 条：用户仍可能回来处理订单。`)
+  if (stats.paidCount > 0) lines.push(`已支付 ${stats.paidCount} 条：不能通过删除活动绕过履约、退款或售后。`)
+  if (stats.pendingVerifyCount > 0) lines.push(`待核销 ${stats.pendingVerifyCount} 条：用户还需要现场出示核销码。`)
+  if (stats.verifiedCount > 0) lines.push(`已核销 ${stats.verifiedCount} 条：这些记录还会影响评价和推荐。`)
+
+  lines.push("")
+  lines.push("建议先下架活动，停止新用户进入；已产生的参与记录继续保留。")
+
+  return lines.join("\n")
+}
+
+function showDeleteBlockedModal(activity = {}, orders = []) {
+  wx.showModal({
+    title: "活动不能直接删除",
+    content: buildPublishedDeleteBlockedContent(activity, orders),
+    confirmText: "知道了",
+    showCancel: false
   })
 }
 
+function buildPublishedDeleteConfirmContent(activity = {}) {
+  const status = safeText(activity.status)
+  const heatCount = Number(activity.heatCount || activity.favoriteCount || 0)
+  const recommendCount = Number(activity.recommendCount || 0)
+  const lines = [
+    "当前没有检测到参与记录，可以删除。",
+    "",
+    "删除后活动会从公开活动列表、我的发布和活动管理中移除，分享链接也无法继续作为有效活动入口。",
+    "这个操作不能恢复。"
+  ]
+
+  if (status === "published" || status === "enrolling" || status === "upcoming" || status === "ongoing") {
+    lines.push("如果只是暂时不想让用户报名，建议优先使用“下架活动”。")
+  }
+
+  if (heatCount > 0 || recommendCount > 0) {
+    lines.push(`这条活动已有热力/推荐痕迹：热力 ${heatCount}，推荐 ${recommendCount}。删除后这些公开展示价值会一起消失。`)
+  }
+
+  return lines.join("\n")
+}
+
 function getCurrentManageIdentity() {
+  const forceVisitorMode = userStateService.isForceVisitorMode()
+  const currentFcId = forceVisitorMode ? "" : safeText(wx.getStorageSync("fc_id"))
+
   return {
-    currentFcId: safeText(wx.getStorageSync("fc_id")),
+    currentFcId,
     currentOpenid: safeText(wx.getStorageSync("fc_openid")),
     currentMerchantId: safeText(
       wx.getStorageSync("pkgbase_current_merchant_id") ||
@@ -496,12 +560,63 @@ Page({
     permissionTipText: ""
   },
 
+  getPrivateIdentity() {
+    const fcId = safeText(wx.getStorageSync("fc_id"))
+    const forceVisitorMode = userStateService.isForceVisitorMode()
+    return {
+      fcId,
+      forceVisitorMode,
+      canUseFcIdentity: !!fcId && !forceVisitorMode
+    }
+  },
+
+  ensurePrivateIdentity(message) {
+    const identity = this.getPrivateIdentity()
+    if (identity.canUseFcIdentity) return true
+
+    this.showPrivateIdentityGuide(message, identity)
+    this.setData({
+      loading: false,
+      emptyText: "更多功能请先登录"
+    })
+    return false
+  },
+
+  showPrivateIdentityGuide(message, identity = this.getPrivateIdentity()) {
+    wx.showModal({
+      title: "更多功能请先登录",
+      content: "",
+      showCancel: true,
+      cancelText: "先返回",
+      confirmText: "去登录",
+      success: res => {
+        if (!res.confirm) {
+          wx.navigateBack()
+          return
+        }
+
+        if (identity.forceVisitorMode && identity.fcId) {
+          userStateService.clearForceVisitorMode()
+        }
+
+        wx.navigateTo({
+          url: identity.forceVisitorMode && identity.fcId
+            ? "/pages/register/register" : "/pages/register/register"
+        })
+      }
+    })
+  },
+
   onLoad(options = {}) {
     this.activityId = safeText(options.activityId)
+    this.initialTab = safeText(options.tab)
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return
     this.refreshData()
   },
 
   async refreshData() {
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return
+
     this.setData({
       loading: true,
       emptyText: ""
@@ -588,8 +703,11 @@ Page({
       canDeleteFromCloud: deleteState.canDeleteFromCloud,
       ownerMissing: ownerState.ownerMissing,
       permissionTipText,
-      activeTab: ownerState.hasManagePermission ? this.data.activeTab : "overview"
+      activeTab: ownerState.hasManagePermission
+        ? (TAB_LIST.some(item => item.id === this.initialTab) ? this.initialTab : this.data.activeTab)
+        : "overview"
     })
+    this.initialTab = ""
   },
 
   async loadActivity() {
@@ -712,6 +830,7 @@ Page({
   },
 
   ensureManagePermission() {
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return false
     if (this.data.hasManagePermission) return true
     showNoManagePermissionToast()
     return false
@@ -1063,6 +1182,8 @@ Page({
   },
 
   async handleDeleteActivity() {
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return
+
     const activity = this.data.activity || {}
     const activityId = safeText(activity.activityId || this.data.activityId)
     if (!activityId) {
@@ -1096,7 +1217,7 @@ Page({
     }
 
     if (getActivityParticipantCount(activity, this.data.orders) > 0) {
-      showDeleteBlockedToast()
+      showDeleteBlockedModal(activity, this.data.orders)
       return
     }
 
@@ -1105,13 +1226,13 @@ Page({
       this.setData({
         orders: latestOrders.map(normalizeOrder)
       })
-      showDeleteBlockedToast()
+      showDeleteBlockedModal(activity, latestOrders.map(normalizeOrder))
       return
     }
 
     wx.showModal({
       title: "永久删除活动",
-      content: "删除后活动将从公开展示和活动管理中移除，不能恢复。确认删除吗？",
+      content: buildPublishedDeleteConfirmContent(activity),
       confirmText: "删除",
       confirmColor: "#E95A4F",
       cancelText: "取消",
@@ -1170,10 +1291,11 @@ Page({
       const latestOrders = await this.loadOrders(activityId)
       if (getActivityParticipantCount(activity, latestOrders) > 0) {
         wx.hideLoading()
+        const normalizedOrders = latestOrders.map(normalizeOrder)
         this.setData({
-          orders: latestOrders.map(normalizeOrder)
+          orders: normalizedOrders
         })
-        showDeleteBlockedToast()
+        showDeleteBlockedModal(activity, normalizedOrders)
         return
       }
 

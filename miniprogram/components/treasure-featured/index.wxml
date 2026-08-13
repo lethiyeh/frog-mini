@@ -1,0 +1,43 @@
+<view class="featured-section">
+  <swiper
+    class="featured-swiper"
+    autoplay="{{true}}"
+    circular="{{true}}"
+    interval="3200"
+    duration="360"
+    bindchange="handleSwiperChange"
+  >
+    <block wx:for="{{sponsorBanners}}" wx:key="code">
+      <swiper-item>
+        <view
+          class="featured-card featured-card--{{item.code}}"
+          bindtap="handleTap"
+          data-code="{{item.code}}"
+          data-title="{{item.title}}"
+          hover-class="featured-card--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="featured-card__art">
+            <image
+              wx:if="{{item.image || item.imageUrl || item.bannerUrl || item.banner_url}}"
+              class="featured-card__image"
+              src="{{item.image || item.imageUrl || item.bannerUrl || item.banner_url}}"
+              mode="aspectFill"
+            />
+          </view>
+        </view>
+      </swiper-item>
+    </block>
+  </swiper>
+
+  <view class="featured-pagination">
+    <view class="featured-pagination__label">广告</view>
+    <view class="featured-progress">
+      <block wx:for="{{sponsorBanners}}" wx:key="code">
+        <view class="featured-progress__line {{currentIndex === index ? 'featured-progress__line--active' : ''}}"></view>
+      </block>
+    </view>
+    <view class="featured-pagination__count">{{currentIndex + 1}}/{{sponsorBanners.length}}</view>
+  </view>
+</view>

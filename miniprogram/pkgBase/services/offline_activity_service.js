@@ -1,6 +1,9 @@
 const OFFLINE_ACTIVITY_COLLECTION = "fc_offline_activities"
 const MERCHANT_OFFLINE_ACTIVITY_PREVIEW_STORAGE_KEY = "fc_merchant_offline_activity_preview_v1"
 const OFFLINE_ACTIVITY_CLOUD_FUNCTION = "offlineActivityService"
+const userStateService = require("../../shared/services/user-state-service")
+const merchantCloudService = require("./merchant-cloud-service")
+const DEFAULT_TICKET_UNIT = "人"
 const PAID_VERIFICATION_METHOD = "onsite_qr_verify"
 const PAID_VERIFICATION_METHOD_TEXT = "到场扫码核销"
 const REFUND_POLICY_TEXT_MAP = {
@@ -21,6 +24,82 @@ function createActivityProductCode() {
   return `offline_activity_product_${Date.now()}_${Math.floor(Math.random() * 100000)}`
 }
 
+async function assertOfflineActivityPublishAccess() {
+  if (userStateService.isForceVisitorMode()) {
+    const error = new Error("fc_force_visitor_mode is active")
+    error.code = "FORCE_VISITOR_MODE"
+    error.stage = "identity"
+    throw error
+  }
+
+  const fcId = normalizeText(wx.getStorageSync("fc_id"))
+  if (!fcId) {
+    const error = new Error("fc_id is required")
+    error.code = "FC_ID_REQUIRED"
+    error.stage = "identity"
+    throw error
+  }
+
+  const profile = await merchantCloudService.getMerchantProfile()
+  if (!profile || !normalizeText(profile.merchantId)) {
+    const error = new Error("merchant identity is required")
+    error.code = "MERCHANT_REQUIRED"
+    error.stage = "merchant"
+    throw error
+  }
+
+  return profile
+}
+
+function normalizeFingerprintText(value) {
+  return normalizeText(value).replace(/\s+/g, " ").toLowerCase()
+}
+
+function normalizeFingerprintTime(value) {
+  const text = normalizeText(value)
+  if (!text) return ""
+
+  const date = new Date(text)
+  if (!Number.isNaN(date.getTime())) return date.toISOString()
+
+  return text
+}
+
+function normalizeFingerprintAmount(value) {
+  const amount = Number(String(value || "").replace(/[^\d.]/g, ""))
+  return Number.isFinite(amount) ? String(Math.round(amount * 100) / 100) : "0"
+}
+
+function createStableHash(text) {
+  let hash = 5381
+  const source = String(text || "")
+
+  for (let index = 0; index < source.length; index += 1) {
+    hash = ((hash << 5) + hash) + source.charCodeAt(index)
+    hash >>>= 0
+  }
+
+  return hash.toString(36)
+}
+
+function buildActivityFingerprint(payload = {}) {
+  const isPaid = normalizeBoolean(payload.isPaid) || normalizeText(payload.participationType) === "presale"
+  const parts = [
+    normalizeText(payload.merchantId || payload.merchant_id || payload.storeId || payload.store_id || payload.merchantFcId || payload.creatorFcId),
+    normalizeText(payload.storeId || payload.store_id || payload.merchantId || payload.merchant_id),
+    normalizeFingerprintText(payload.title),
+    normalizeFingerprintTime(payload.startAt || buildDateTime(payload.startDate, payload.startTime, "00:00")),
+    normalizeFingerprintTime(payload.endAt || buildDateTime(payload.endDate, payload.endTime, "23:59")),
+    normalizeFingerprintText(payload.location || payload.venueName || payload.address),
+    normalizeFingerprintText(payload.categoryKey || payload.category || payload.activityType || payload.activityCategory),
+    normalizeText(payload.participationType),
+    isPaid ? "paid" : "free",
+    normalizeFingerprintAmount(payload.price || payload.adultPrice || payload.ticketPrice || payload.activitySkuPrice)
+  ]
+
+  return `radar_${createStableHash(parts.join("|"))}`
+}
+
 async function callOfflineActivityCloud(action, data = {}) {
   if (!wx.cloud || typeof wx.cloud.callFunction !== "function") {
     const error = new Error("wx.cloud.callFunction is not available")
@@ -36,6 +115,9 @@ async function callOfflineActivityCloud(action, data = {}) {
 
   if (!result || result.ok !== true) {
     const error = new Error((result && result.message) || "offline activity cloud function failed")
+    error.code = normalizeText(result && result.errCode)
+    error.errCode = normalizeText(result && result.errCode)
+    error.errMsg = normalizeText(result && result.errMsg)
     error.stage = "cloud-function"
     error.result = result
     throw error
@@ -131,7 +213,12 @@ function normalizeTicketItems(items = [], fallback = {}) {
     label: normalizeText(item && item.label) || `收费项${index + 1}`,
     model: normalizeText(item && (item.model || item.ticketModel || item.name || item.title)),
     price: normalizeText(item && (item.price || item.ticketPrice)),
-    unit: normalizeText(item && (item.unit || item.ticketUnit)) || "张",
+    unit: normalizeText(item && (item.unit || item.ticketUnit)) === "张" &&
+      !normalizeText(item && (item.model || item.ticketModel || item.name || item.title)) &&
+      !normalizeText(item && (item.price || item.ticketPrice)) &&
+      !normalizeText(item && (item.stock || item.ticketStock))
+      ? DEFAULT_TICKET_UNIT
+      : (normalizeText(item && (item.unit || item.ticketUnit)) || DEFAULT_TICKET_UNIT),
     stock: normalizeText(item && (item.stock || item.ticketStock))
   })).filter(item => item.model || item.price || item.stock)
 
@@ -139,7 +226,7 @@ function normalizeTicketItems(items = [], fallback = {}) {
 
   const model = normalizeText(fallback.ticketModel || fallback.activitySkuModel)
   const price = normalizeText(fallback.ticketPrice || fallback.activitySkuPrice || fallback.price || fallback.adultPrice)
-  const unit = normalizeText(fallback.ticketUnit || fallback.activitySkuUnit || fallback.unit) || "张"
+  const unit = normalizeText(fallback.ticketUnit || fallback.activitySkuUnit || fallback.unit) || DEFAULT_TICKET_UNIT
   const stock = normalizeText(fallback.ticketStock || fallback.activitySkuStock || fallback.stock)
 
   if (!model && !price && !stock) return []
@@ -263,9 +350,7 @@ function getCurrentActivityOwnerQueryFields() {
   const currentFcId = normalizeText(wx.getStorageSync("fc_id"))
   const currentOpenid = normalizeText(wx.getStorageSync("fc_openid"))
   const currentMerchantId = normalizeText(
-    wx.getStorageSync("pkgbase_current_merchant_id") ||
-    wx.getStorageSync("fc_current_store_id") ||
-    wx.getStorageSync("merchantId")
+    merchantCloudService.getLocalMerchantId && merchantCloudService.getLocalMerchantId()
   )
   const currentMerchantFcId = normalizeText(
     wx.getStorageSync("pkgbase_current_merchant_fc_id") ||
@@ -302,6 +387,110 @@ function mergeActivityRecords(records = []) {
       const bTime = new Date(b.updatedAt || b.createdAt || 0).getTime() || Number(b.updatedAt || b.createdAt || 0)
       return bTime - aTime
     })
+}
+
+function isDeletedActivityRecord(item = {}) {
+  const status = normalizeText(item.status).toLowerCase()
+  const lifecycleStatus = normalizeText(item.lifecycle_status || item.lifecycleStatus).toLowerCase()
+  return status === "deleted" ||
+    lifecycleStatus === "deleted" ||
+    item.isDeleted === true ||
+    item.is_deleted === true
+}
+
+function normalizeActivityId(record = {}) {
+  return normalizeText(record.activityId || record.id || record._id)
+}
+
+async function findOfflineActivityDoc(activityId) {
+  const safeActivityId = normalizeText(activityId)
+  if (!safeActivityId || !wx.cloud || typeof wx.cloud.database !== "function") return null
+
+  const db = wx.cloud.database()
+
+  try {
+    const byActivityId = await db.collection(OFFLINE_ACTIVITY_COLLECTION)
+      .where({ activityId: safeActivityId })
+      .limit(1)
+      .get()
+    const list = Array.isArray(byActivityId.data) ? byActivityId.data : []
+    if (list.length) return list[0]
+  } catch (error) {
+    console.error("按 activityId 查找线下活动失败：", error)
+  }
+
+  try {
+    const byDoc = await db.collection(OFFLINE_ACTIVITY_COLLECTION).doc(safeActivityId).get()
+    if (byDoc && byDoc.data) return byDoc.data
+  } catch (error) {
+    console.error("按 _id 查找线下活动失败：", error)
+  }
+
+  return null
+}
+
+function getActivitySortTime(record = {}) {
+  const rawTime = record.deletedAt || record.deleted_at || record.updatedAt || record.updated_at || record.createdAt || record.created_at
+  if (typeof rawTime === "number" && Number.isFinite(rawTime)) return rawTime
+  const time = new Date(rawTime || 0).getTime()
+  return Number.isFinite(time) ? time : 0
+}
+
+async function getDeletedOfflineActivityList() {
+  const list = await listOfflineActivitiesForCurrentMerchant()
+  return list
+    .filter(isDeletedActivityRecord)
+    .sort((a, b) => getActivitySortTime(b) - getActivitySortTime(a))
+}
+
+async function softDeleteOfflineActivity(activityId) {
+  const activity = await findOfflineActivityDoc(activityId)
+  if (!activity) return { ok: false, source: "none", activity: null }
+
+  const safeActivityId = normalizeActivityId(activity)
+  const docId = normalizeText(activity._id)
+  const deletedAt = new Date()
+  const originalStatus = normalizeText(activity.originalStatus || activity.original_status || activity.status)
+  const updatedAt = getNow()
+  const deleteData = {
+    status: "deleted",
+    visibility: "private",
+    isDeleted: true,
+    is_deleted: true,
+    deletedAt,
+    deleted_at: deletedAt,
+    deleteReason: "merchant_delete",
+    delete_reason: "merchant_delete",
+    lifecycleStatus: "deleted",
+    lifecycle_status: "deleted",
+    originalStatus,
+    original_status: originalStatus,
+    updatedAt,
+    updated_at: updatedAt
+  }
+
+  if (!wx.cloud || typeof wx.cloud.database !== "function") {
+    const error = new Error("wx.cloud.database is not available")
+    error.stage = "database"
+    throw error
+  }
+
+  const db = wx.cloud.database()
+  if (docId) {
+    await db.collection(OFFLINE_ACTIVITY_COLLECTION).doc(docId).update({
+      data: deleteData
+    })
+  } else {
+    await db.collection(OFFLINE_ACTIVITY_COLLECTION)
+      .where({ activityId: safeActivityId })
+      .update({ data: deleteData })
+  }
+
+  return {
+    ok: true,
+    source: "cloud",
+    activity: Object.assign({}, activity, deleteData)
+  }
 }
 
 async function listOfflineActivitiesForCurrentMerchant() {
@@ -462,6 +651,7 @@ function normalizeOfflineActivity(payload = {}) {
     creatorFcId: normalizeText(payload.creatorFcId),
     creatorOpenid: normalizeText(payload.creatorOpenid),
     merchantId: normalizeText(payload.merchantId),
+    storeId: normalizeText(payload.storeId || payload.store_id || payload.merchantId),
     merchantFcId: normalizeText(payload.merchantFcId),
     title: normalizeText(payload.title),
     organizerName: normalizeText(payload.organizerName),
@@ -525,6 +715,10 @@ function normalizeOfflineActivity(payload = {}) {
     status: normalizeText(payload.status) || "published",
     createdAt: payload.createdAt || "",
     updatedAt: payload.updatedAt || "",
+    publishedAt: payload.publishedAt || "",
+    publishRequestId: normalizeText(payload.publishRequestId),
+    activityFingerprint: normalizeText(payload.activityFingerprint),
+    duplicateCheckSource: normalizeText(payload.duplicateCheckSource),
     source: normalizeText(payload.source) || "merchant_publish"
   }
 
@@ -544,6 +738,7 @@ const UPDATE_FORBIDDEN_FIELDS = [
   "creatorFcId",
   "creatorOpenid",
   "merchantId",
+  "storeId",
   "merchantFcId",
   "heatCount",
   "favoriteCount",
@@ -558,7 +753,11 @@ const UPDATE_FORBIDDEN_FIELDS = [
   "verifyCode",
   "verifyStatus",
   "confirmCode",
-  "confirmStatus"
+  "confirmStatus",
+  "activityFingerprint",
+  "duplicateCheckSource",
+  "publishedAt",
+  "publishRequestId"
 ]
 
 const ACTIVITY_PRODUCT_LOCKED_UPDATE_FIELDS = [
@@ -697,6 +896,8 @@ async function uploadActivityDetailImagesInHtml(html, activityId) {
 }
 
 async function updateOfflineActivity(activityId, payload = {}) {
+  await assertOfflineActivityPublishAccess()
+
   const safeActivityId = normalizeText(activityId)
   if (!safeActivityId) {
     const error = new Error("activityId is required")
@@ -717,14 +918,101 @@ async function updateOfflineActivity(activityId, payload = {}) {
   })
 }
 
+function isDuplicateCheckUnavailable(error) {
+  const message = `${normalizeText(error && error.errMsg)} ${normalizeText(error && error.message)}`
+  return message.includes("collection not exists") ||
+    message.includes("Db or Table not exist") ||
+    message.includes("DATABASE_COLLECTION_NOT_EXIST") ||
+    message.includes("permission") ||
+    normalizeText(error && error.errCode) === "-502005"
+}
+
+async function queryDuplicateActivityByOwnerField(db, field, value, fingerprint, excludeActivityId) {
+  const ownerValue = normalizeText(value)
+  if (!ownerValue) return []
+
+  const command = db.command
+  const whereQuery = {
+    activityFingerprint: fingerprint
+  }
+  whereQuery[field] = ownerValue
+
+  if (command && typeof command.nin === "function") {
+    whereQuery.status = command.nin(["deleted", "offline", "canceled", "cancelled"])
+  }
+
+  const res = await db.collection(OFFLINE_ACTIVITY_COLLECTION).where(whereQuery).limit(10).get()
+  const list = Array.isArray(res && res.data) ? res.data : []
+
+  return list.filter(item => {
+    const itemActivityId = normalizeText(item && (item.activityId || item.id || item._id))
+    const status = normalizeText(item && item.status).toLowerCase()
+    if (excludeActivityId && itemActivityId === excludeActivityId) return false
+    return !["deleted", "offline", "canceled", "cancelled"].includes(status)
+  })
+}
+
+async function findDuplicateOfflineActivity(record = {}) {
+  const fingerprint = normalizeText(record.activityFingerprint)
+  if (!fingerprint || !wx.cloud || typeof wx.cloud.database !== "function") return null
+
+  const db = wx.cloud.database()
+  const excludeActivityId = normalizeText(record.activityId || record.id)
+  const ownerQueries = [
+    ["merchantId", record.merchantId],
+    ["storeId", record.storeId],
+    ["merchantFcId", record.merchantFcId],
+    ["creatorFcId", record.creatorFcId]
+  ]
+  const seen = Object.create(null)
+
+  for (let index = 0; index < ownerQueries.length; index += 1) {
+    const query = ownerQueries[index]
+    let matches = []
+
+    try {
+      matches = await queryDuplicateActivityByOwnerField(db, query[0], query[1], fingerprint, excludeActivityId)
+    } catch (error) {
+      if (isDuplicateCheckUnavailable(error)) continue
+      throw error
+    }
+
+    for (let matchIndex = 0; matchIndex < matches.length; matchIndex += 1) {
+      const match = matches[matchIndex]
+      const matchId = normalizeText(match && (match._id || match.activityId || match.id))
+      if (matchId && seen[matchId]) continue
+      if (matchId) seen[matchId] = true
+      return match
+    }
+  }
+
+  return null
+}
+
 async function createOfflineActivity(payload = {}) {
+  await assertOfflineActivityPublishAccess()
+
   const now = getNow()
   const record = normalizeOfflineActivity(Object.assign({}, payload, {
     createdAt: now,
     updatedAt: now,
+    publishedAt: now,
     status: "published",
     source: "merchant_publish"
   }))
+  record.activityFingerprint = buildActivityFingerprint(record)
+  record.duplicateCheckSource = "publish"
+  record.publishRequestId = normalizeText(payload.publishRequestId) || `publish_${Date.now()}_${Math.floor(Math.random() * 100000)}`
+
+  const duplicatedActivity = await findDuplicateOfflineActivity(record)
+  if (duplicatedActivity) {
+    const error = new Error("发现重复活动，请先检查已发布内容。")
+    error.code = "DUPLICATE_ACTIVITY"
+    error.stage = "duplicate-check"
+    error.duplicatedActivity = duplicatedActivity
+    throw error
+  }
+
   const result = await callOfflineActivityCloud("create", { payload: record })
 
   return Object.assign({}, result, {
@@ -759,6 +1047,9 @@ module.exports = {
   getOfflineActivityDraft,
   clearOfflineActivityDraft,
   listOfflineActivitiesForCurrentMerchant,
+  getDeletedOfflineActivityList,
+  softDeleteOfflineActivity,
   saveOfflineActivityPreviewLocally,
+  buildActivityFingerprint,
   normalizeOfflineActivity
 }

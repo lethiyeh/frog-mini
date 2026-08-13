@@ -1,0 +1,140 @@
+.featured-section {
+  margin-top: 0;
+  margin-left: -24rpx;
+  margin-right: -24rpx;
+  margin-bottom: 64rpx;
+}
+
+.featured-swiper {
+  width: 100%;
+  height: 750rpx;
+}
+
+.featured-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #101820;
+  border-top: 2rpx solid rgba(46, 46, 52, 0.16);
+  border-bottom: 2rpx solid rgba(46, 46, 52, 0.16);
+  border-radius: 0;
+  box-shadow: 0 12rpx 26rpx rgba(0, 0, 0, 0.16);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.08s ease;
+  box-sizing: border-box;
+}
+
+.featured-card--pressed {
+  box-shadow: 0 7rpx 18rpx rgba(0, 0, 0, 0.12);
+  opacity: 0.9;
+}
+
+.featured-card__art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.featured-card__image {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.featured-pagination {
+  min-height: 72rpx;
+  padding: 0 32rpx;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  box-sizing: border-box;
+  background: #ffffff;
+}
+
+.featured-pagination__label,
+.featured-pagination__count {
+  flex-shrink: 0;
+  color: #69746F;
+  font-size: 22rpx;
+  line-height: 1;
+  font-weight: 400;
+}
+
+.featured-pagination__count {
+  min-width: 54rpx;
+  color: #1E2732;
+  text-align: right;
+}
+
+.featured-progress {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.featured-progress__line {
+  height: 4rpx;
+  min-width: 0;
+  flex: 1;
+  background: #D9DFE5;
+}
+
+.featured-progress__line--active {
+  height: 6rpx;
+  background: #1FAD83;
+}
+
+.featured-card--title-sponsor,
+.featured-card--title-sponsor .featured-card__art {
+  background: #1FAD83;
+}
+
+.featured-card--special-1,
+.featured-card--special-1 .featured-card__art {
+  background: #3E82D8;
+}
+
+.featured-card--special-2,
+.featured-card--special-2 .featured-card__art {
+  background: #6E5AA6;
+}
+
+.featured-card--special-3,
+.featured-card--special-3 .featured-card__art {
+  background: #E978A7;
+}
+
+.featured-card--joint-1,
+.featured-card--joint-1 .featured-card__art {
+  background: #D7B53A;
+}
+
+.featured-card--joint-2,
+.featured-card--joint-2 .featured-card__art {
+  background: #E95A4F;
+}
+
+.featured-card--joint-3,
+.featured-card--joint-3 .featured-card__art {
+  background: #E9A23B;
+}
+
+.featured-card--joint-4,
+.featured-card--joint-4 .featured-card__art {
+  background: #3F8F6B;
+}
+
+.featured-card--joint-5,
+.featured-card--joint-5 .featured-card__art {
+  background: #1FAD83;
+}
+
+.featured-card--joint-6,
+.featured-card--joint-6 .featured-card__art {
+  background: #3E82D8;
+}

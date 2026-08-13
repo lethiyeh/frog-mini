@@ -1,0 +1,78 @@
+<view class="detail-page">
+  <view wx:if="{{loading}}" class="empty-card">
+    <view class="empty-title">正在读取客户</view>
+  </view>
+
+  <view wx:elif="{{!hasMember}}" class="empty-card">
+    <view class="empty-title">{{emptyTitle}}</view>
+    <view class="empty-desc">{{emptyDesc}}</view>
+  </view>
+
+  <block wx:else>
+    <view class="profile-card">
+      <view class="avatar" style="background: {{member.avatarColor}};">
+        <image wx:if="{{member.avatarUrl}}" class="avatar__image" src="{{member.avatarUrl}}" mode="aspectFill" />
+        <text wx:else>{{member.avatarText}}</text>
+      </view>
+      <view class="profile-main">
+        <view class="nickname">{{member.nickname}}</view>
+        <view class="customer-date">{{member.customerDateText}}</view>
+      </view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-head">累计数据</view>
+      <view class="metric-grid">
+        <view class="metric-item">
+          <view class="metric-label">商品购买</view>
+          <view class="metric-value">{{member.treasureOrderCount}} 次</view>
+        </view>
+        <view class="metric-item">
+          <view class="metric-label">累计消费</view>
+          <view class="metric-value">¥{{member.totalPaidAmount}}</view>
+        </view>
+        <view class="metric-item">
+          <view class="metric-label">活动参与</view>
+          <view class="metric-value">{{member.radarActivityCount}} 次</view>
+        </view>
+        <view class="metric-item">
+          <view class="metric-label">最近行为</view>
+          <view class="metric-value metric-value--small">{{member.lastActionText}}</view>
+        </view>
+      </view>
+      <view class="info-row">
+        <view class="info-row__label">会员等级</view>
+        <view class="info-row__value">{{member.levelDisplayName || member.levelName}}</view>
+      </view>
+    </view>
+
+    <view class="record-section">
+      <view class="record-tabs">
+        <view class="record-tab {{activeRecordTab === 'orders' ? 'record-tab--active' : ''}}" data-key="orders" bindtap="handleRecordTabTap">商品订单</view>
+        <view class="record-tab {{activeRecordTab === 'activities' ? 'record-tab--active' : ''}}" data-key="activities" bindtap="handleRecordTabTap">活动记录</view>
+      </view>
+
+      <block wx:if="{{activeRecordTab === 'orders'}}">
+        <view wx:if="{{member.recentOrders.length === 0}}" class="record-empty">暂无商品订单</view>
+        <view wx:for="{{member.recentOrders}}" wx:key="id" class="record-row">
+          <view class="record-row__main">
+            <view class="record-title">{{item.title}}</view>
+            <view class="record-time">{{item.timeText}}</view>
+          </view>
+          <view class="record-amount">¥{{item.amount}}</view>
+        </view>
+      </block>
+
+      <block wx:else>
+        <view wx:if="{{member.recentActivities.length === 0}}" class="record-empty">暂无活动记录</view>
+        <view wx:for="{{member.recentActivities}}" wx:key="id" class="record-row">
+          <view class="record-row__main">
+            <view class="record-title">{{item.title}}</view>
+            <view class="record-time">{{item.timeText}} · {{item.statusText}}</view>
+          </view>
+          <view class="record-amount">¥{{item.amount}}</view>
+        </view>
+      </block>
+    </view>
+  </block>
+</view>

@@ -6,6 +6,10 @@
 
   <view class="check-panel">
     <view class="detail-row">
+      <view class="detail-label">主体认证</view>
+      <view class="detail-value">{{qualificationOk ? "已通过" : "未通过"}}（{{qualificationStatus || "none"}}）</view>
+    </view>
+    <view class="detail-row">
       <view class="detail-label">商品名称</view>
       <view class="detail-value">{{goodsName}}</view>
     </view>

@@ -1,6 +1,4 @@
 {
-  "navigationStyle": "custom",
-  "usingComponents": {
-    "fc-header": "/components/fc-header/fc-header"
-  }
+  "usingComponents": {},
+  "navigationBarTitleText": "基础设置"
 }

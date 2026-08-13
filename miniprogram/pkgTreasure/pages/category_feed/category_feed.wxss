@@ -1,0 +1,301 @@
+page {
+  height: 100vh;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.page {
+  height: 100vh;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.page-scroll {
+  height: calc(100vh - 156rpx);
+}
+
+.page-body {
+  padding: 28rpx 32rpx 0;
+  box-sizing: border-box;
+}
+
+.hero-card {
+  position: relative;
+  min-height: 520rpx;
+  padding: 42rpx 34rpx;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 2rpx solid rgba(46, 46, 52, 0.24);
+  border-radius: 24rpx;
+  box-shadow: 0 14rpx 30rpx rgba(0, 0, 0, 0.20);
+  color: #FFFDF7;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.08s ease;
+}
+
+.hero-card--pressed {
+  transform: translateY(9rpx) scale(0.982);
+  box-shadow: 0 7rpx 18rpx rgba(0, 0, 0, 0.16);
+  opacity: 0.96;
+}
+
+.hero-mark {
+  position: absolute;
+  right: -32rpx;
+  bottom: 10rpx;
+  font-size: 300rpx;
+  line-height: 1;
+  font-weight: 900;
+  color: rgba(255, 253, 247, 0.20);
+}
+
+.hero-kicker {
+  position: relative;
+  display: inline-flex;
+  min-height: 44rpx;
+  padding: 0 18rpx;
+  align-items: center;
+  border-radius: 12rpx;
+  background: rgba(255, 253, 247, 0.18);
+  color: rgba(255, 253, 247, 0.92);
+  font-size: 20rpx;
+  font-weight: 900;
+  letter-spacing: 2rpx;
+  z-index: 2;
+}
+
+.hero-title {
+  position: relative;
+  margin-top: 216rpx;
+  font-size: 58rpx;
+  line-height: 1.08;
+  font-weight: 900;
+  color: #FFFDF7;
+  z-index: 2;
+}
+
+.hero-desc {
+  position: relative;
+  margin-top: 16rpx;
+  max-width: 430rpx;
+  font-size: 28rpx;
+  line-height: 1.45;
+  font-weight: 800;
+  color: rgba(255, 253, 247, 0.92);
+  z-index: 2;
+}
+
+.hero-card--food { background: #E9A23B; }
+.hero-card--fun { background: #6E5AA6; }
+.hero-card--beauty { background: #E978A7; }
+.hero-card--useful { background: #1FAD83; }
+.hero-card--care { background: #3F8F6B; }
+.hero-card--study { background: #3E82D8; }
+.hero-card--active { background: #E95A4F; }
+.hero-card--coin { background: #D7B53A; }
+.hero-card--newshop { background: #243A5A; }
+
+.editor-section {
+  margin-top: 76rpx;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+
+.section-copy {
+  min-width: 0;
+}
+
+.section-title {
+  font-size: 48rpx;
+  line-height: 1.12;
+  font-weight: 900;
+  color: #2E2E34;
+}
+
+.section-desc {
+  margin-top: 10rpx;
+  font-size: 28rpx;
+  line-height: 1.42;
+  color: #2E2E34;
+}
+
+.pixel-badge {
+  width: 86rpx;
+  height: 86rpx;
+  flex-shrink: 0;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
+  background: #FFFDF7;
+  color: #2E2E34;
+  font-size: 26rpx;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tile-panel {
+  margin-top: 30rpx;
+  padding: 24rpx;
+  box-sizing: border-box;
+  background: #FFFDF7;
+  border: 2rpx solid rgba(46, 46, 52, 0.22);
+  border-radius: 24rpx;
+  box-shadow: 0 14rpx 30rpx rgba(46, 46, 52, 0.16);
+}
+
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16rpx;
+}
+
+.tile-card {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 8rpx;
+  background: #F6EEDD;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.08s ease;
+}
+
+.tile-card--pressed {
+  transform: translateY(9rpx) scale(0.982);
+  box-shadow: 1rpx 1rpx 0 #2E2E34, inset 0 8rpx 0 rgba(31, 36, 48, 0.14);
+  opacity: 0.96;
+}
+
+.tile-image-wrap,
+.tile-color,
+.tile-image,
+.tile-shade {
+  position: absolute;
+  inset: 0;
+}
+
+.tile-image {
+  width: 100%;
+  height: 100%;
+}
+
+.tile-shade {
+  background: linear-gradient(180deg, rgba(46, 46, 52, 0) 34%, rgba(46, 46, 52, 0.38) 100%);
+}
+
+.tile-color {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 42%),
+    #F6EEDD;
+}
+
+.tile-name {
+  position: absolute;
+  left: 14rpx;
+  right: 14rpx;
+  bottom: 14rpx;
+  color: #2E2E34;
+  font-size: 24rpx;
+  line-height: 1.2;
+  font-weight: 900;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile-card--real .tile-name {
+  color: #FFFDF7;
+  text-shadow: 0 4rpx 10rpx rgba(0, 0, 0, 0.34);
+}
+
+.tile-card--pink .tile-color { background-color: #F7D7DA; }
+.tile-card--cream .tile-color { background-color: #F6EEDD; }
+.tile-card--grass .tile-color { background-color: #C9E38A; }
+.tile-card--sprout .tile-color { background-color: #AFCF6D; }
+.tile-card--mist .tile-color { background-color: #CFE7F7; }
+.tile-card--sky .tile-color { background-color: #8FC9F0; }
+.tile-card--purple .tile-color { background-color: #D8C8EA; }
+.tile-card--gray .tile-color { background-color: #D9DFE5; }
+.tile-card--peach .tile-color { background-color: #F8C9A8; }
+
+.story-list {
+  margin-top: 78rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 26rpx;
+}
+
+.story-card {
+  overflow: hidden;
+  background: #FFFDF7;
+  border: 2rpx solid rgba(46, 46, 52, 0.22);
+  border-radius: 24rpx;
+  box-shadow: 0 14rpx 30rpx rgba(46, 46, 52, 0.16);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.08s ease;
+}
+
+.story-card--pressed {
+  transform: translateY(9rpx) scale(0.982);
+  box-shadow: 0 7rpx 18rpx rgba(46, 46, 52, 0.12);
+  opacity: 0.96;
+}
+
+.story-color {
+  position: relative;
+  height: 260rpx;
+  overflow: hidden;
+}
+
+.story-color::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, rgba(255, 253, 247, 0.22) 0 24%, transparent 24% 100%),
+    currentColor;
+}
+
+.story-word {
+  position: absolute;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 28rpx;
+  color: rgba(255, 253, 247, 0.72);
+  font-size: 50rpx;
+  line-height: 1;
+  font-weight: 900;
+}
+
+.story-body {
+  padding: 26rpx 24rpx 28rpx;
+}
+
+.story-title {
+  color: #2E2E34;
+  font-size: 38rpx;
+  line-height: 1.18;
+  font-weight: 900;
+}
+
+.story-desc {
+  margin-top: 12rpx;
+  color: #667181;
+  font-size: 26rpx;
+  line-height: 1.52;
+  font-weight: 700;
+}
+
+.story-card--food .story-color { color: #E9A23B; }
+.story-card--fun .story-color { color: #6E5AA6; }
+.story-card--beauty .story-color { color: #E978A7; }
+.story-card--useful .story-color { color: #1FAD83; }
+.story-card--care .story-color { color: #3F8F6B; }
+.story-card--study .story-color { color: #3E82D8; }
+.story-card--active .story-color { color: #E95A4F; }
+.story-card--coin .story-color { color: #D7B53A; }
+.story-card--newshop .story-color { color: #243A5A; }
+
+.bottom-space {
+  height: 96rpx;
+}

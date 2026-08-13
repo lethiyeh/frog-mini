@@ -1,5 +1,7 @@
-const radarStore = require("../../services/radar_mock_store")
+﻿const radarStore = require("../../services/radar_mock_store")
 const offlineActivityOrderService = require("../../services/offline_activity_order_service")
+const activityStatus = require("../../services/activity_status")
+const userStateService = require("../../../shared/services/user-state-service")
 
 const OFFLINE_ACTIVITY_COLLECTION = "fc_offline_activities"
 const OFFLINE_ACTIVITY_ORDER_COLLECTION = "fc_offline_activity_orders"
@@ -57,6 +59,23 @@ function triggerLightHaptic() {
       // Ignore haptic failures in unsupported environments.
     }
   }
+}
+
+function getActivityActionIdentityState() {
+  const fcId = safeText(wx.getStorageSync("fc_id"))
+  const forceVisitorMode = userStateService.isForceVisitorMode()
+
+  return {
+    fcId,
+    forceVisitorMode,
+    canUseFcIdentity: !!fcId && !forceVisitorMode
+  }
+}
+
+function isActivityIdentityError(error) {
+  return safeText(error && error.stage) === "identity" ||
+    safeText(error && error.code) === "FORCE_VISITOR_MODE" ||
+    safeText(error && error.code) === "FC_ID_REQUIRED"
 }
 
 function isCollectionNotExists(error) {
@@ -308,10 +327,87 @@ function getRawActivityPrice(activity = {}) {
   return activity.ticketPrice || activity.activitySkuPrice || activity.price || activity.adultPrice || activity.fee || ""
 }
 
+function hasOwnValue(target = {}, key = "") {
+  return Object.prototype.hasOwnProperty.call(target, key) && target[key] !== undefined && target[key] !== null && target[key] !== ""
+}
+
+function parseMoney(value) {
+  if (value === undefined || value === null || value === "") return NaN
+  const numberValue = Number(String(value).replace(/[^\d.]/g, ""))
+  return Number.isFinite(numberValue) ? numberValue : NaN
+}
+
+function hasPositiveMoney(value) {
+  const amount = parseMoney(value)
+  return Number.isFinite(amount) && amount > 0
+}
+
+function hasPositiveTicketItem(activity = {}) {
+  const source = Array.isArray(activity.ticketItems) && activity.ticketItems.length
+    ? activity.ticketItems
+    : (Array.isArray(activity.activitySkuList) && activity.activitySkuList.length
+      ? activity.activitySkuList
+      : (Array.isArray(activity.skuList) ? activity.skuList : []))
+
+  return source.some(item => hasPositiveMoney(item && (item.price || item.ticketPrice || item.amount)))
+}
+
+function hasOtherCharge(activity = {}) {
+  return hasPositiveMoney(activity.childPrice) ||
+    hasPositiveMoney(activity.ticketPrice) ||
+    hasPositiveMoney(activity.activitySkuPrice) ||
+    hasPositiveMoney(activity.fee) ||
+    hasPositiveTicketItem(activity)
+}
+
+function isFreeActivity(activity = {}, detail = {}) {
+  const source = Object.assign({}, activity, detail)
+  const participationType = safeText(source.participationType)
+  const payMode = safeText(source.payMode)
+  const payStatus = safeText(source.payStatus)
+
+  if (source.isPaid === false) return true
+  if (participationType === "none") return true
+  if (payMode === "free") return true
+  if (payStatus === "free") return true
+  if (hasOwnValue(source, "price") && parseMoney(source.price) === 0) return true
+  if (hasOwnValue(source, "adultPrice") && parseMoney(source.adultPrice) === 0 && !hasOtherCharge(source)) return true
+
+  return false
+}
+
+function isPaidActivity(activity = {}, detail = {}) {
+  if (isFreeActivity(activity, detail)) return false
+
+  const source = Object.assign({}, activity, detail)
+  const participationType = safeText(source.participationType)
+  const signalType = safeText(source.signalType)
+
+  return source.isPaid === true ||
+    participationType === "presale" ||
+    signalType === "encrypted" ||
+    hasPositiveMoney(source.price) ||
+    hasPositiveMoney(source.adultPrice) ||
+    hasOtherCharge(source)
+}
+
+function isFreeActivityOrderRecord(order = {}) {
+  const payStatus = safeText(order.payStatus)
+  const joinStatus = safeText(order.joinStatus)
+  const orderStatus = safeText(order.orderStatus)
+  const amount = parseMoney(order.amount == null || order.amount === "" ? order.price : order.amount)
+
+  return payStatus === "free" ||
+    joinStatus === "joined" ||
+    orderStatus === "joined" ||
+    (Number.isFinite(amount) && amount === 0)
+}
+
 function resolveParticipationType(activity = {}) {
   const type = safeText(activity.participationType)
   const signalType = safeText(activity.signalType)
-  if (type === "presale" || activity.isPaid === true || signalType === "encrypted") return "presale"
+  if (isFreeActivity(activity)) return "none"
+  if (type === "presale" || activity.isPaid === true || signalType === "encrypted" || isPaidActivity(activity)) return "presale"
   return "none"
 }
 
@@ -346,33 +442,58 @@ function resolveConfirmMode(activity = {}, participationType = "") {
 function buildPrimaryActionText(activity = {}, isPaid = false) {
   const participationType = resolveParticipationType(activity)
 
-  if (participationType === "presale") return "呱呱"
-  return "呱呱"
+  if (participationType === "presale" || isPaid) return "确认参加"
+  return "免费参与"
 }
 
 function buildConfirmButtonText(participationType, isPaid) {
-  if (participationType === "presale") return "确认"
-  return "确认"
+  if (participationType === "presale" || isPaid) return "确认参加"
+  return "确认参加"
 }
 
 function buildJoinedActionText(participationType) {
-  if (participationType === "presale") return "已呱呱"
-  return "已呱呱"
+  if (participationType === "presale") return "已参加"
+  return "已参加"
 }
 
-function applyOrderStateToDetail(detail = {}, order = null) {
+function applyOrderStateToDetail(detail = {}, order = null, activity = {}) {
   const nextDetail = Object.assign({}, detail, {
     currentOrder: order || null,
     paymentAction: false
   })
 
+  if (hasActivityEnded(activity)) {
+    nextDetail.primaryActionText = "活动已结束"
+    nextDetail.joinDisabled = true
+    nextDetail.joinDisabledReason = "活动已结束，不能继续参与或支付"
+    nextDetail.paymentAction = false
+    return nextDetail
+  }
+
   if (!order) return nextDetail
 
+  const activityIsFree = isFreeActivity(activity, detail)
   const payStatus = safeText(order.payStatus)
   const joinStatus = safeText(order.joinStatus)
   const participationType = safeText(order.participationType || detail.participationType)
   const confirmMode = safeText(order.confirmMode || detail.confirmMode, detail.confirmMode || "none")
   const confirmStatus = safeText(order.confirmStatus || order.verifyStatus)
+
+  if (activityIsFree) {
+    if (!isFreeActivityOrderRecord(order)) return nextDetail
+
+    if (confirmMode === "checkin" && confirmStatus === "pending") {
+      nextDetail.primaryActionText = "待签到"
+    } else if (confirmMode === "verify" && (confirmStatus === "pending" || safeText(order.verifyStatus) === "pending")) {
+      nextDetail.primaryActionText = "待核销"
+    } else {
+      nextDetail.primaryActionText = buildJoinedActionText("none")
+    }
+    nextDetail.joinDisabled = true
+    nextDetail.joinDisabledReason = nextDetail.primaryActionText
+    nextDetail.paymentAction = false
+    return nextDetail
+  }
 
   if (payStatus === "free" || joinStatus === "joined" || order.orderStatus === "joined") {
     if (confirmMode === "checkin" && confirmStatus === "pending") {
@@ -407,12 +528,12 @@ function applyOrderStateToDetail(detail = {}, order = null) {
   if (payStatus === "failed" || payStatus === "cancelled") {
     nextDetail.primaryActionText = "重新支付"
     nextDetail.joinDisabled = false
-    nextDetail.paymentAction = true
+    nextDetail.paymentAction = isPaidActivity(activity, detail)
     nextDetail.joinDisabledReason = ""
     return nextDetail
   }
 
-  if (payStatus === "pending") {
+  if (payStatus === "pending" && isPaidActivity(activity, detail)) {
     nextDetail.primaryActionText = "继续支付"
     nextDetail.joinDisabled = false
     nextDetail.paymentAction = true
@@ -496,28 +617,11 @@ function parseActivityStartTime(activity = {}) {
 }
 
 function parseActivityEndTime(activity = {}) {
-  const directEnd = safeText(activity.endAt || activity.endTime)
-  if (directEnd) {
-    const directValue = new Date(directEnd).getTime()
-    if (Number.isFinite(directValue)) return directValue
-  }
-
-  const endDate = safeText(activity.endDate)
-  const endTime = safeText(activity.endTimeValue || activity.endTime)
-  if (!endDate) return NaN
-
-  if (!endTime) {
-    const value = new Date(`${endDate}T23:59:00+08:00`).getTime()
-    return Number.isFinite(value) ? value : NaN
-  }
-
-  const value = new Date(`${endDate}T${endTime}:00+08:00`).getTime()
-  return Number.isFinite(value) ? value : NaN
+  return activityStatus.getActivityEndTime(activity)
 }
 
 function hasActivityEnded(activity = {}) {
-  const endValue = parseActivityEndTime(activity)
-  return Number.isFinite(endValue) && Date.now() > endValue
+  return activityStatus.isActivityEnded(activity)
 }
 
 function isActivityClosedForRecommend(activity = {}) {
@@ -593,7 +697,7 @@ function getRegisterState(activity = {}, myJoin = null) {
 
   if (status === "ended") {
     return {
-      text: "已结束",
+      text: "活动已结束",
       disabled: true,
       reason: "活动已结束"
     }
@@ -601,7 +705,7 @@ function getRegisterState(activity = {}, myJoin = null) {
 
   if (Number.isFinite(endValue) && Date.now() > endValue) {
     return {
-      text: "已结束",
+      text: "活动已结束",
       disabled: true,
       reason: "活动已结束，不能再呱呱"
     }
@@ -625,17 +729,8 @@ function getRegisterState(activity = {}, myJoin = null) {
 }
 
 function formatStatus(activity = {}) {
-  const statusText = safeText(activity.statusText || activity.status)
-  const statusMap = {
-    enrolling: "报名中",
-    upcoming: "报名中",
-    ongoing: "报名中",
-    full: "已满员",
-    ended: "已结束",
-    published: "报名中"
-  }
-
-  return statusMap[statusText] || statusText || "报名中"
+  const display = activityStatus.getActivityDisplayStatus(activity)
+  return safeText(activity.statusText) === "预览中" ? "预览中" : display.displayStatus
 }
 
 function formatTime(activity = {}) {
@@ -710,7 +805,10 @@ async function buildDetailView(activity = {}, bannerImages = []) {
   const feeText = selectedTicketItem
     ? `${selectedTicketItem.displayName} ${selectedTicketItem.priceText}${selectedTicketItem.unit ? ` / ${selectedTicketItem.unit}` : ""}`
     : formatPrice(activity)
-  const isPaid = activity.isPaid === true || participationType === "presale" || feeText !== "免费"
+  const isPaid = isPaidActivity(activity, {
+    participationType,
+    price: selectedTicketItem ? selectedTicketItem.price : getRawActivityPrice(activity)
+  })
   const refundPolicy = isPaid ? normalizeRefundPolicy(activity.refundPolicy) : ""
   const refundPolicyText = isPaid ? getRefundPolicyText(refundPolicy || activity.refundPolicyText) : ""
   const verificationMethod = isPaid ? PAID_VERIFICATION_METHOD : ""
@@ -744,8 +842,8 @@ async function buildDetailView(activity = {}, bannerImages = []) {
     ticketItems,
     selectedTicketItemId: selectedTicketItem ? selectedTicketItem.id : "",
     selectedTicketItem,
-    price: selectedTicketItem ? selectedTicketItem.price : getRawActivityPrice(activity),
-    amount: selectedTicketItem ? safeText(selectedTicketItem.price).replace(/[^\d.]/g, "") : getPrimaryPrice(activity),
+    price: isPaid ? (selectedTicketItem ? selectedTicketItem.price : getRawActivityPrice(activity)) : 0,
+    amount: isPaid ? (selectedTicketItem ? safeText(selectedTicketItem.price).replace(/[^\d.]/g, "") : getPrimaryPrice(activity)) : 0,
     rewardType: isPaid ? safeText(activity.rewardType) : "",
     rewardValue: isPaid ? safeText(activity.rewardValue) : "",
     rewardUnit: isPaid ? safeText(activity.rewardUnit) : "",
@@ -886,7 +984,7 @@ Page({
       detail.paymentAction = false
     } else {
       currentOrder = await offlineActivityOrderService.getLatestActivityOrderForUser(activity.activityId || activity.id)
-      detail = applyOrderStateToDetail(detail, currentOrder)
+      detail = applyOrderStateToDetail(detail, currentOrder, activity)
     }
 
     this.setData({
@@ -942,6 +1040,8 @@ Page({
       return
     }
 
+    if (!this.ensureFcIdentityForActivityAction()) return
+
     const detail = this.data.detail || {}
     if (detail.paymentAction) {
       wx.showToast({
@@ -969,14 +1069,14 @@ Page({
       return
     }
 
-    if (!detail.isPaid && (isOpenExperience(activity, detail) || detail.participationType === "none")) {
+    if (isFreeActivity(activity, detail) && (isOpenExperience(activity, detail) || detail.participationType === "none")) {
       this.createFreeActivityOrder({ skipForm: true })
       return
     }
 
     const signupFields = normalizeSignupFields(activity.customSignupFields)
     if (!signupFields.length) {
-      if (detail.isPaid) {
+      if (isPaidActivity(activity, detail)) {
         this.createPaidActivityOrder({ skipForm: true })
       } else {
         this.createFreeActivityOrder({ skipForm: true })
@@ -992,6 +1092,8 @@ Page({
 
   handleLikeActivity() {
     triggerLightHaptic()
+    if (!this.ensureFcIdentityForActivityAction()) return
+
     this.setData({
       morePanelVisible: false
     })
@@ -1012,14 +1114,9 @@ Page({
       return
     }
 
+    if (!this.ensureFcIdentityForActivityAction()) return
+
     const participantFcId = safeText(wx.getStorageSync("fc_id"))
-    if (!participantFcId) {
-      wx.showToast({
-        title: "请先完成身份登录",
-        icon: "none"
-      })
-      return
-    }
 
     const activity = this.data.activity || {}
     const detail = this.data.detail || {}
@@ -1110,6 +1207,8 @@ Page({
       return
     }
 
+    if (!this.ensureFcIdentityForActivityAction()) return
+
     const detail = this.data.detail || {}
     const currentOrder = this.data.currentOrder || detail.currentOrder || {}
     if (detail.paymentAction && safeText(currentOrder.orderId)) {
@@ -1122,6 +1221,8 @@ Page({
 
   async handlePendingPayment(order = {}) {
     triggerLightHaptic()
+
+    if (!this.ensureFcIdentityForActivityAction()) return
 
     const modalResult = await new Promise(resolve => {
       wx.showModal({
@@ -1169,6 +1270,20 @@ Page({
   },
 
   stopJoinPanelTap() {},
+
+  ensureFcIdentityForActivityAction() {
+    const identity = getActivityActionIdentityState()
+    if (identity.canUseFcIdentity) return true
+
+    this.showFcIdentityGuide(identity)
+    return false
+  },
+
+  showFcIdentityGuide(identity = getActivityActionIdentityState()) {
+    userStateService.showRegisterGuide({
+      content: ""
+    })
+  },
 
   handleSignupFieldInput(event) {
     const fieldId = safeText(event.currentTarget.dataset.id)
@@ -1286,14 +1401,15 @@ Page({
   async createFreeActivityOrder(options = {}) {
     if (this.data.joinSubmitting) return
 
-    const participantFcId = safeText(wx.getStorageSync("fc_id"))
-    if (!participantFcId) {
+    if (hasActivityEnded(this.data.activity || {})) {
       wx.showToast({
-        title: "请先完成身份登录",
+        title: "活动已结束",
         icon: "none"
       })
       return
     }
+
+    if (!this.ensureFcIdentityForActivityAction()) return
 
     const detail = this.data.detail || {}
     const commonPayload = this.buildCommonOrderPayload(
@@ -1319,7 +1435,7 @@ Page({
         reviewedAt: null
       }))
       const currentOrder = orderResult && orderResult.order
-      const nextDetail = applyOrderStateToDetail(detail, currentOrder)
+      const nextDetail = applyOrderStateToDetail(detail, currentOrder, this.data.activity || {})
 
       wx.showToast({
         title: "呱呱成功",
@@ -1333,6 +1449,11 @@ Page({
       })
     } catch (error) {
       console.error("创建线下活动参与订单失败：", error)
+      if (isActivityIdentityError(error)) {
+        this.showFcIdentityGuide()
+        return
+      }
+
       wx.showToast({
         title: "订单创建失败，请检查集合",
         icon: "none"
@@ -1345,14 +1466,15 @@ Page({
   async createPaidActivityOrder(options = {}) {
     if (this.data.joinSubmitting) return
 
-    const participantFcId = safeText(wx.getStorageSync("fc_id"))
-    if (!participantFcId) {
+    if (hasActivityEnded(this.data.activity || {})) {
       wx.showToast({
-        title: "请先完成身份登录",
+        title: "活动已结束",
         icon: "none"
       })
       return
     }
+
+    if (!this.ensureFcIdentityForActivityAction()) return
 
     const activity = this.data.activity || {}
     const detail = this.data.detail || {}
@@ -1370,7 +1492,7 @@ Page({
         ticketItem: detail.selectedTicketItem || null
       }))
       const currentOrder = orderResult && orderResult.order
-      const nextDetail = applyOrderStateToDetail(detail, currentOrder)
+      const nextDetail = applyOrderStateToDetail(detail, currentOrder, activity)
 
       wx.showToast({
         title: "支付功能即将接通",
@@ -1384,6 +1506,11 @@ Page({
       })
     } catch (error) {
       console.error("创建线下活动待支付订单失败：", error)
+      if (isActivityIdentityError(error)) {
+        this.showFcIdentityGuide()
+        return
+      }
+
       wx.showToast({
         title: "订单创建失败，请检查集合",
         icon: "none"
@@ -1409,7 +1536,6 @@ Page({
     const detail = this.data.detail || {}
     const participationType = detail.participationType
     const errorText = this.validateSignupFields()
-    const participantFcId = safeText(wx.getStorageSync("fc_id"))
 
     if (errorText) {
       wx.showToast({
@@ -1419,18 +1545,12 @@ Page({
       return
     }
 
-    if (!participantFcId) {
-      wx.showToast({
-        title: "请先完成身份登录",
-        icon: "none"
-      })
-      return
-    }
+    if (!this.ensureFcIdentityForActivityAction()) return
 
     try {
       const commonPayload = this.buildCommonOrderPayload(this.buildSignupFormData(), this.buildRegistrationInfo())
 
-      if (detail.isPaid) {
+      if (isPaidActivity(activity, detail)) {
         await this.createPaidActivityOrder()
       } else {
         await this.createFreeActivityOrder()
@@ -1458,6 +1578,8 @@ Page({
       })
       return
     }
+
+    if (!this.ensureFcIdentityForActivityAction()) return
 
     if (!this.data.detail) {
       wx.showToast({
@@ -1552,6 +1674,8 @@ Page({
       })
       return
     }
+
+    if (!this.ensureFcIdentityForActivityAction()) return
 
     wx.navigateTo({
       url: "/pkgRadar/pages/radar_my_activities/radar_my_activities"

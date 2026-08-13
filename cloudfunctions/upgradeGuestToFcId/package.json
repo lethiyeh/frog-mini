@@ -1,0 +1,9 @@
+{
+  "name": "upgradeGuestToFcId",
+  "version": "1.0.0",
+  "description": "Upgrade a normal guest account to OPC FC-ID",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

@@ -1,5 +1,4 @@
 <view class="fresh-page">
-  <merchant-page-nav title="刚挖到" bind:backtap="goBack" />
 
   <view class="fresh-body">
     <view class="hero-card">

@@ -4,12 +4,7 @@
   <view class="records-glow records-glow--green"></view>
   <view class="records-glow records-glow--purple"></view>
 
-  <fc-header
-    title="全部记录"
-    mode="detail"
-    showBack="{{true}}"
-    background="#F8FBF9"
-  />
+
 
   <scroll-view scroll-y class="records-scroll" lower-threshold="120" bindscrolltolower="onReachBottom">
     <view class="records-body">

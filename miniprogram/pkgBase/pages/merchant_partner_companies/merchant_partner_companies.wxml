@@ -1,0 +1,32 @@
+<view class="page">
+  <view class="summary">
+    <view><view class="summary__value">{{companyList.length}}</view><view class="summary__label">合作企业</view></view>
+    <view><view class="summary__value">{{productCount}}</view><view class="summary__label">合作商品</view></view>
+    <view><view class="summary__value">{{multiProductCount}}</view><view class="summary__label">多商品合作</view></view>
+  </view>
+  <view wx:if="{{showDemoNotice}}" class="demo-notice">本页仅演示已获具体商品销售资格的企业，不写入云数据库。</view>
+  <view class="search"><input value="{{keyword}}" placeholder="搜索企业或合作商品" placeholder-class="placeholder" bindinput="handleKeywordInput" /></view>
+
+  <view wx:if="{{visibleList.length}}" class="list">
+    <view class="company-card" wx:for="{{visibleList}}" wx:key="id">
+      <view class="company-main" data-id="{{item.id}}" bindtap="toggleCompany" hover-class="pressed">
+        <view class="logo" data-id="{{item.id}}" catchtap="showCompanyProfile">{{item.shortName}}</view>
+        <view class="info">
+          <view class="name-line"><view class="name">{{item.name}}</view><view class="demo-badge">演示</view></view>
+          <view class="meta">{{item.id}}</view>
+          <view class="status">销售合作中 · {{item.products.length}} 件商品</view>
+        </view>
+        <view class="expand {{item.expanded ? 'expand--open' : ''}}"></view>
+      </view>
+      <view wx:if="{{item.expanded}}" class="projects">
+        <view class="projects__header"><text>获准销售的商品</text><text>{{item.products.length}} 件</text></view>
+        <view class="project" wx:for="{{item.products}}" wx:for-item="product" wx:key="id" data-name="{{product.name}}" bindtap="showProduct" hover-class="pressed">
+          <view class="project__dot"></view>
+          <view class="project__content"><view class="project__name">{{product.name}}</view><view class="project__meta">{{product.reward}} · {{product.since}} 生效</view></view>
+          <view class="arrow"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+  <view wx:else class="empty">暂无符合条件的销售合作企业</view>
+</view>

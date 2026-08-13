@@ -1,0 +1,9 @@
+{
+  "name": "identityPasswordAuth",
+  "version": "1.0.0",
+  "description": "Verify or initialize FC identity password",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

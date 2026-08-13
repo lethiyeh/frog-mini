@@ -1,4 +1,5 @@
-const radarStore = require("../../services/radar_mock_store")
+﻿const activityStatus = require("../../services/activity_status")
+const userStateService = require("../../../shared/services/user-state-service")
 
 const CATEGORY_ICON_BASE = "cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/radar/category-icons/"
 const ORDER_COLLECTION = "fc_offline_activity_orders"
@@ -51,6 +52,39 @@ function safeText(value, fallback = "") {
   return text || fallback
 }
 
+function isForceVisitorMode() {
+  const value = wx.getStorageSync("fc_force_visitor_mode")
+  return value === true || value === "true" || value === 1 || value === "1"
+}
+
+function getPrivateSignalIdentity() {
+  if (isForceVisitorMode()) {
+    return {
+      fcId: "",
+      openid: "",
+      canReadPrivateSignals: false
+    }
+  }
+
+  const fcId = safeText(wx.getStorageSync("fc_id"))
+  return {
+    fcId,
+    openid: fcId ? safeText(wx.getStorageSync("fc_openid")) : "",
+    canReadPrivateSignals: !!fcId
+  }
+}
+
+function getPublishIdentityState() {
+  const fcId = safeText(wx.getStorageSync("fc_id"))
+  const forceVisitorMode = userStateService.isForceVisitorMode()
+
+  return {
+    fcId,
+    forceVisitorMode,
+    canUseFcIdentity: !!fcId && !forceVisitorMode
+  }
+}
+
 function isCollectionNotExists(error) {
   const message = `${safeText(error && error.errMsg)} ${safeText(error && error.message)}`
   return message.includes("collection not exists") ||
@@ -77,6 +111,40 @@ function triggerLightHaptic() {
       // Ignore haptic failures in unsupported environments.
     }
   }
+}
+
+function showPublishIdentityGuide(identity = getPublishIdentityState()) {
+  userStateService.showRegisterGuide({
+    content: ""
+  })
+}
+
+function showMerchantRequiredGuide() {
+  wx.showModal({
+    title: "需要商户身份",
+    content: "开通商户身份后，才能发布活动。",
+    confirmText: "去开通",
+    cancelText: "先返回",
+    success: res => {
+      if (!res || !res.confirm) return
+      wx.navigateTo({
+        url: "/pkgBase/pages/merchant_store_list/merchant_store_list"
+      })
+    }
+  })
+}
+
+function getLocalMerchantContextId() {
+  return safeText(
+    wx.getStorageSync("pkgbase_current_merchant_id") ||
+    wx.getStorageSync("fc_current_store_id") ||
+    wx.getStorageSync("pkgbase_current_store_id") ||
+    wx.getStorageSync("merchantId")
+  )
+}
+
+function hasMerchantPublishAccess() {
+  return !!getLocalMerchantContextId()
 }
 
 function warnInvalidDateTime(label, value) {
@@ -225,11 +293,15 @@ function isPublishedActivityAttentionNeeded(activity = {}, now = new Date()) {
 }
 
 async function fetchMyActivitySignals() {
-  const fcId = safeText(wx.getStorageSync("fc_id"))
-  const openid = safeText(wx.getStorageSync("fc_openid"))
+  const identity = getPrivateSignalIdentity()
+  const { fcId, openid } = identity
   const result = {
-    total: radarStore.listMyJoins().length,
+    total: 0,
     attentionNeeded: false
+  }
+
+  if (!identity.canReadPrivateSignals) {
+    return result
   }
 
   if (!wx.cloud || typeof wx.cloud.database !== "function") {
@@ -292,19 +364,30 @@ async function fetchMyActivitySignals() {
   return result
 }
 
+async function fetchPublicCloudActivities() {
+  if (!wx.cloud || typeof wx.cloud.database !== "function") return []
+
+  try {
+    const db = wx.cloud.database()
+    const _ = db.command
+    const res = await db.collection(ACTIVITY_COLLECTION)
+      .where({
+        status: _.in(["published", "enrolling", "upcoming", "ongoing", "full"])
+      })
+      .orderBy("updatedAt", "desc")
+      .limit(100)
+      .get()
+    return Array.isArray(res.data) ? res.data : []
+  } catch (error) {
+    if (!isCollectionNotExists(error)) {
+      console.error("读取 Radar 真实活动失败：", error)
+    }
+    return []
+  }
+}
+
 function shouldShowActivityOnRadarHome(activity = {}, now = new Date()) {
-  const status = safeText(activity.publishStatus || activity.status).toLowerCase()
-
-  if (status && HIDDEN_ACTIVITY_STATUSES.includes(status)) {
-    return false
-  }
-
-  const endDateTime = buildEndDateTime(activity)
-  if (endDateTime && endDateTime.getTime() < now.getTime()) {
-    return false
-  }
-
-  return true
+  return activityStatus.shouldShowActivityAsOpen(activity, now.getTime())
 }
 
 function formatGroupTitle(date) {
@@ -363,8 +446,8 @@ function getClockOffset(date) {
 
 function buildRadarDisplayOccurrence(activity = {}, fields = {}) {
   return {
-    id: safeText(activity.id || activity.activityId),
-    activityId: safeText(activity.activityId || activity.id),
+    id: safeText(activity.id || activity.activityId || activity._id),
+    activityId: safeText(activity.activityId || activity.id || activity._id),
     activityProductCode: safeText(activity.activityProductCode),
     startDate: safeText(activity.startDate),
     startTime: safeText(activity.startTime),
@@ -670,8 +753,9 @@ function normalizeActivity(activity = {}) {
     activity.location || activity.address || activity.place || activity.locationText || activity.venueName || activity.district,
     "活动信号点"
   )
-  const status = safeText(activity.statusText || activity.tag || activity.badge, "报名中")
-  const statusType = safeText(activity.status, "enrolling")
+  const displayStatus = activityStatus.getActivityDisplayStatus(activity)
+  const status = displayStatus.displayStatus || safeText(activity.statusText || activity.tag || activity.badge, "报名中")
+  const statusType = displayStatus.statusKey || safeText(activity.status, "enrolling")
   const typeText = getRadarCategoryText(activity.activityType || activity.typeText || activity.categoryText, "活动")
   const categoryText = getRadarCategoryText(
     activity.categoryLabel || activity.signalCategoryText || activity.categoryKey || activity.activityType || typeText,
@@ -698,8 +782,8 @@ function normalizeActivity(activity = {}) {
   const publishSortValue = resolvePublishSortValue(activity)
 
   return Object.assign({
-    id: safeText(activity.id || activity.activityId, `${title}_${date ? date.getTime() : "date_pending"}`),
-    activityId: safeText(activity.activityId || activity.id),
+    id: safeText(activity.id || activity.activityId || activity._id, `${title}_${date ? date.getTime() : "date_pending"}`),
+    activityId: safeText(activity.activityId || activity.id || activity._id),
     activityProductCode: safeText(activity.activityProductCode)
   }, buildSignalDateFields(startInfo.hasDate ? date : null), {
     startDate: safeText(activity.startDate),
@@ -726,7 +810,7 @@ function normalizeActivity(activity = {}) {
     signalType: typeText,
     signalCategoryText: categoryText,
     signalCategoryKey: inferCategoryKey(activity),
-    signalAvailable: activity.isAvailable !== false && !["full", "ended"].includes(String(activity.status || "")),
+    signalAvailable: activity.isAvailable !== false && !["full", "ended"].includes(statusType),
     heatCount,
     favoriteCount,
     signupCount,
@@ -822,9 +906,7 @@ Page({
     const filterId = this.data.selectedFilter
     const keyword = safeText(this.data.searchKeyword).toLowerCase()
     const now = new Date()
-    const listActivities = typeof radarStore.listActivitiesAsync === "function"
-      ? await radarStore.listActivitiesAsync("all", "all")
-      : radarStore.listActivities("all", "all")
+    const listActivities = await fetchPublicCloudActivities()
 
     const activities = listActivities
       .filter(activity => {
@@ -919,8 +1001,27 @@ Page({
     })
   },
 
-  handlePublishTap() {
+  async handlePublishTap() {
     triggerLightHaptic()
+
+    const identity = getPublishIdentityState()
+    if (!identity.canUseFcIdentity) {
+      showPublishIdentityGuide(identity)
+      return
+    }
+
+    let canPublish = false
+    try {
+      canPublish = await hasMerchantPublishAccess()
+    } catch (error) {
+      console.error("检查活动发布商户权限失败：", error)
+    }
+
+    if (!canPublish) {
+      showMerchantRequiredGuide()
+      return
+    }
+
     wx.navigateTo({
       url: "/pkgBase/pages/merchant_offline_activity_publish/merchant_offline_activity_publish"
     })
@@ -928,6 +1029,14 @@ Page({
 
   handleMyRadarTap() {
     triggerLightHaptic()
+    const identity = getPublishIdentityState()
+    if (!identity.canUseFcIdentity) {
+      userStateService.showRegisterGuide({
+        content: ""
+      })
+      return
+    }
+
     wx.navigateTo({
       url: "/pkgRadar/pages/radar_my_activities/radar_my_activities"
     })

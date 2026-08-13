@@ -1,14 +1,12 @@
 <view class="merchant-page">
-  <view class="page-header">
-    <fc-header
-      title="快速开启会员店"
-      mode="detail"
-      showBack="{{true}}"
-      background="#FFFDF7"
-    />
-  </view>
-
   <view class="merchant-content">
+    <view wx:if="{{activeEntity}}" class="entity-summary">
+      <view class="entity-summary-label">当前经营主体</view>
+      <view class="entity-summary-name">{{activeEntity.enterpriseName}}</view>
+      <view class="entity-summary-id">{{activeEntity.entId}}</view>
+      <view class="entity-summary-desc">新会员店将归属于该经营主体。</view>
+    </view>
+
     <view class="form-panel">
       <view class="form-row">
         <view class="form-label">店铺名称</view>
@@ -100,7 +98,7 @@
       <view class="button-pixel button-pixel--tr"></view>
       <view class="button-pixel button-pixel--bl"></view>
       <view class="button-pixel button-pixel--br"></view>
-      <text class="button-text">创建店铺</text>
+      <text class="button-text">创建会员店</text>
     </button>
   </view>
 </view>

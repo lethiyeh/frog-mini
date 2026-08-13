@@ -1,11 +1,6 @@
 <view class="detail-page">
   <view class="detail-header">
-    <fc-header
-      title="活动详情"
-      mode="detail"
-      showBack="{{true}}"
-      background="#f2f7f0"
-    />
+
   </view>
 
   <view wx:if="{{isPreviewMode}}" class="preview-tip">预览模式：这是用户将看到的活动详情页，当前不能呱呱或生成订单。</view>
@@ -32,8 +27,7 @@
         hover-start-time="0"
         hover-stay-time="100"
       >
-        <view class="quick-action__icon quick-action__icon--recommend">↑</view>
-        <view class="quick-action__text">推荐</view>
+        <view class="fc-share-glyph quick-action__share-icon"></view>
       </view>
       <view
         class="quick-action"
@@ -43,7 +37,6 @@
         hover-stay-time="100"
       >
         <view class="quick-action__icon quick-action__icon--contact"></view>
-        <view class="quick-action__text">联系</view>
       </view>
       <view
         class="quick-action"
@@ -53,7 +46,6 @@
         hover-stay-time="100"
       >
         <view class="quick-action__icon quick-action__icon--more">...</view>
-        <view class="quick-action__text">更多</view>
       </view>
     </view>
 
@@ -278,7 +270,10 @@
         hover-class="recommend-share-button--pressed"
         hover-start-time="0"
         hover-stay-time="100"
-      >分享给朋友</button>
+      >
+        <view class="fc-share-glyph recommend-share-button__icon"></view>
+        <text>分享给朋友</text>
+      </button>
     </view>
   </view>
 

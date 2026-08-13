@@ -1,0 +1,67 @@
+<view wx:if="{{mode === 'reader'}}" class="partner-intro-reader">
+  <view class="partner-intro-reader__nav" style="height: {{navBarHeight}}px;">
+    <view
+      class="partner-intro-reader__back"
+      style="top: {{navMenuTop}}px; width: {{navMenuHeight}}px; height: {{navMenuHeight}}px;"
+      bindtap="handleCloseTap"
+      hover-class="partner-intro-reader__back--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    ></view>
+    <view class="partner-intro-reader__nav-title" style="top: {{navMenuTop}}px; height: {{navMenuHeight}}px;">{{navTitle}}</view>
+    <view class="partner-intro-reader__nav-placeholder"></view>
+  </view>
+  <scroll-view scroll-y class="partner-intro-reader__scroll" style="height: calc(100vh - {{navBarHeight}}px);">
+    <view class="partner-intro-reader__content">
+      <text class="partner-intro-reader__body">{{contentValue}}</text>
+    </view>
+  </scroll-view>
+</view>
+
+<view wx:else class="partner-intro-editor">
+  <view class="partner-intro-editor__nav" style="height: {{navBarHeight}}px;">
+    <view
+      class="partner-intro-editor__back"
+      style="top: {{navMenuTop}}px; width: {{navMenuHeight}}px; height: {{navMenuHeight}}px;"
+      bindtap="handleCloseTap"
+      hover-class="partner-intro-editor__nav-action--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    ></view>
+    <view class="partner-intro-editor__nav-title" style="top: {{navMenuTop}}px; height: {{navMenuHeight}}px;">{{navTitle}}</view>
+    <view class="partner-intro-editor__nav-placeholder"></view>
+  </view>
+
+  <scroll-view scroll-y class="partner-intro-editor__scroll" style="height: calc(100vh - {{navBarHeight}}px);">
+    <view class="partner-intro-editor__form">
+      <input
+        class="partner-intro-editor__title-input"
+        value="{{titleValue}}"
+        placeholder="{{titlePlaceholder}}"
+        maxlength="20"
+        bindinput="handleTitleInput"
+        confirm-type="next"
+      />
+      <textarea
+        class="partner-intro-editor__textarea"
+        value="{{contentValue}}"
+        placeholder="{{contentPlaceholder}}"
+        maxlength="500"
+        auto-height="{{false}}"
+        show-confirm-bar="{{false}}"
+        bindinput="handleContentInput"
+      ></textarea>
+      <view class="partner-intro-editor__count">{{contentLength}}/500</view>
+    </view>
+  </scroll-view>
+
+  <view class="partner-intro-editor__actions">
+    <button
+      class="partner-intro-editor__submit {{saving ? 'partner-intro-editor__submit--disabled' : ''}}"
+      bindtap="handleSaveTap"
+      hover-class="partner-intro-editor__submit--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >保存简介</button>
+  </view>
+</view>

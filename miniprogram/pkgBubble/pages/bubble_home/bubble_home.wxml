@@ -1,6 +1,7 @@
 <view class="{{pageClass}}">
   <view class="bubble-home__header">
-    <fc-header title="许愿池" mode="detail" showBack="{{true}}" background="#f4f4f4" />
+
+    <view class="bubble-home__title">Bubble</view>
   </view>
 
   <scroll-view
@@ -11,13 +12,16 @@
   >
     <view class="scope-switch">
       <block wx:for="{{scopes}}" wx:key="id">
-        <view
+        <button
           class="{{item.className}}"
           data-scope="{{item.id}}"
           bindtap="selectScope"
+          hover-class="{{item.hoverClassName}}"
+          hover-start-time="0"
+          hover-stay-time="100"
         >
           {{item.name}}
-        </view>
+        </button>
       </block>
     </view>
 
@@ -39,7 +43,17 @@
             </view>
             <view class="pool-note__halo"></view>
             <view class="pool-note__content-wrap">
-              <text class="pool-note__content">{{item.displayContent}}</text>
+              <view wx:if="{{item.displayLines && item.displayLines.length}}" class="pool-note__rendered-lines">
+                <block wx:for="{{item.displayLines}}" wx:key="id">
+                  <view
+                    class="pool-note__rendered-line"
+                    style="font-size: {{item.fontSize}}rpx; line-height: {{item.lineHeight}}rpx;"
+                  >
+                    <text>{{item.text}}</text>
+                  </view>
+                </block>
+              </view>
+              <text wx:else class="pool-note__content">{{item.displayContent}}</text>
             </view>
             <view class="pool-note__meta">
               <view class="pool-note__power">
@@ -64,16 +78,15 @@
         </view>
       </block>
 
-      <view wx:if="{{!visibleCards.length && !hasLoadedCards}}" class="bubble-loading">
-        <view class="bubble-loading__pin"></view>
-        <text class="bubble-loading__title">正在整理泡泡贴</text>
-        <text class="bubble-loading__desc">稍等一下，愿望正在漂过来。</text>
+      <view wx:if="{{!visibleCards.length && !hasLoadedCards && loadingVisible}}" class="bubble-loading">
+        <text class="bubble-loading__title">正在整理贴纸墙</text>
+        <text class="bubble-loading__dots">..............</text>
       </view>
 
       <view wx:if="{{!visibleCards.length && hasLoadedCards && !isLoadingCards}}" class="empty-state">
         <text class="empty-title">{{emptyTitle}}</text>
         <text class="empty-desc">{{emptyDesc}}</text>
-        <button class="empty-button" bindtap="goPublish">发个泡泡</button>
+        <button class="empty-button" bindtap="goPublish">贴一张</button>
       </view>
     </view>
   </scroll-view>
@@ -85,14 +98,14 @@
       hover-class="publish-dock__drift--pressed"
       hover-start-time="0"
       hover-stay-time="100"
-    >随机漂流</button>
+    >随便看看</button>
     <button
       class="publish-dock__button"
       bindtap="goPublish"
       hover-class="publish-dock__button--pressed"
       hover-start-time="0"
       hover-stay-time="100"
-    >发个泡泡</button>
+    >贴一张</button>
   </view>
 
   <view wx:if="{{selectedCard}}" class="bubble-overlay" bindtap="closeBubble">
@@ -114,13 +127,22 @@
             class="focus-note"
             style="background: {{item.cardColor}}; color: {{item.textColor}};"
           >
-            <view class="focus-note__fold"></view>
             <view class="wish-pin" style="background: {{item.pinColor}}; box-shadow: 4rpx 4rpx 0 {{item.pinShadowColor}};">
               <view class="wish-pin__needle"></view>
             </view>
             <view class="pool-note__halo"></view>
             <view class="pool-note__content-wrap">
-              <text class="pool-note__content">{{item.displayContent}}</text>
+              <view wx:if="{{item.displayLines && item.displayLines.length}}" class="pool-note__rendered-lines">
+                <block wx:for="{{item.displayLines}}" wx:key="id">
+                  <view
+                    class="pool-note__rendered-line"
+                    style="font-size: {{item.fontSize}}rpx; line-height: {{item.lineHeight}}rpx;"
+                  >
+                    <text>{{item.text}}</text>
+                  </view>
+                </block>
+              </view>
+              <text wx:else class="pool-note__content">{{item.displayContent}}</text>
             </view>
             <view class="pool-note__meta">
               <view class="pool-note__power">
@@ -155,7 +177,7 @@
         hover-start-time="0"
         hover-stay-time="100"
       >
-        <text class="action-button__label">帮忙祈福</text>
+        <text class="action-button__label">给一点支持</text>
         <text class="action-button__plus">+</text>
       </button>
       <button

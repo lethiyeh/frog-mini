@@ -1,4 +1,5 @@
-const salesGuideService = require("../../services/merchant-sales-guide-service")
+﻿const salesGuideService = require("../../services/merchant-sales-guide-service")
+const merchantAccessGuard = require("../../services/merchant-access-guard")
 
 Page({
   data: {
@@ -10,11 +11,20 @@ Page({
   },
 
   async onLoad() {
+    if (!(await this.ensureMerchantAccess())) return
     await this.loadPageData()
   },
 
   async onShow() {
+    if (!(await this.ensureMerchantAccess({ silent: true }))) return
     await this.loadPageData()
+  },
+
+  ensureMerchantAccess(options = {}) {
+    return merchantAccessGuard.ensureMerchantAccess(this, Object.assign({
+      identityMessage: "更多功能请先登录",
+      merchantMessage: "开通商户身份后，才能配置新品上线。"
+    }, options))
   },
 
   async loadPageData() {
@@ -37,6 +47,7 @@ Page({
   },
 
   async handleJoin(e) {
+    if (!(await this.ensureMerchantAccess())) return
     const goodsId = e.currentTarget.dataset.id || ""
     const result = await salesGuideService.joinNewGoods(goodsId)
 

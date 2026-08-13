@@ -1,25 +1,7 @@
 <view class="merchant-page">
-  <view class="publish-nav">
-    <view class="publish-nav__side publish-nav__side--left">
-      <view
-        class="publish-back"
-        bindtap="handleBackTap"
-        aria-label="返回"
-        hover-class="publish-back--pressed"
-        hover-start-time="0"
-        hover-stay-time="100"
-      >
-        <view class="publish-back__arrow"></view>
-      </view>
-    </view>
-    <view class="publish-title">发布商品</view>
-    <view class="publish-nav__side publish-nav__side--right"></view>
-  </view>
-
   <scroll-view class="merchant-scroll" scroll-y enhanced show-scrollbar="{{false}}">
     <view class="merchant-content">
-      <view class="section-title">图片和标题</view>
-      <view class="form-card">
+      <scroll-view class="image-strip" scroll-x enhanced show-scrollbar="{{false}}">
         <view class="image-grid">
           <view class="image-cell" wx:for="{{form.imageUrls}}" wx:key="*this">
             <image class="image-cell__img" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="chooseMainImage" />
@@ -34,7 +16,7 @@
             >×</view>
           </view>
           <view
-            wx:if="{{form.imageUrls.length < 5}}"
+            wx:if="{{form.imageUrls.length < 6}}"
             class="image-cell image-cell--add"
             bindtap="chooseGoodsImages"
             hover-class="image-cell--pressed"
@@ -43,140 +25,429 @@
           >
             <view class="image-cell__plus">+</view>
             <view class="image-cell__label">上传商品图</view>
-            <view class="image-cell__hint">{{form.imageUrls.length}}/5</view>
+            <view class="image-cell__hint">{{form.imageUrls.length}}/6</view>
           </view>
         </view>
-        <view class="field-hint">建议上传 1-5 张清晰正方形图片，第 1 张会作为主图。</view>
+      </scroll-view>
 
-        <view class="form-field form-field--topline form-field--last">
-          <input
-            class="form-input"
-            value="{{form.name}}"
-            placeholder="商品名称，比如：豆豆精选小零食"
-            placeholder-class="form-placeholder"
-            data-field="name"
-            bindinput="handleInput"
-          />
-        </view>
-      </view>
+      <input
+        class="form-input form-input--name product-name-input"
+        value="{{form.name}}"
+        placeholder="{{focusedField === 'name' ? '' : '请输入商品名称'}}"
+        placeholder-class="form-placeholder"
+        data-field="name"
+        bindinput="handleInput"
+        bindfocus="handleFieldFocus"
+        bindblur="handleFieldBlur"
+      />
 
-      <view class="section-title">基础信息</view>
       <view class="form-card">
+        <picker mode="selector" range="{{skuModeOptions}}" range-key="label" value="{{skuModeIndex}}" bindchange="handleSkuModeChange">
+          <view
+            class="setting-row setting-row--divided"
+            hover-class="setting-row--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="setting-row__label">规格类型</view>
+            <view class="setting-row__side">
+              <text class="setting-row__value">{{skuModeOptions[skuModeIndex].label}}</text>
+              <text class="form-arrow">›</text>
+            </view>
+          </view>
+        </picker>
+
+        <view wx:if="{{form.skuMode === 'single'}}" class="field-grid uniform-price-stock">
+          <view class="form-field form-field--half">
+            <view class="input-with-suffix">
+              <input
+                class="form-input input-with-suffix__input"
+                value="{{form.price}}"
+                type="digit"
+                placeholder="{{focusedField === 'price' ? '' : '价格'}}"
+                placeholder-class="form-placeholder"
+                data-field="price"
+                bindinput="handleInput"
+                bindfocus="handleFieldFocus"
+                bindblur="handleFieldBlur"
+              />
+              <view class="input-with-suffix__suffix">元</view>
+            </view>
+          </view>
+
+          <view class="form-field form-field--half">
+            <view class="input-with-suffix">
+              <input
+                class="form-input input-with-suffix__input"
+                value="{{form.stock}}"
+                type="number"
+                placeholder="{{focusedField === 'stock' ? '' : '库存'}}"
+                placeholder-class="form-placeholder"
+                data-field="stock"
+                bindinput="handleInput"
+                bindfocus="handleFieldFocus"
+                bindblur="handleFieldBlur"
+              />
+              <view class="input-with-suffix__suffix">件</view>
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{form.skuMode === 'single'}}" class="setting-row setting-row--divided weight-row">
+          <view class="setting-row__label">重量</view>
+          <view class="weight-entry">
+            <input
+              value="{{form.weight}}"
+              type="digit"
+              placeholder="{{focusedField === 'weight' ? '' : '选填'}}"
+              placeholder-class="form-placeholder"
+              data-field="weight"
+              bindinput="handleInput"
+              bindfocus="handleFieldFocus"
+              bindblur="handleFieldBlur"
+            />
+            <picker mode="selector" range="{{weightUnitOptions}}" value="{{weightUnitIndex}}" bindchange="handleUniformWeightUnitChange">
+              <view class="weight-entry__unit">{{form.weightUnit}} ›</view>
+            </picker>
+          </view>
+        </view>
+
         <view
-          class="setting-row"
-          bindtap="openPriceStockPanel"
+          wx:else
+          class="setting-row setting-row--divided"
+          bindtap="openSkuEditor"
           hover-class="setting-row--pressed"
           hover-start-time="0"
           hover-stay-time="100"
         >
           <view class="setting-row__label">价格和库存</view>
-          <view class="setting-row__side">
-            <text class="setting-row__value">{{form.price && form.stock ? '￥' + form.price + ' / 库存 ' + form.stock : '去设置'}}</text>
+          <view class="setting-row__side setting-row__side--sku">
+            <text class="setting-row__value setting-row__value--sku">{{skuSummary}}</text>
             <text class="form-arrow">›</text>
           </view>
         </view>
 
-        <picker mode="selector" range="{{categoryOptions}}" value="{{categoryIndex}}" bindchange="handleCategoryChange">
+        <view wx:if="{{form.skuMode === 'single'}}" class="form-field form-field--topline">
+          <input
+            class="form-input"
+            value="{{form.specText}}"
+            maxlength="24"
+            placeholder="{{focusedField === 'specText' ? '' : '销售补充说明，例如：一盒包含12个'}}"
+            placeholder-class="form-placeholder"
+            data-field="specText"
+            bindinput="handleInput"
+            bindfocus="handleFieldFocus"
+            bindblur="handleFieldBlur"
+          />
+        </view>
+
+        <view class="setting-row setting-row--last">
+          <view class="setting-row__label">销售单位</view>
+          <input
+            class="sales-unit-input"
+            value="{{form.salesUnit}}"
+            maxlength="6"
+            placeholder="请输入"
+            placeholder-class="form-placeholder"
+            data-field="salesUnit"
+            bindinput="handleInput"
+          />
+        </view>
+      </view>
+
+      <view class="sales-section">
+        <view class="section-title section-title--sales section-title--center">销售设置</view>
+        <view class="form-card">
           <view
-            class="setting-row setting-row--topline setting-row--last"
+            class="setting-row setting-row--divided"
+            bindtap="openCategoryPanel"
             hover-class="setting-row--pressed"
             hover-start-time="0"
             hover-stay-time="100"
           >
-            <view class="setting-row__label">商品分类</view>
+            <view class="setting-row__label">展示分类</view>
             <view class="setting-row__side">
               <text class="setting-row__value">{{form.category}}</text>
               <text class="form-arrow">›</text>
             </view>
           </view>
-        </picker>
-      </view>
 
-      <view class="section-title">销售设置</view>
-      <view class="form-card">
-        <picker mode="selector" range="{{visibilityOptions}}" range-key="label" value="{{visibilityIndex}}" bindchange="handleVisibilityChange">
-          <view
-            class="setting-row setting-row--divided"
-            hover-class="setting-row--pressed"
-            hover-start-time="0"
-            hover-stay-time="100"
-          >
-            <view class="setting-row__label">可见范围</view>
-            <view class="setting-row__side">
-              <text class="setting-row__value">{{visibilityLabel}}</text>
-              <text class="form-arrow">›</text>
-            </view>
-          </view>
-        </picker>
-
-        <picker mode="selector" range="{{deliveryTypeOptions}}" range-key="label" value="{{deliveryTypeIndex}}" bindchange="handleDeliveryTypeChange">
-          <view
-            class="setting-row setting-row--divided"
-            hover-class="setting-row--pressed"
-            hover-start-time="0"
-            hover-stay-time="100"
-          >
-            <view class="setting-row__label">发货方式</view>
-            <view class="setting-row__side">
-              <text class="setting-row__value">{{deliveryTypeLabel}}</text>
-              <text class="form-arrow">›</text>
-            </view>
-          </view>
-        </picker>
-
-        <view class="form-field" wx:if="{{form.deliveryType === 'express'}}">
-          <view class="form-label">发货地区</view>
-          <input
-            class="form-input"
-            value="{{form.shippingRegion}}"
-            placeholder="请输入发货地区 / 快递范围"
-            placeholder-class="form-placeholder"
-            data-field="shippingRegion"
-            bindinput="handleInput"
-          />
-        </view>
-
-        <view class="field-grid">
-          <view class="form-field form-field--half">
-            <view class="form-label">奖励类型</view>
-            <picker mode="selector" range="{{rewardTypeOptions}}" range-key="label" value="{{rewardTypeIndex}}" bindchange="handleRewardTypeChange">
-              <view class="form-picker">
-                <text>{{rewardTypeLabel}}</text>
+          <picker mode="selector" range="{{visibilityOptions}}" range-key="label" value="{{visibilityIndex}}" bindchange="handleVisibilityChange">
+            <view
+              class="setting-row setting-row--divided"
+              hover-class="setting-row--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >
+              <view class="setting-row__label">可见范围</view>
+              <view class="setting-row__side">
+                <text class="setting-row__value">{{visibilityLabel}}</text>
                 <text class="form-arrow">›</text>
               </view>
+            </view>
+          </picker>
+
+          <view class="delivery-inline">
+            <picker mode="selector" range="{{deliveryTypeOptions}}" range-key="label" value="{{deliveryTypeIndex}}" bindchange="handleDeliveryTypeChange">
+              <view
+                class="setting-row setting-row--divided"
+                hover-class="setting-row--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >
+                <view class="setting-row__label">发货方式</view>
+                <view class="setting-row__side">
+                  <text class="setting-row__value">{{deliverySummary}}</text>
+                  <text class="form-arrow">›</text>
+                </view>
+              </view>
             </picker>
+
+            <view wx:if="{{form.deliveryType === 'pickup'}}" class="delivery-fields delivery-fields--inline">
+              <view class="form-field">
+                <input
+                  class="form-input"
+                  value="{{form.pickupAddress}}"
+                  placeholder="{{focusedField === 'pickupAddress' ? '' : '请输入自提详细地址'}}"
+                  placeholder-class="form-placeholder"
+                  data-field="pickupAddress"
+                  bindinput="handleInput"
+                  bindfocus="handleFieldFocus"
+                  bindblur="handleFieldBlur"
+                />
+              </view>
+              <view class="form-field form-field--last">
+                <input
+                  class="form-input"
+                  value="{{form.pickupContactPhone}}"
+                  type="number"
+                  placeholder="{{focusedField === 'pickupContactPhone' ? '' : '请输入联系电话'}}"
+                  placeholder-class="form-placeholder"
+                  data-field="pickupContactPhone"
+                  bindinput="handleInput"
+                  bindfocus="handleFieldFocus"
+                  bindblur="handleFieldBlur"
+                />
+              </view>
+            </view>
+
+            <view wx:elif="{{form.deliveryType === 'express'}}" class="delivery-fields delivery-fields--inline">
+              <picker mode="selector" range="{{expressFreightOptions}}" range-key="label" value="{{expressFreightIndex}}" bindchange="handleExpressFreightChange">
+                <view
+                  class="setting-row setting-row--compact"
+                  hover-class="setting-row--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >
+                  <view class="setting-row__label">运费设置</view>
+                  <view class="setting-row__side">
+                    <text class="setting-row__value">{{form.expressFreight}}</text>
+                    <text class="form-arrow">›</text>
+                  </view>
+                </view>
+              </picker>
+              <view wx:if="{{form.expressFreight === '固定运费'}}" class="form-field">
+                <view class="input-with-suffix">
+                  <input
+                    class="form-input input-with-suffix__input"
+                    value="{{form.deliveryFee}}"
+                    type="digit"
+                    placeholder="{{focusedField === 'deliveryFee' ? '' : '请输入固定运费'}}"
+                    placeholder-class="form-placeholder"
+                    data-field="deliveryFee"
+                    bindinput="handleInput"
+                    bindfocus="handleFieldFocus"
+                    bindblur="handleFieldBlur"
+                  />
+                  <view class="input-with-suffix__suffix">元</view>
+                </view>
+              </view>
+              <view wx:elif="{{form.expressFreight === '满额包邮'}}" class="form-field">
+                <view class="input-with-suffix">
+                  <input
+                    class="form-input input-with-suffix__input"
+                    value="{{form.freeShippingThreshold}}"
+                    type="digit"
+                    placeholder="{{focusedField === 'freeShippingThreshold' ? '' : '请输入满额包邮金额'}}"
+                    placeholder-class="form-placeholder"
+                    data-field="freeShippingThreshold"
+                    bindinput="handleInput"
+                    bindfocus="handleFieldFocus"
+                    bindblur="handleFieldBlur"
+                  />
+                  <view class="input-with-suffix__suffix">元</view>
+                </view>
+              </view>
+              <picker mode="selector" range="{{expressRegionOptions}}" range-key="label" value="{{expressRegionIndex}}" bindchange="handleExpressRegionChange">
+                <view
+                  class="setting-row setting-row--compact"
+                  hover-class="setting-row--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >
+                  <view class="setting-row__label">发货范围</view>
+                  <view class="setting-row__side">
+                    <text class="setting-row__value">{{form.shippingRegion}}</text>
+                    <text class="form-arrow">›</text>
+                  </view>
+                </view>
+              </picker>
+              <picker mode="selector" range="{{expressTimeOptions}}" range-key="label" value="{{expressTimeIndex}}" bindchange="handleExpressTimeChange">
+                <view
+                  class="setting-row setting-row--compact"
+                  hover-class="setting-row--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >
+                  <view class="setting-row__label">发货时效</view>
+                  <view class="setting-row__side">
+                    <text class="setting-row__value">{{form.deliveryTimeNote}}</text>
+                    <text class="form-arrow">›</text>
+                  </view>
+                </view>
+              </picker>
+              <view wx:if="{{form.shippingScope === 'specified'}}" class="form-field form-field--last">
+                <input
+                  class="form-input"
+                  value="{{form.excludedRegion}}"
+                  placeholder="{{focusedField === 'excludedRegion' ? '' : '请输入指定地区'}}"
+                  placeholder-class="form-placeholder"
+                  data-field="excludedRegion"
+                  bindinput="handleInput"
+                  bindfocus="handleFieldFocus"
+                  bindblur="handleFieldBlur"
+                />
+              </view>
+            </view>
+
+            <view wx:elif="{{form.deliveryType === 'local'}}" class="delivery-fields delivery-fields--inline">
+              <view class="form-field">
+                <input
+                  class="form-input"
+                  value="{{form.shippingRegion}}"
+                  placeholder="{{focusedField === 'shippingRegion' ? '' : '配送范围，例如：3km 内 / 本区可送'}}"
+                  placeholder-class="form-placeholder"
+                  data-field="shippingRegion"
+                  bindinput="handleInput"
+                  bindfocus="handleFieldFocus"
+                  bindblur="handleFieldBlur"
+                />
+              </view>
+              <view class="form-field">
+                <input
+                  class="form-input"
+                  value="{{form.deliveryFee}}"
+                  placeholder="{{focusedField === 'deliveryFee' ? '' : '配送费，例如：0 元 / 5 元 / 商家确认'}}"
+                  placeholder-class="form-placeholder"
+                  data-field="deliveryFee"
+                  bindinput="handleInput"
+                  bindfocus="handleFieldFocus"
+                  bindblur="handleFieldBlur"
+                />
+              </view>
+              <view class="form-field form-field--last">
+                <input
+                  class="form-input"
+                  value="{{form.deliveryTimeNote}}"
+                  placeholder="{{focusedField === 'deliveryTimeNote' ? '' : '配送时间说明，例如：下单后联系确认配送时间'}}"
+                  placeholder-class="form-placeholder"
+                  data-field="deliveryTimeNote"
+                  bindinput="handleInput"
+                  bindfocus="handleFieldFocus"
+                  bindblur="handleFieldBlur"
+                />
+              </view>
+            </view>
+
+            <view wx:else class="delivery-fields delivery-fields--inline">
+              <view class="form-field">
+                <input
+                  class="form-input"
+                  value="{{form.onlineDeliveryMethod}}"
+                  placeholder="{{focusedField === 'onlineDeliveryMethod' ? '' : '交付方式，例如：下单后发送券码 / 链接 / 联系客服开通'}}"
+                  placeholder-class="form-placeholder"
+                  data-field="onlineDeliveryMethod"
+                  bindinput="handleInput"
+                  bindfocus="handleFieldFocus"
+                  bindblur="handleFieldBlur"
+                />
+              </view>
+              <view class="form-field form-field--last">
+                <textarea
+                  class="form-textarea delivery-online-note"
+                  value="{{form.onlineUseNote}}"
+                  auto-height="{{true}}"
+                  placeholder="{{focusedField === 'onlineUseNote' ? '' : '使用说明，例如：有效期、使用限制、预约方式、注意事项'}}"
+                  placeholder-class="form-placeholder"
+                  data-field="onlineUseNote"
+                  bindinput="handleInput"
+                  bindfocus="handleFieldFocus"
+                  bindblur="handleFieldBlur"
+                />
+              </view>
+            </view>
           </view>
 
-          <view class="form-field form-field--half">
-            <view class="form-label">奖励金额</view>
-            <view class="input-with-suffix">
+          <view
+            class="setting-row setting-row--divided"
+            bindtap="openPurchaseLimitPanel"
+            hover-class="setting-row--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="setting-row__label">限购规则</view>
+            <view class="setting-row__side">
+              <text class="setting-row__value">{{purchaseLimitSummary}}</text>
+              <text class="form-arrow">›</text>
+            </view>
+          </view>
+
+          <view class="setting-row setting-row--last reward-percent-row">
+            <view class="setting-row__label">设置推荐奖励</view>
+            <view class="reward-percent-input">
               <input
-                class="form-input input-with-suffix__input"
                 value="{{form.bonusAmount}}"
                 type="digit"
-                placeholder="必填"
+                placeholder="{{focusedField === 'bonusAmount' ? '' : '请输入比例'}}"
                 placeholder-class="form-placeholder"
                 data-field="bonusAmount"
                 bindinput="handleInput"
+                bindfocus="handleFieldFocus"
+                bindblur="handleFieldBlur"
               />
-              <view class="input-with-suffix__suffix">{{rewardSuffix}}</view>
+              <text>%</text>
             </view>
           </view>
         </view>
-        <view class="field-hint field-hint--warning">说明：设置推荐奖励可以让老客户主动分享商品</view>
       </view>
 
-      <view class="section-title">商品图文</view>
+      <view class="section-title section-title--center">溯源</view>
       <view class="form-card">
+        <view class="form-field trace-field">
+          <input
+            class="form-input trace-field__input"
+            value="{{form.traceIntro}}"
+            maxlength="30"
+            cursor-spacing="32"
+            placeholder="{{focusedField === 'traceIntro' ? '' : '一句话介绍产品优势'}}"
+            placeholder-class="form-placeholder"
+            data-field="traceIntro"
+            bindinput="handleInput"
+            bindfocus="handleFieldFocus"
+            bindblur="handleFieldBlur"
+          />
+        </view>
+
         <view
-          class="setting-row setting-row--last"
+          class="setting-row setting-row--topline setting-row--last detail-entry-row"
           bindtap="openDetailEditor"
           hover-class="setting-row--pressed"
           hover-start-time="0"
           hover-stay-time="100"
         >
-          <view class="setting-row__label">查看</view>
+          <view class="setting-row__label">图文详情</view>
           <view class="setting-row__side">
+            <text class="setting-row__value setting-row__value--detail">{{detailSummary}}</text>
             <text class="form-arrow">›</text>
           </view>
         </view>
@@ -184,7 +455,7 @@
     </view>
   </scroll-view>
 
-  <view class="bottom-action">
+  <view wx:if="{{!focusedField}}" class="bottom-action">
     <button
       class="merchant-button merchant-button--secondary"
       bindtap="handleSaveDraft"
@@ -198,30 +469,10 @@
       hover-class="merchant-button--pressed"
       hover-start-time="0"
       hover-stay-time="100"
-    >提交审核</button>
+    >{{submitButtonText}}</button>
   </view>
 
   <view wx:if="{{detailEditorVisible}}" class="detail-editor">
-    <view class="detail-editor__nav">
-      <view
-        class="detail-editor__back"
-        bindtap="closeDetailEditor"
-        hover-class="detail-editor__back--pressed"
-        hover-start-time="0"
-        hover-stay-time="100"
-      >
-        <view class="detail-editor__arrow"></view>
-      </view>
-      <view class="detail-editor__title">商品图文</view>
-      <view
-        class="detail-editor__save"
-        bindtap="closeDetailEditor"
-        hover-class="detail-editor__save--pressed"
-        hover-start-time="0"
-        hover-stay-time="100"
-      >保存</view>
-    </view>
-
     <scroll-view class="detail-editor__scroll" scroll-y enhanced show-scrollbar="{{false}}">
       <view class="detail-editor__body">
         <view wx:if="{{!form.detailBlocks.length}}" class="detail-empty">
@@ -246,10 +497,13 @@
               class="detail-block__textarea"
               value="{{item.text}}"
               auto-height="{{true}}"
-              placeholder="写清楚商品特色、规格、使用方式或注意事项"
+              placeholder="{{focusedField === 'detailText_' + index ? '' : '写清楚商品特色、规格、使用方式或注意事项'}}"
               placeholder-class="form-placeholder"
+              data-focus-key="detailText_{{index}}"
               data-index="{{index}}"
               bindinput="handleDetailTextInput"
+              bindfocus="handleFieldFocus"
+              bindblur="handleFieldBlur"
             />
           </block>
 
@@ -367,10 +621,12 @@
           class="form-input"
           value="{{priceDraft}}"
           type="digit"
-          placeholder="0.00"
+          placeholder="{{focusedField === 'priceDraft' ? '' : '0.00'}}"
           placeholder-class="form-placeholder"
           data-field="priceDraft"
           bindinput="handlePriceStockDraftInput"
+          bindfocus="handleFieldFocus"
+          bindblur="handleFieldBlur"
         />
       </view>
       <view class="sheet-field">
@@ -379,10 +635,12 @@
           class="form-input"
           value="{{stockDraft}}"
           type="number"
-          placeholder="0"
+          placeholder="{{focusedField === 'stockDraft' ? '' : '0'}}"
           placeholder-class="form-placeholder"
           data-field="stockDraft"
           bindinput="handlePriceStockDraftInput"
+          bindfocus="handleFieldFocus"
+          bindblur="handleFieldBlur"
         />
       </view>
       <button
@@ -392,6 +650,111 @@
         hover-start-time="0"
         hover-stay-time="100"
       >确定</button>
+    </view>
+  </view>
+
+  <view wx:if="{{purchaseLimitPanelVisible}}" class="sheet-mask" bindtap="closePurchaseLimitPanel">
+    <view class="sheet-panel purchase-limit-panel" catchtap="stopPurchaseLimitPanelTap">
+      <view class="sheet-panel__handle"></view>
+      <view class="sheet-panel__title">限购规则</view>
+
+      <view class="setting-row setting-row--divided">
+        <view>
+          <view class="setting-row__label">启用限购</view>
+          <view class="purchase-limit-panel__hint">默认关闭，不影响普通商品销售</view>
+        </view>
+        <switch
+          checked="{{form.purchaseLimitEnabled}}"
+          color="#00B86B"
+          bindchange="handlePurchaseLimitEnabledChange"
+        />
+      </view>
+
+      <block wx:if="{{form.purchaseLimitEnabled}}">
+        <view class="field-grid purchase-limit-panel__numbers">
+          <view class="form-field form-field--half">
+            <view class="input-with-suffix">
+              <input
+                class="form-input input-with-suffix__input"
+                value="{{form.perOrderLimit}}"
+                type="number"
+                placeholder="每单最多"
+                placeholder-class="form-placeholder"
+                data-field="perOrderLimit"
+                bindinput="handleInput"
+              />
+              <view class="input-with-suffix__suffix">件</view>
+            </view>
+          </view>
+          <view class="form-field form-field--half">
+            <view class="input-with-suffix">
+              <input
+                class="form-input input-with-suffix__input"
+                value="{{form.totalPurchaseLimit}}"
+                type="number"
+                placeholder="累计最多"
+                placeholder-class="form-placeholder"
+                data-field="totalPurchaseLimit"
+                bindinput="handleInput"
+              />
+              <view class="input-with-suffix__suffix">件</view>
+            </view>
+          </view>
+        </view>
+
+        <picker mode="selector" range="{{purchaseLimitPeriodOptions}}" range-key="label" value="{{purchaseLimitPeriodIndex}}" bindchange="handlePurchaseLimitPeriodChange">
+          <view class="setting-row setting-row--divided">
+            <view class="setting-row__label">限购周期</view>
+            <view class="setting-row__side">
+              <text class="setting-row__value">{{purchaseLimitPeriodOptions[purchaseLimitPeriodIndex].label}}</text>
+              <text class="form-arrow">›</text>
+            </view>
+          </view>
+        </picker>
+
+        <picker mode="selector" range="{{purchaseLimitScopeOptions}}" range-key="label" value="{{purchaseLimitScopeIndex}}" bindchange="handlePurchaseLimitScopeChange">
+          <view class="setting-row setting-row--divided">
+            <view class="setting-row__label">限购依据</view>
+            <view class="setting-row__side">
+              <text class="setting-row__value">{{purchaseLimitScopeOptions[purchaseLimitScopeIndex].label}}</text>
+              <text class="form-arrow">›</text>
+            </view>
+          </view>
+        </picker>
+      </block>
+
+      <button
+        class="sheet-button"
+        bindtap="closePurchaseLimitPanel"
+        hover-class="merchant-button--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >确定</button>
+    </view>
+  </view>
+
+  <view wx:if="{{categoryPanelVisible}}" class="sheet-mask category-sheet-mask" bindtap="closeCategoryPanel" catchtouchmove="stopCategoryPanelTap">
+    <view class="category-panel" catchtap="stopCategoryPanelTap" catchtouchmove="stopCategoryPanelTap">
+      <view class="sheet-panel__handle"></view>
+      <view class="sheet-panel__title">选择展示分类</view>
+      <scroll-view class="category-panel__body" scroll-y enhanced show-scrollbar="{{false}}">
+        <view
+          wx:for="{{categoryDetailOptions}}"
+          wx:key="name"
+          class="category-choice {{form.category === item.name ? 'category-choice--active' : ''}}"
+          data-index="{{index}}"
+          bindtap="handleCategorySelect"
+          hover-class="category-choice--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="category-choice__main">
+            <view class="category-choice__name">{{item.name}}</view>
+            <view class="category-choice__desc">{{item.desc}}</view>
+          </view>
+          <view class="category-choice__check">{{form.category === item.name ? '✓' : ''}}</view>
+        </view>
+      </scroll-view>
     </view>
   </view>
 </view>

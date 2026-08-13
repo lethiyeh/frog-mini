@@ -1,0 +1,48 @@
+<view class="recommend-page">
+  <view class="recommend-hero">
+    <view class="recommend-hero__content">
+      <view class="recommend-hero__label">推荐值</view>
+      <view class="recommend-hero__value">{{recommendValueDisplay}}</view>
+      <view class="recommend-hero__headline">因为你的推荐，{{recommendValueDisplay}} 次真实行动发生</view>
+      <view class="recommend-hero__desc">推荐值记录你推动商品、活动、任务、机会和合作产生真实连接的次数。</view>
+    </view>
+  </view>
+
+  <view class="section-title">
+    <text>推荐成果</text>
+  </view>
+
+  <view class="type-list">
+    <view class="type-card" wx:for="{{typeStats}}" wx:key="key">
+      <view class="type-card__main">
+        <view class="type-card__label">{{item.label}}</view>
+        <view class="type-card__desc">累计产生 {{item.count}} 次有效推荐</view>
+      </view>
+      <view class="type-card__count">
+        <text class="type-card__value">{{item.count}}</text>
+        <text class="type-card__unit">次</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-title">
+    <text>最近影响记录</text>
+  </view>
+
+  <view wx:if="{{recordList.length}}" class="record-list">
+    <view class="record-item" wx:for="{{recordList}}" wx:key="id">
+      <view class="record-item__dot"></view>
+      <view class="record-item__date">{{item.dateText}}</view>
+      <view class="record-item__main">
+        <view class="record-item__title">{{item.title}}</view>
+        <view class="record-item__meta">{{item.typeLabel}}</view>
+      </view>
+      <view class="record-item__score">+1</view>
+    </view>
+  </view>
+
+  <view wx:else class="empty-state">
+    <view class="empty-state__title">还没有推荐记录</view>
+    <view class="empty-state__desc">之后商品、活动、任务、机会和合作的有效推荐，会在这里形成记录。</view>
+  </view>
+</view>

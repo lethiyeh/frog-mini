@@ -1,13 +1,14 @@
 .exchange-goods-card {
   min-height: 220rpx;
   background: #ffffff;
-  border-radius: 26rpx;
   padding: 22rpx;
   box-sizing: border-box;
-  box-shadow: 0 14rpx 30rpx rgba(20, 30, 40, 0.06);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .exchange-goods-badge {

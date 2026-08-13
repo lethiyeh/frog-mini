@@ -1,0 +1,9 @@
+{
+  "name": "profile_social_service",
+  "version": "1.0.0",
+  "description": "Follow public profiles and send profile notes",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

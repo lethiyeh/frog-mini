@@ -6,6 +6,9 @@ const db = cloud.database()
 const _ = db.command
 const GOODS_COLLECTION = "fc_goods"
 const SNAPSHOT_COLLECTION = "fc_rank_daily_snapshots"
+const SNAPSHOT_LIMIT = 500
+const QUERY_PAGE_SIZE = 100
+const ONE_DAY_MS = 24 * 60 * 60 * 1000
 
 function normalizeText(value) {
   return String(value || "").trim()
@@ -24,7 +27,7 @@ function getChinaDateKey(timestamp = Date.now()) {
 function mapSnapshotItem(item, rank) {
   return {
     rank,
-    id: normalizeText(item.id || item.goods_id),
+    id: normalizeText(item.id || item.goods_id || item.product_id || item._id),
     storeId: normalizeText(item.store_id || item.storeId),
     merchantId: normalizeText(item.merchant_id || item.merchantId),
     shopName: normalizeText(item.shop_name || item.shopName || "会员店"),
@@ -43,22 +46,42 @@ function mapSnapshotItem(item, rank) {
   }
 }
 
-async function queryTodayTop100() {
-  const res = await db.collection(GOODS_COLLECTION)
-    .where({
-      status: "onshelf",
-      visibility: "public",
-      todayRecommend: _.gt(0)
-    })
-    .orderBy("todayRecommend", "desc")
-    .orderBy("totalRecommend", "desc")
-    .orderBy("recommend_value", "desc")
-    .orderBy("updateTime", "desc")
-    .limit(100)
-    .get()
+async function queryPreviousDayRankCandidates() {
+  const list = []
 
-  const list = Array.isArray(res.data) ? res.data : []
+  while (list.length < SNAPSHOT_LIMIT) {
+    const pageLimit = Math.min(QUERY_PAGE_SIZE, SNAPSHOT_LIMIT - list.length)
+    const res = await db.collection(GOODS_COLLECTION)
+      .where({
+        status: "onshelf",
+        visibility: "public",
+        todayRecommend: _.gt(0)
+      })
+      .orderBy("todayRecommend", "desc")
+      .orderBy("totalRecommend", "desc")
+      .orderBy("recommend_value", "desc")
+      .orderBy("updateTime", "desc")
+      .skip(list.length)
+      .limit(pageLimit)
+      .get()
+
+    const pageList = Array.isArray(res.data) ? res.data : []
+    list.push(...pageList)
+    if (pageList.length < pageLimit) break
+  }
+
   return list.map((item, index) => mapSnapshotItem(item, index + 1))
+}
+
+async function ensureSnapshotCollection() {
+  if (typeof db.createCollection !== "function") return
+
+  try {
+    await db.createCollection(SNAPSHOT_COLLECTION)
+  } catch (error) {
+    const message = normalizeText(error && error.message).toLowerCase()
+    if (!message.includes("exist") && !message.includes("already")) throw error
+  }
 }
 
 async function saveSnapshot(snapshotDateKey, list) {
@@ -73,6 +96,9 @@ async function saveSnapshot(snapshotDateKey, list) {
   const now = Date.now()
   const payload = {
     snapshotDateKey,
+    publishedDateKey: getChinaDateKey(now),
+    source: "previous_day_valid_recommend",
+    maxCount: SNAPSHOT_LIMIT,
     list,
     count: list.length,
     created_at: now,
@@ -108,8 +134,8 @@ async function resetTodayRecommendBatch() {
     const list = Array.isArray(res.data) ? res.data : []
     if (!list.length) break
 
-    for (const item of list) {
-      await db.collection(GOODS_COLLECTION).doc(item._id).update({
+    await Promise.all(list.map(item => {
+      return db.collection(GOODS_COLLECTION).doc(item._id).update({
         data: {
           todayRecommend: 0,
           today_recommend: 0,
@@ -117,8 +143,8 @@ async function resetTodayRecommendBatch() {
           updateTime: Date.now()
         }
       })
-      resetCount += 1
-    }
+    }))
+    resetCount += list.length
   }
 
   return resetCount
@@ -126,16 +152,19 @@ async function resetTodayRecommendBatch() {
 
 exports.main = async (event, context) => {
   try {
-    const snapshotDateKey = getChinaDateKey(Date.now() - 1000)
-    const top100List = await queryTodayTop100()
+    await ensureSnapshotCollection()
+    // The timer can start several seconds after China midnight. Subtracting only
+    // one second can therefore label yesterday's recommendations as today.
+    const snapshotDateKey = getChinaDateKey(Date.now() - ONE_DAY_MS)
+    const rankedList = await queryPreviousDayRankCandidates()
 
-    await saveSnapshot(snapshotDateKey, top100List)
+    await saveSnapshot(snapshotDateKey, rankedList)
     const resetCount = await resetTodayRecommendBatch()
 
     return {
       ok: true,
       snapshotDateKey,
-      snapshotCount: top100List.length,
+      snapshotCount: rankedList.length,
       resetCount
     }
   } catch (error) {

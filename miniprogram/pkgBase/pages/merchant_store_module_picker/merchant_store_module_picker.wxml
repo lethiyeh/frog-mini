@@ -1,0 +1,208 @@
+<view class="picker-page">
+
+  <view class="picker-content">
+    <scroll-view class="category-scroll" scroll-x show-scrollbar="{{false}}">
+      <view class="category-row">
+        <view
+          wx:for="{{categories}}"
+          wx:key="key"
+          class="category-pill category-pill--{{item.colorIndex}} {{activeCategory === item.key ? 'category-pill--active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="handleCategoryTap"
+        >{{item.label}}</view>
+      </view>
+    </scroll-view>
+
+    <view wx:if="{{activeCategory === 'store'}}" class="store-grid">
+      <view
+        wx:for="{{storeOptions}}"
+        wx:key="type"
+        class="text-card store-intro-card"
+        data-type="{{item.type}}"
+        bindtap="handleStoreModuleTap"
+        hover-class="text-card--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="text-card__head">
+          <view>
+            <view class="text-card__title">{{item.title}}</view>
+            <view class="text-card__desc">{{item.desc}}</view>
+          </view>
+          <view class="text-card__button">选择</view>
+        </view>
+        <view class="store-intro-mock">
+          <view class="store-intro-mock__cover"></view>
+          <view class="store-intro-mock__body">
+            <view class="store-intro-mock__logo"></view>
+            <view class="store-intro-mock__name">店铺名称</view>
+            <view class="store-intro-mock__line"></view>
+            <view class="store-intro-mock__line store-intro-mock__line--short"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:elif="{{activeCategory === 'goods'}}" class="goods-grid">
+      <view
+        wx:for="{{goodsOptions}}"
+        wx:key="type"
+        class="goods-card"
+        data-type="{{item.type}}"
+        bindtap="handleGoodsModuleTap"
+        hover-class="goods-card--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view wx:if="{{item.premium}}" class="goods-card__tag">高级模块</view>
+        <view class="goods-card__head">
+          <view class="goods-card__title">{{item.title}}</view>
+          <view class="goods-card__button">{{item.premium ? '购买' : '选择'}}</view>
+        </view>
+        <view class="goods-mock goods-mock--{{item.mock}}">
+          <view wx:if="{{item.mock === 'four'}}" class="goods-mock__four-grid">
+            <view></view>
+            <view></view>
+            <view></view>
+            <view></view>
+          </view>
+          <view wx:elif="{{item.mock === 'two'}}" class="goods-mock__two-grid">
+            <view></view>
+            <view></view>
+          </view>
+          <view wx:elif="{{item.mock === 'threeLine'}}" class="goods-mock__three-line">
+            <view></view>
+            <view></view>
+            <view></view>
+          </view>
+          <view wx:elif="{{item.mock === 'multi'}}" class="goods-mock__multi">
+            <view class="goods-mock__multi-main"></view>
+            <view class="goods-mock__multi-row">
+              <view></view>
+              <view></view>
+              <view></view>
+            </view>
+          </view>
+          <view wx:elif="{{item.mock === 'nine'}}" class="goods-mock__nine">
+            <view></view>
+            <view></view>
+            <view></view>
+            <view></view>
+            <view></view>
+            <view></view>
+            <view></view>
+            <view></view>
+            <view></view>
+          </view>
+          <view wx:elif="{{item.mock === 'ranking'}}" class="goods-mock__ranking">
+            <view><text>热</text></view>
+            <view><text>热</text></view>
+            <view><text>热</text></view>
+            <view><text>热</text></view>
+            <view><text>热</text></view>
+            <view><text>热</text></view>
+          </view>
+          <view wx:else class="goods-mock__hero"></view>
+          <view class="goods-mock__row">
+            <view></view>
+            <view></view>
+            <view></view>
+          </view>
+          <view class="goods-mock__lines">
+            <view></view>
+            <view></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:elif="{{activeCategory === 'widgets'}}" class="widget-grid">
+      <view
+        wx:for="{{widgetModuleOptions}}"
+        wx:key="type"
+        class="widget-module-card"
+        data-type="{{item.type}}"
+        bindtap="handleWidgetModuleTap"
+        hover-class="widget-module-card--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="widget-module-card__head">
+          <view>
+            <view class="widget-module-card__title">{{item.title}}</view>
+            <view class="widget-module-card__desc">{{item.desc}}</view>
+          </view>
+          <view class="widget-module-card__button">选择</view>
+        </view>
+        <view class="widget-module-mock widget-module-mock--{{item.mock}}">
+          <view wx:if="{{item.mock === 'spacer'}}" class="widget-module-mock__blank"></view>
+          <view wx:elif="{{item.mock === 'solid'}}" class="widget-module-mock__line"></view>
+          <view wx:else class="widget-module-mock__line widget-module-mock__line--dashed"></view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:elif="{{activeCategory === 'ads'}}" class="ad-grid">
+      <view
+        wx:for="{{adOptions}}"
+        wx:key="type"
+        class="ad-card"
+        data-type="{{item.type}}"
+        bindtap="handleAdModuleTap"
+        hover-class="ad-card--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="ad-card__head">
+          <view>
+            <view class="ad-card__title">{{item.title}}</view>
+            <view class="ad-card__desc">{{item.desc}}</view>
+          </view>
+          <view class="ad-card__button">选择</view>
+        </view>
+        <view class="ad-mock ad-mock--{{item.mock}}">
+          <view class="ad-mock__image"></view>
+          <view wx:if="{{item.mock === 'carousel'}}" class="ad-mock__dots">
+            <view></view>
+            <view class="ad-mock__dot--active"></view>
+            <view></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:elif="{{activeCategory === 'text'}}" class="text-grid">
+      <view
+        wx:for="{{textOptions}}"
+        wx:key="type"
+        class="text-card"
+        data-type="{{item.type}}"
+        bindtap="handleTextModuleTap"
+        hover-class="text-card--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="text-card__head">
+          <view>
+            <view class="text-card__title">{{item.title}}</view>
+            <view class="text-card__desc">{{item.desc}}</view>
+          </view>
+          <view class="text-card__button">选择</view>
+        </view>
+        <view class="text-card__sample {{item.type === 'text_title' ? 'text-card__sample--title' : ''}}">
+          {{item.sample}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-action">
+    <button
+      class="done-button"
+      bindtap="handleDone"
+      hover-class="done-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >完成</button>
+  </view>
+</view>

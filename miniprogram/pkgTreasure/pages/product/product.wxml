@@ -1,118 +1,530 @@
 <view class="page">
-  <fc-header
-    title="宝藏详情"
-    mode="detail"
-    showBack="{{true}}"
-    background="transparent"
-  />
 
-  <scroll-view scroll-y class="page-scroll">
+
+  <scroll-view
+    scroll-y
+    class="page-scroll"
+    enhanced="{{true}}"
+    show-scrollbar="{{false}}"
+    scroll-into-view="{{sectionScrollTarget}}"
+    scroll-with-animation="{{true}}"
+    bindscroll="handleProductScroll"
+  >
     <view class="page-body">
       <block wx:if="{{product}}">
-        <image
-          class="product-image"
-          src="{{product.image}}"
-          mode="aspectFill"
-        />
-
-        <view class="product-card">
-          <view class="shop-chip">{{product.shopName}}</view>
-
-          <view class="product-title">
-            {{product.title}}
+        <view class="product-media">
+          <swiper
+            class="product-swiper"
+            current="{{mediaIndex}}"
+            circular="{{product.imageCount > 1}}"
+            bindchange="handleMediaChange"
+          >
+            <swiper-item wx:for="{{product.imageList}}" wx:key="*this">
+              <image
+                class="product-image"
+                src="{{item}}"
+                mode="aspectFill"
+                data-url="{{item}}"
+                bindtap="handleMainImagePreview"
+                show-menu-by-longpress="{{true}}"
+              />
+            </swiper-item>
+          </swiper>
+          <view wx:if="{{product.imageCount > 1}}" class="image-count">
+            {{mediaIndex + 1}}/{{product.imageCount}}
           </view>
-
-          <view class="product-desc">
-            {{product.desc}}
-          </view>
-
-          <view class="product-price">
-            ¥{{product.price}}
+          <view
+            class="media-favorite{{product.isFavorite ? ' media-favorite--active' : ''}}"
+            bindtap="handleFavoriteTap"
+            hover-class="media-favorite--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <image
+              class="media-favorite__icon"
+              src="{{product.isFavorite ? './assets/heart-filled.svg' : './assets/heart-outline.svg'}}"
+              mode="aspectFit"
+            />
           </view>
         </view>
 
-        <view style="margin-top: 24rpx; background: #ffffff; border-radius: 30rpx; padding: 28rpx 24rpx; box-shadow: 0 10rpx 28rpx rgba(31,34,39,0.06);">
-          <view style="display: flex; align-items: flex-start; justify-content: space-between; gap: 20rpx;">
-            <view style="flex: 1; min-width: 0;">
-              <view style="font-size: 34rpx; font-weight: 700; color: #1f2227; line-height: 1.3;">
-                信任记录
-              </view>
-
-              <view style="margin-top: 8rpx; font-size: 24rpx; color: #7b818a; line-height: 1.5;">
-                {{product.sampleTip}}
-              </view>
+        <view
+          class="product-card"
+          bindtap="showFullTitle"
+          hover-class="product-card--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="product-summary-row">
+            <view class="product-title">
+              {{product.title}}
             </view>
-
+            <view class="product-divider"></view>
             <view
-              style="flex-shrink: 0; padding: 10rpx 18rpx; border-radius: 999rpx; font-size: 24rpx; font-weight: 700; background: {{product.trustToneBg}}; color: {{product.trustToneText}};"
+              class="product-price{{product.rewardDisplay.estimateText ? ' product-price--reward' : ''}}{{product.compactPrice ? ' product-price--compact' : ''}}"
+              catchtap="handleRewardPanelTap"
             >
-              {{product.trustStatusLabel}}
+              <text>RMB {{product.price}}{{product.priceSuffix}}</text>
+              <text wx:if="{{product.rewardDisplay.estimateText}}" class="product-price__arrow">›</text>
             </view>
           </view>
 
-          <view style="margin-top: 22rpx; font-size: 30rpx; font-weight: 700; color: #1f2227; line-height: 1.5;">
-            {{product.trustSummary}}
+          <view
+            wx:if="{{product.rewardDisplay.estimateText}}"
+            class="reward-slide{{rewardPanelVisible ? ' reward-slide--visible' : ''}}"
+            catchtap="handleRewardPanelTap"
+          >
+            <view class="reward-slide__main">
+              <view class="reward-slide__value">推荐奖励：{{product.rewardDisplay.estimateText}}</view>
+            </view>
+            <view class="reward-slide__tip">{{product.rewardDisplay.settlementTip}}</view>
+            <view class="reward-slide__close">×</view>
           </view>
 
-          <view style="margin-top: 18rpx; display: flex; flex-wrap: wrap; gap: 12rpx;">
+          <view class="trust-stats">
             <view
-              wx:for="{{product.summaryBadges}}"
-              wx:key="*this"
-              style="padding: 12rpx 18rpx; border-radius: 999rpx; background: #f4f6f8; color: #4b525b; font-size: 24rpx; line-height: 1.2;"
+              class="trust-stat trust-stat--link"
+              data-section="reviews"
+              catchtap="handleSummaryStatTap"
+              hover-class="trust-stat--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
             >
-              {{item}}
+              <view class="trust-stat__value">{{product.recommendCountText}}</view>
+              <view class="trust-stat__label">值得推荐</view>
+            </view>
+            <view class="trust-stat">
+              <view class="trust-stat__value">{{product.soldCountText}}</view>
+              <view class="trust-stat__label">已售</view>
+            </view>
+            <view class="trust-stat">
+              <view class="trust-stat__value">{{product.referrerCountText}}</view>
+              <view class="trust-stat__label">推荐官</view>
+            </view>
+          </view>
+        </view>
+
+        <view class="module-divider"></view>
+
+        <view
+          class="info-card trace-card"
+          bindtap="handleTraceToggle"
+          hover-class="{{product.traceExpandable ? 'trace-card--pressed' : 'none'}}"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="trace-card__head">
+            <view class="section-head">溯源</view>
+            <view wx:if="{{product.traceExpandable}}" class="trace-card__action">
+              {{traceExpanded ? '收起' : '查看全部'}}
+              <text class="trace-card__arrow">{{traceExpanded ? '⌃' : '›'}}</text>
+            </view>
+          </view>
+          <view class="trace-desc{{traceExpanded ? ' trace-desc--expanded' : ''}}">{{product.traceIntro}}</view>
+        </view>
+
+        <view class="module-divider"></view>
+
+        <view class="section-tabs">
+          <view
+            class="section-tab{{activeSection === 'detail' ? ' section-tab--active' : ''}}"
+            data-section="detail"
+            bindtap="handleSectionTabTap"
+          >商品详情</view>
+          <view
+            class="section-tab{{activeSection === 'buy' ? ' section-tab--active' : ''}}"
+            data-section="buy"
+            bindtap="handleSectionTabTap"
+          >购买说明</view>
+          <view
+            class="section-tab{{activeSection === 'reviews' ? ' section-tab--active' : ''}}"
+            data-section="reviews"
+            bindtap="handleSectionTabTap"
+          >真实评价</view>
+        </view>
+
+        <view id="section-detail" class="section-anchor"></view>
+        <view class="content-section content-section--detail content-section--joined">
+          <view class="section-head">商品详情</view>
+          <block wx:if="{{product.detailBlocks && product.detailBlocks.length}}">
+            <view wx:for="{{product.detailBlocks}}" wx:key="id" class="detail-block detail-block--{{item.type}}">
+              <text wx:if="{{item.type === 'text'}}" class="detail-text">{{item.text}}</text>
+              <image
+                wx:elif="{{item.type === 'image'}}"
+                class="detail-image"
+                src="{{item.url}}"
+                mode="widthFix"
+                data-url="{{item.url}}"
+                bindtap="handleDetailImagePreview"
+                show-menu-by-longpress="{{true}}"
+              />
+              <view wx:elif="{{item.type === 'divider'}}" class="detail-divider"></view>
+            </view>
+          </block>
+          <view wx:else class="product-desc">{{product.desc}}</view>
+        </view>
+
+        <view class="module-divider"></view>
+
+        <view id="section-buy" class="section-anchor"></view>
+        <view class="content-section content-section--joined">
+          <view class="section-head">购买说明</view>
+          <view class="purchase-guide-list">
+            <view
+              wx:for="{{product.purchaseGuideRows}}"
+              wx:key="key"
+              class="purchase-guide-row"
+              data-index="{{index}}"
+              bindtap="openPurchaseGuideSheet"
+              hover-class="purchase-guide-row--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >
+              <view class="purchase-guide-row__title">{{item.title}}</view>
+              <view class="purchase-guide-row__summary">{{item.summary}}</view>
+              <view class="purchase-guide-row__arrow">›</view>
+            </view>
+          </view>
+        </view>
+
+        <view class="module-divider"></view>
+
+        <view id="section-reviews" class="section-anchor"></view>
+        <view class="content-section content-section--joined trust-card">
+          <view class="trust-head">
+            <view>
+              <view class="section-head">真实评价</view>
             </view>
           </view>
 
-          <view style="margin-top: 26rpx; padding: 20rpx; border-radius: 24rpx; background: #f8faf9;">
-            <view style="font-size: 28rpx; font-weight: 700; color: #1f2227; line-height: 1.3;">
-              最近的真实判断
+          <view class="review-summary">
+            <view class="review-summary__item">
+              <text class="review-summary__value">{{product.recommendCountText}}</text>
+              <text class="review-summary__label">人值得推荐</text>
             </view>
+            <view class="review-summary__divider"></view>
+            <view class="review-summary__item">
+              <text class="review-summary__value">{{product.reviewCountText}}</text>
+              <text class="review-summary__label">位买家评价</text>
+            </view>
+          </view>
 
-            <block wx:if="{{product.recentReviews && product.recentReviews.length > 0}}">
-              <view
-                wx:for="{{product.recentReviews}}"
-                wx:key="id"
-                style="margin-top: 18rpx; padding-top: 18rpx; border-top: 2rpx solid rgba(31,34,39,0.06);"
-              >
-                <view style="display: flex; align-items: center; justify-content: space-between; gap: 12rpx;">
-                  <view style="font-size: 26rpx; font-weight: 700; color: #1f2227; line-height: 1.3;">
-                    {{item.levelLabel}}
+          <view class="review-list">
+            <block wx:if="{{product.visibleReviews && product.visibleReviews.length}}">
+              <view wx:for="{{product.visibleReviews}}" wx:key="id" class="review-item">
+                <view class="review-item__head">
+                  <view class="review-author">
+                    <view class="review-author__avatar">{{item.avatarText}}</view>
+                    <view class="review-author__main">
+                      <view class="review-author__name">{{item.reviewerLabel}}</view>
+                      <view class="review-author__meta">已购买体验 · {{item.timeText}}</view>
+                    </view>
                   </view>
-
-                  <view style="font-size: 22rpx; color: #8a9099; line-height: 1.2;">
-                    {{item.timeText}}
-                  </view>
+                  <view class="review-level review-level--{{item.levelKey}}">{{item.levelLabel}}</view>
                 </view>
-
-                <view style="margin-top: 10rpx; font-size: 24rpx; color: #5d646d; line-height: 1.7;">
-                  {{item.comment}}
-                </view>
+                <view class="review-item__comment">{{item.comment}}</view>
               </view>
             </block>
-
-            <view
-              wx:else
-              style="margin-top: 18rpx; font-size: 24rpx; color: #7b818a; line-height: 1.7;"
-            >
-              这件宝物还在等第一批完成体验的人留下判断。
+            <view wx:else class="review-empty">
+              还没有买家完成评价
             </view>
           </view>
-        </view>
 
-        <view class="buy-btn" bindtap="buyProduct">
-          立即购买
+          <view
+            wx:if="{{product.hasMoreReviews && !reviewsExpanded}}"
+            class="read-more"
+            bindtap="handleReadMoreReviews"
+              hover-class="read-more--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+          >查看其余 {{product.hiddenReviewCount}} 条评价</view>
         </view>
       </block>
 
-      <view
-        wx:else
-        style="margin-top: 60rpx; background: #ffffff; border-radius: 30rpx; padding: 40rpx 28rpx; text-align: center; color: #7b818a; font-size: 28rpx; line-height: 1.6;"
-      >
-        这件商品暂时没有找到。
+      <view wx:elif="{{loading}}" class="product-loading-state">
+        <view class="product-loading-visual" aria-hidden="true">
+          <view class="product-loading-spark product-loading-spark--one"></view>
+          <view class="product-loading-spark product-loading-spark--two"></view>
+          <view class="product-loading-spark product-loading-spark--three"></view>
+          <view class="product-loading-chest">
+            <view class="product-loading-chest__lid"></view>
+            <view class="product-loading-chest__body">
+              <view class="product-loading-chest__lock"></view>
+            </view>
+          </view>
+        </view>
+        <view class="product-loading-title">宝藏正在打开…</view>
+        <view class="product-loading-desc">正在准备商品图片和购买信息</view>
+      </view>
+
+      <view wx:elif="{{unavailableProduct}}" class="unavailable-state">
+        <view class="unavailable-state__icon">离</view>
+        <view class="unavailable-state__title">宝藏已经离开地图</view>
+        <view class="unavailable-state__desc">{{unavailableProductDesc || '这个商品已下架或进入历史记录，暂时不能查看和购买。'}}</view>
+        <view
+          class="unavailable-state__button"
+          bindtap="handleBackTap"
+          hover-class="unavailable-state__button--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >返回</view>
+      </view>
+
+      <view wx:else class="unavailable-state">
+        <view class="unavailable-state__icon">空</view>
+        <view class="unavailable-state__title">这件商品暂时没有找到</view>
+        <view class="unavailable-state__desc">可能已经下架，或者链接不完整。</view>
+        <view
+          class="unavailable-state__button"
+          bindtap="handleBackTap"
+          hover-class="unavailable-state__button--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >返回</view>
       </view>
 
       <view class="bottom-space"></view>
     </view>
   </scroll-view>
+
+  <view wx:if="{{product}}" class="bottom-action">
+    <view
+      class="bottom-tool"
+      bindtap="handleShopTap"
+      hover-class="bottom-tool--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      <image
+        class="bottom-tool__icon-image"
+        src="./assets/storefront.svg"
+        mode="aspectFit"
+      />
+      <view class="bottom-tool__label">店铺</view>
+    </view>
+    <view
+      class="bottom-tool"
+      bindtap="handleContactTap"
+      hover-class="bottom-tool--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      <image
+        class="bottom-tool__icon-image"
+        src="./assets/contact-chat.svg"
+        mode="aspectFit"
+      />
+      <view class="bottom-tool__label">联系</view>
+    </view>
+    <button
+      wx:if="{{product.canShare}}"
+      class="bottom-tool bottom-tool--share"
+      open-type="share"
+      hover-class="bottom-tool--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      <view class="bottom-tool__icon bottom-tool__share-icon">
+        <view class="fc-share-glyph"></view>
+      </view>
+      <view class="bottom-tool__label">{{product.shareButtonText || '分享商品'}}</view>
+    </button>
+    <view
+      wx:else
+      class="bottom-tool bottom-tool--locked"
+      bindtap="handleShareLockedTap"
+      hover-class="bottom-tool--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      <view class="bottom-tool__icon bottom-tool__share-icon">
+        <view class="fc-share-glyph"></view>
+      </view>
+      <view class="bottom-tool__label">分享商品</view>
+    </view>
+    <button
+      class="buy-btn{{orderSubmitting ? ' buy-btn--loading' : ''}}"
+      bindtap="buyProduct"
+      disabled="{{orderSubmitting}}"
+      hover-class="buy-btn--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >{{orderSubmitting ? '正在提交' : '立即购买'}}</button>
+  </view>
+
+  <view
+    wx:if="{{buySheetVisible}}"
+    class="buy-sheet-mask"
+    bindtap="closeBuySheet"
+  >
+    <view class="buy-sheet" catchtap="stopBuySheetTap">
+      <view class="buy-sheet__handle"></view>
+      <view class="buy-sheet__head">
+        <view class="buy-sheet__title">确认购买</view>
+        <view class="buy-sheet__close" bindtap="closeBuySheet">×</view>
+      </view>
+
+      <view class="buy-sheet__product">
+        <image class="buy-sheet__image" src="{{buyDisplayImage || product.image}}" mode="aspectFill" />
+        <view class="buy-sheet__product-main">
+          <view class="buy-sheet__product-name">{{product.title}}</view>
+          <view class="buy-sheet__price">RMB {{buyDisplayPrice || product.price}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{product.isMultiSku}}" class="buy-sku-section">
+        <view class="buy-sku-section__title">选择规格</view>
+        <scroll-view class="buy-sku-options" scroll-y enhanced show-scrollbar="{{false}}">
+          <view
+            wx:for="{{product.skuList}}"
+            wx:key="skuId"
+            class="buy-sku-option{{selectedSkuId === item.skuId ? ' buy-sku-option--active' : ''}}{{item.canBuy ? '' : ' buy-sku-option--disabled'}}"
+            data-sku-id="{{item.skuId}}"
+            bindtap="handleSkuSelect"
+            hover-class="{{item.canBuy ? 'buy-sku-option--pressed' : 'none'}}"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <image wx:if="{{item.image}}" class="buy-sku-option__image" src="{{item.image}}" mode="aspectFill" />
+            <view class="buy-sku-option__main">
+              <view class="buy-sku-option__label">{{item.label}}</view>
+              <view class="buy-sku-option__meta">
+                RMB {{item.price}} · {{item.canBuy ? item.stockText : '已售罄'}}{{item.weightText ? ' · ' + item.weightText : ''}}
+              </view>
+              <view wx:if="{{item.specNote}}" class="buy-sku-option__note">{{item.specNote}}</view>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <view class="buy-sheet__rows">
+        <view class="buy-sheet__row">
+          <view class="buy-sheet__label">购买数量</view>
+          <view wx:if="{{buyQuantityMax > 1}}" class="buy-quantity">
+            <view
+              class="buy-quantity__button{{buyQuantity <= 1 ? ' buy-quantity__button--disabled' : ''}}"
+              data-delta="-1"
+              bindtap="handleBuyQuantityChange"
+            >−</view>
+            <view class="buy-quantity__value">{{buyQuantity}}</view>
+            <view
+              class="buy-quantity__button{{buyQuantity >= buyQuantityMax ? ' buy-quantity__button--disabled' : ''}}"
+              data-delta="1"
+              bindtap="handleBuyQuantityChange"
+            >+</view>
+          </view>
+          <view wx:else class="buy-sheet__value">1</view>
+        </view>
+        <view class="buy-sheet__row">
+          <view class="buy-sheet__label">商品规格</view>
+          <view class="buy-sheet__value">{{product.isMultiSku ? (selectedSku ? selectedSku.label : '请选择规格') : product.sub}}</view>
+        </view>
+        <view wx:if="{{product.isMultiSku && selectedSku && selectedSku.specNote}}" class="buy-sheet__row buy-sheet__row--detail">
+          <view class="buy-sheet__label">补充说明</view>
+          <view class="buy-sheet__value">{{selectedSku.specNote}}</view>
+        </view>
+        <view wx:if="{{(product.isMultiSku && selectedSku && selectedSku.weight) || (!product.isMultiSku && product.weight)}}" class="buy-sheet__row">
+          <view class="buy-sheet__label">重量</view>
+          <view class="buy-sheet__value">
+            {{product.isMultiSku ? selectedSku.weightText : product.weightText}}
+          </view>
+        </view>
+        <view class="buy-sheet__row">
+          <view class="buy-sheet__label">销售单位</view>
+          <view class="buy-sheet__value">{{product.salesUnit}}</view>
+        </view>
+        <view wx:if="{{product.purchaseLimitEnabled}}" class="buy-sheet__row buy-sheet__row--detail">
+          <view class="buy-sheet__label">限购规则</view>
+          <view class="buy-sheet__value">{{product.purchaseLimitText}}</view>
+        </view>
+        <view class="buy-sheet__row">
+          <view class="buy-sheet__label">履约方式</view>
+          <view class="buy-sheet__value">{{product.deliveryLabel}}</view>
+        </view>
+        <view class="buy-sheet__row buy-sheet__row--detail">
+          <view class="buy-sheet__label">履约说明</view>
+          <view class="buy-sheet__value">{{product.deliverySummary}}</view>
+        </view>
+      </view>
+
+      <button
+        class="buy-sheet__submit{{orderSubmitting ? ' buy-sheet__submit--loading' : ''}}"
+        bindtap="confirmBuyProduct"
+        disabled="{{orderSubmitting}}"
+        hover-class="buy-sheet__submit--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >{{orderSubmitting ? '正在提交订单' : (product.isMultiSku && !selectedSku ? '请选择规格' : '确认下单')}}</button>
+    </view>
+  </view>
+
+  <view
+    wx:if="{{purchaseSheetVisible}}"
+    class="purchase-sheet-mask"
+    bindtap="closePurchaseGuideSheet"
+  >
+    <view class="purchase-sheet" catchtap="stopPurchaseGuideSheetTap">
+      <view class="purchase-sheet__handle"></view>
+      <view class="purchase-sheet__head">
+        <view class="purchase-sheet__title">{{purchaseSheetTitle}}</view>
+        <view class="purchase-sheet__close" bindtap="closePurchaseGuideSheet">×</view>
+      </view>
+      <scroll-view class="purchase-sheet__content" scroll-y show-scrollbar="{{false}}">
+        <view
+          wx:for="{{purchaseSheetItems}}"
+          wx:key="label"
+          class="purchase-sheet__item"
+        >
+          <view class="purchase-sheet__label">{{item.label}}</view>
+          <view class="purchase-sheet__value">{{item.value}}</view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view
+    wx:if="{{contactPanelVisible}}"
+    class="contact-sheet-mask"
+    bindtap="closeContactPanel"
+  >
+    <view class="contact-sheet" catchtap="stopContactPanelTap">
+      <view class="contact-sheet__handle"></view>
+      <view class="contact-sheet__title">联系与合作</view>
+      <view class="contact-sheet__desc">请选择你要进行的操作</view>
+
+      <view
+        class="contact-sheet__item"
+        bindtap="handleCustomerServiceTap"
+        hover-class="contact-sheet__item--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="contact-sheet__item-main">
+          <view class="contact-sheet__item-title">联系客服</view>
+        </view>
+        <view class="contact-sheet__arrow">›</view>
+      </view>
+
+      <view
+        wx:if="{{showSalesCooperation}}"
+        class="contact-sheet__item"
+        bindtap="handleSalesCooperationTap"
+        hover-class="contact-sheet__item--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="contact-sheet__item-main">
+          <view class="contact-sheet__item-title">申请销售合作</view>
+          <view class="contact-sheet__item-desc">申请加入当前企业的合作销售商品</view>
+        </view>
+        <view class="contact-sheet__arrow">›</view>
+      </view>
+
+      <view
+        class="contact-sheet__cancel"
+        bindtap="closeContactPanel"
+        hover-class="contact-sheet__cancel--pressed"
+      >取消</view>
+    </view>
+  </view>
 </view>

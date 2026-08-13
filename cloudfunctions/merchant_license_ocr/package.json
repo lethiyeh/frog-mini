@@ -1,0 +1,9 @@
+{
+  "name": "merchant_license_ocr",
+  "version": "1.0.0",
+  "description": "Recognize business license image for merchant qualification",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

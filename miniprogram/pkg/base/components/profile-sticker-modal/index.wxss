@@ -1,0 +1,230 @@
+.profile-sticker {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  height: calc((100vw - 58rpx) / 2);
+  aspect-ratio: 1 / 1;
+  padding: 54rpx 20rpx 20rpx;
+  border: 0;
+  border-radius: 3rpx;
+  box-shadow:
+    0 1rpx 2rpx rgba(30, 39, 50, 0.10),
+    0 8rpx 18rpx rgba(30, 39, 50, 0.08);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.profile-sticker__pin {
+  position: absolute;
+  left: 50%;
+  top: 14rpx;
+  z-index: 8;
+  width: 28rpx;
+  height: 28rpx;
+  box-sizing: border-box;
+  transform: translateX(-50%);
+  border: 2rpx solid #111;
+  border-radius: 999rpx;
+  background: #1FAD83;
+  box-shadow: 3rpx 3rpx 0 rgba(17, 17, 17, 0.24);
+  pointer-events: none;
+}
+
+.profile-sticker__pin::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 5rpx;
+  width: 8rpx;
+  height: 8rpx;
+  transform: translateX(-50%);
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.profile-sticker__needle {
+  position: absolute;
+  left: 50%;
+  top: 23rpx;
+  width: 4rpx;
+  height: 18rpx;
+  transform: translateX(-50%);
+  border: 1rpx solid #111;
+  border-top: 0;
+  background: #f4f4f4;
+}
+
+.profile-sticker__halo {
+  display: none;
+}
+
+.profile-sticker__content-wrap {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.profile-sticker__content {
+  display: block;
+  width: 100%;
+  padding: 0 14rpx;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: currentColor;
+  font-size: 31rpx;
+  line-height: 42rpx;
+  font-weight: 850;
+  text-align: center;
+  word-break: break-all;
+  white-space: pre-line;
+  pointer-events: none;
+}
+
+.profile-sticker__meta {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8rpx;
+  color: currentColor;
+  opacity: 0.72;
+  font-size: 22rpx;
+  line-height: 1;
+  font-weight: 900;
+}
+
+.profile-sticker__views {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  flex-shrink: 0;
+}
+
+.profile-sticker__eye {
+  position: relative;
+  width: 18rpx;
+  height: 12rpx;
+  border: 2rpx solid currentColor;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.profile-sticker__eye::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4rpx;
+  height: 4rpx;
+  transform: translate(-50%, -50%);
+  border-radius: 999rpx;
+  background: currentColor;
+}
+
+.profile-sticker-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 82;
+  padding: 48rpx;
+  background: rgba(15, 22, 28, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.profile-sticker-modal__body {
+  width: min(650rpx, 86vw);
+  max-width: 650rpx;
+}
+
+.profile-sticker-modal__actions {
+  margin-top: 28rpx;
+  display: flex;
+  justify-content: center;
+}
+
+.profile-sticker-modal__delete {
+  min-width: 220rpx;
+  min-height: 72rpx;
+  padding: 0 32rpx;
+  border: 2rpx solid rgba(200, 22, 29, 0.24);
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.96);
+  color: #C8161D;
+  font-size: 26rpx;
+  line-height: 1;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.profile-sticker-modal__delete--pressed {
+  opacity: 0.78;
+  transform: translateY(4rpx) scale(0.99);
+}
+
+.profile-sticker--focus {
+  width: 100%;
+  max-width: 100%;
+  padding: 54rpx 34rpx 26rpx;
+  border-width: 3rpx;
+  box-shadow: 8rpx 8rpx 0 #111111;
+}
+
+.profile-sticker__pin--focus {
+  top: 18rpx;
+  width: 42rpx;
+  height: 42rpx;
+  border-width: 3rpx;
+  box-shadow: 4rpx 4rpx 0 rgba(17, 17, 17, 0.24);
+}
+
+.profile-sticker__pin--focus::before {
+  top: 8rpx;
+  width: 12rpx;
+  height: 12rpx;
+}
+
+.profile-sticker__needle--focus {
+  top: 34rpx;
+  width: 6rpx;
+  height: 26rpx;
+  border-width: 2rpx;
+}
+
+.profile-sticker__halo--focus {
+  width: 430rpx;
+  height: 430rpx;
+  margin-left: -215rpx;
+  margin-top: -215rpx;
+  border-width: 2rpx;
+}
+
+.profile-sticker__content--focus {
+  display: block;
+  overflow: visible;
+  font-size: 48rpx;
+  line-height: 1.4;
+  -webkit-line-clamp: unset;
+}
+
+.profile-sticker__meta--focus {
+  font-size: 32rpx;
+}
+
+.profile-sticker__eye--focus {
+  width: 28rpx;
+  height: 18rpx;
+}

@@ -51,7 +51,7 @@
   <view class="collection-shell">
     <block wx:if="{{items.length}}">
       <block wx:for="{{items}}" wx:key="key">
-        <view class="collection-section">
+        <view class="collection-section collection-section--{{item.layout}}">
           <view class="collection-section__head">
             <view class="collection-section__title">{{item.title}}</view>
           </view>
@@ -59,7 +59,7 @@
           <view class="collection-grid">
             <block wx:for="{{item.cards}}" wx:key="key" wx:for-item="card" wx:for-index="cardIndex">
               <view
-                class="collection-card collection-card--{{card.tone}} {{card.isCollected ? 'collection-card--collected' : 'collection-card--locked'}}"
+                class="collection-card collection-card--{{card.tone}} {{card.moduleKey === 'newbie' ? 'collection-card--newbie' : ''}} {{card.isCollected ? 'collection-card--collected' : 'collection-card--locked'}}"
                 data-section-index="{{index}}"
                 data-card-index="{{cardIndex}}"
                 bindtap="handleCollectionCardTap"
@@ -70,12 +70,25 @@
                 <view class="collection-card__preview">
                   <view class="collection-card__preview-grid"></view>
                   <view class="collection-card__preview-shell">
+                    <view
+                      wx:if="{{card.moduleKey === 'newbie' && !card.isCollected}}"
+                      class="collection-card__slot-index"
+                    >
+                      {{card.displayIndex || card.visualText}}
+                    </view>
                     <image
-                      wx:if="{{card.iconPath}}"
+                      wx:elif="{{card.isCollected && card.iconPath}}"
                       class="collection-card__preview-image {{!card.isCollected ? 'collection-card__preview-image--locked' : ''}}"
                       src="{{card.iconPath}}"
                       mode="aspectFit"
                     />
+                    <view
+                      wx:elif="{{card.isCollected && card.visualText}}"
+                      class="collection-card__newbie-icon collection-card__newbie-icon--{{card.key}}"
+                    >
+                      <text class="collection-card__newbie-icon-text">{{card.visualText}}</text>
+                      <view class="collection-card__newbie-spark"></view>
+                    </view>
                     <view
                       wx:else
                       class="collection-card__preview-placeholder {{!card.isCollected ? 'collection-card__preview-placeholder--locked' : ''}}"

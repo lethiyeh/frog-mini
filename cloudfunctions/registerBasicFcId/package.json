@@ -1,0 +1,9 @@
+{
+  "name": "registerBasicFcId",
+  "version": "1.0.0",
+  "description": "Register basic FC identity without invite binding",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

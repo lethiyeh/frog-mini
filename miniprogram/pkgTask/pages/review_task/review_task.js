@@ -14,6 +14,8 @@ const {
   submitReviewTask
 } = require("../../services/review/review-submit-service")
 
+const REVIEW_NPC_INTRO_DISABLED_KEY = "review_task_npc_intro_disabled"
+
 Page({
   data: {
     id: "",
@@ -21,6 +23,7 @@ Page({
     reviewTasks: [],
     statsCount: 0,
     loading: false,
+    showReviewNpcIntro: false,
     levelOptions: [
       {
         key: "recommend",
@@ -52,6 +55,7 @@ Page({
   onLoad(options) {
     const id = normalizeText(options && (options.id || options.orderId))
     this.setData({ id })
+    this.prepareReviewNpcIntro()
     this.loadOrder(id)
   },
 
@@ -139,6 +143,55 @@ Page({
     }
   },
 
+  noop() {},
+
+  prepareReviewNpcIntro() {
+    let disabled = false
+
+    try {
+      disabled = wx.getStorageSync(REVIEW_NPC_INTRO_DISABLED_KEY) === true
+    } catch (error) {
+      disabled = false
+    }
+
+    this.setData({
+      showReviewNpcIntro: !disabled
+    })
+  },
+
+  vibrateLight() {
+    if (typeof wx === "undefined" || typeof wx.vibrateShort !== "function") return
+
+    try {
+      wx.vibrateShort({
+        type: "medium"
+      })
+    } catch (error) {
+      wx.vibrateShort()
+    }
+  },
+
+  closeReviewNpcIntro() {
+    this.vibrateLight()
+    this.setData({
+      showReviewNpcIntro: false
+    })
+  },
+
+  disableReviewNpcIntro() {
+    this.vibrateLight()
+
+    try {
+      wx.setStorageSync(REVIEW_NPC_INTRO_DISABLED_KEY, true)
+    } catch (error) {
+      console.warn("写入评价任务引导状态失败：", error)
+    }
+
+    this.setData({
+      showReviewNpcIntro: false
+    })
+  },
+
   goBack() {
     const pages = getCurrentPages()
     if (pages.length > 1) {
@@ -155,6 +208,8 @@ Page({
 
   async submitReview(e) {
     if (this.data.loading) return
+
+    this.vibrateLight()
 
     const taskIndex = Number(e.currentTarget.dataset.taskIndex)
     const task = (this.data.reviewTasks || [])[taskIndex]

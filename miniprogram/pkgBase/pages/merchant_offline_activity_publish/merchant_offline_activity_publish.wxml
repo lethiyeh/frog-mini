@@ -1,21 +1,4 @@
 <view class="publish-page">
-  <view class="publish-nav">
-    <view class="publish-nav__side publish-nav__side--left">
-      <view
-        class="publish-back"
-        bindtap="handleBackTap"
-        aria-label="返回"
-        hover-class="publish-back--pressed"
-        hover-start-time="0"
-        hover-stay-time="100"
-      >
-        <view class="publish-back__arrow"></view>
-      </view>
-    </view>
-    <view class="publish-title">{{pageTitle}}</view>
-    <view class="publish-nav__side publish-nav__side--right"></view>
-  </view>
-
   <scroll-view scroll-y class="publish-scroll">
     <view class="publish-body">
       <view wx:if="{{isEditMode}}" class="edit-mode-tip">
@@ -214,6 +197,7 @@
                     value="{{item.model}}"
                     disabled="{{isActivityNatureLocked}}"
                     bindinput="handleTicketItemInput"
+                    adjust-position="{{false}}"
                     placeholder="填写活动收费项或具体规格名称"
                     placeholder-class="text-input__placeholder"
                   />
@@ -230,6 +214,7 @@
                         value="{{item.price}}"
                         disabled="{{isActivityNatureLocked}}"
                         bindinput="handleTicketItemInput"
+                        adjust-position="{{false}}"
                         placeholder="请填写商品价格"
                         placeholder-class="text-input__placeholder"
                       />
@@ -245,7 +230,8 @@
                       value="{{item.unit}}"
                       disabled="{{isActivityNatureLocked}}"
                       bindinput="handleTicketItemInput"
-                      placeholder="张 / 位 / 份"
+                      adjust-position="{{false}}"
+                      placeholder="人 / 位 / 份"
                       placeholder-class="text-input__placeholder"
                     />
                   </view>
@@ -260,6 +246,7 @@
                     value="{{item.stock}}"
                     disabled="{{isActivityNatureLocked}}"
                     bindinput="handleTicketItemInput"
+                    adjust-position="{{false}}"
                     placeholder="请填写可售库存"
                     placeholder-class="text-input__placeholder"
                   />
@@ -429,7 +416,8 @@
       >保存草稿</button>
     </view>
     <button
-      class="submit-button"
+      class="submit-button {{isSubmitting ? 'submit-button--disabled' : ''}}"
+      disabled="{{isSubmitting}}"
       bindtap="handleSubmit"
       hover-class="submit-button--pressed"
       hover-start-time="0"

@@ -53,7 +53,7 @@ function routeTaskCenterKey(key) {
 
   if (taskKey === "verify") {
     wx.navigateTo({
-      url: "/pages/realname_verify/realname_verify"
+      url: "/pkg/base/realname_verify/realname_verify"
     })
     return
   }

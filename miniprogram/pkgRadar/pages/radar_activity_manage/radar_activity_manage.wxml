@@ -1,12 +1,4 @@
 <view class="manage-page">
-  <view class="page-header">
-    <fc-header
-      title="活动管理"
-      mode="detail"
-      showBack="{{true}}"
-      background="#F6EEDD"
-    />
-  </view>
 
   <scroll-view scroll-y class="page-scroll">
     <view class="page-body">
@@ -100,12 +92,15 @@
               hover-stay-time="100"
             >{{activity.status === 'offline' ? '已下架' : '下架活动'}}</view>
             <view
-              class="action-button"
+              class="action-button action-button--share"
               bindtap="handleShareActivity"
               hover-class="action-button--pressed"
               hover-start-time="0"
               hover-stay-time="100"
-            >分享活动</view>
+            >
+              <view class="fc-share-glyph action-button__share-icon"></view>
+              <text>分享活动</text>
+            </view>
             <view
               class="action-button action-button--relist {{!hasManagePermission ? 'action-button--disabled' : ''}}"
               bindtap="handleRelistActivity"

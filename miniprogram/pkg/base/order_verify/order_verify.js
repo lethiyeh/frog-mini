@@ -1,4 +1,15 @@
-const db = wx.cloud.database()
+﻿const db = wx.cloud.database()
+const userStateService = require("../../../shared/services/user-state-service")
+
+function getPrivateIdentity() {
+  const fcId = String(wx.getStorageSync("fc_id") || "").trim()
+  const forceVisitorMode = userStateService.isForceVisitorMode()
+  return {
+    fcId,
+    forceVisitorMode,
+    canUseFcIdentity: !!fcId && !forceVisitorMode
+  }
+}
 
 Page({
   data: {
@@ -16,6 +27,8 @@ Page({
   },
 
   async onLoad(options) {
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return
+
     const orderId = String((options && options.id) || "").trim()
 
     this.setData({
@@ -26,10 +39,37 @@ Page({
   },
 
   async onShow() {
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return
+
     const orderId = String(this.data.orderId || "").trim()
     if (!orderId) return
 
     await this.loadOrder(orderId)
+  },
+
+  ensurePrivateIdentity(message) {
+    const identity = getPrivateIdentity()
+    if (identity.canUseFcIdentity) return true
+
+    wx.showModal({
+      title: "更多功能请先登录",
+      content: "",
+      showCancel: true,
+      cancelText: "先返回",
+      confirmText: "去登录",
+      success: res => {
+        if (!res.confirm) {
+          wx.navigateBack()
+          return
+        }
+        if (identity.forceVisitorMode && identity.fcId) userStateService.clearForceVisitorMode()
+        wx.navigateTo({
+          url: identity.forceVisitorMode && identity.fcId
+            ? "/pages/register/register" : "/pages/register/register"
+        })
+      }
+    })
+    return false
   },
 
   async loadOrder(orderId) {

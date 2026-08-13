@@ -24,7 +24,7 @@ Page({
       })
     } else {
       wx.navigateTo({
-        url: "/pages/identity/identity"
+        url: "/pkg/base/identity/identity"
       })
     }
   }

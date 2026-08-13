@@ -1,8 +1,4 @@
 <view class="store-settings-page">
-  <merchant-page-nav
-    title="店铺设置"
-    bind:backtap="goBack"
-  />
 
   <view class="store-settings-body">
     <view class="store-summary-card">
@@ -44,6 +40,14 @@
 
     <view class="section-card">
       <view class="section-title">基础资料</view>
+
+      <view class="setting-row" bindtap="openProfileBackgroundEditor">
+        <view class="setting-row__main">
+          <view class="setting-row__label">主页背景</view>
+          <view class="setting-row__value">更换背景图</view>
+        </view>
+        <view class="setting-row__arrow">›</view>
+      </view>
 
       <view class="setting-row" bindtap="openEditor" data-key="shopName" data-title="店铺名称">
         <view class="setting-row__main">

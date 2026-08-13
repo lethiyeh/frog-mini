@@ -1,0 +1,9 @@
+{
+  "name": "guest_profile_service",
+  "version": "1.0.0",
+  "description": "Ensure local GUEST-ID has a cloud guest profile",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

@@ -1,4 +1,0 @@
-<view class="status-pill status-pill--{{type}}">
-  <view class="status-dot" wx:if="{{type === 'warning' || type === 'success'}}"></view>
-  <view class="status-text">{{text}}</view>
-</view>

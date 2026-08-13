@@ -1,6 +1,8 @@
-
+﻿
 const merchantCloudService = require("../../services/merchant-cloud-service")
 const offlineActivityService = require("../../services/offline_activity_service")
+const userStateService = require("../../../shared/services/user-state-service")
+const imageUploadUtils = require("../../../shared/utils/image-upload-utils")
 
 const ORDER_COLLECTION = "fc_offline_activity_orders"
 const OFFLINE_ACTIVITY_PREVIEW_STORAGE_KEY = "fc_offline_activity_preview"
@@ -41,6 +43,7 @@ const PARTICIPATION_TYPE_HINTS = {
 
 const PAID_VERIFICATION_METHOD = "onsite_qr_verify"
 const PAID_VERIFICATION_METHOD_TEXT = "到场扫码核销"
+const DEFAULT_TICKET_UNIT = "人"
 
 const REFUND_POLICY_OPTIONS = [
   {
@@ -266,13 +269,21 @@ function getPaidTicketItemLabel(index) {
 }
 
 function makePaidTicketItem(index = 0, seed = {}) {
+  const model = safeText(seed.model || seed.ticketModel || seed.name || seed.title)
+  const price = safeText(seed.price || seed.ticketPrice)
+  const stock = safeText(seed.stock || seed.ticketStock)
+  const seedUnit = safeText(seed.unit || seed.ticketUnit)
+  const unit = seedUnit === "张" && !model && !price && !stock
+    ? DEFAULT_TICKET_UNIT
+    : safeText(seedUnit, DEFAULT_TICKET_UNIT)
+
   return {
     id: safeText(seed.id) || makeId("ticket_item"),
     label: getPaidTicketItemLabel(index),
-    model: safeText(seed.model || seed.ticketModel || seed.name || seed.title),
-    price: safeText(seed.price || seed.ticketPrice),
-    unit: safeText(seed.unit || seed.ticketUnit, "张"),
-    stock: safeText(seed.stock || seed.ticketStock)
+    model,
+    price,
+    unit,
+    stock
   }
 }
 
@@ -280,7 +291,7 @@ function normalizePaidTicketItems(list = [], fallback = {}) {
   const source = Array.isArray(list) ? list : []
   const fallbackModel = fallback.ticketModel || fallback.activitySkuModel || fallback.model || fallback.specName || fallback.spec
   const fallbackPrice = fallback.ticketPrice || fallback.activitySkuPrice || fallback.adultPrice || fallback.price
-  const fallbackUnit = fallback.ticketUnit || fallback.activitySkuUnit || fallback.unit || "张"
+  const fallbackUnit = fallback.ticketUnit || fallback.activitySkuUnit || fallback.unit || DEFAULT_TICKET_UNIT
   const fallbackStock = fallback.ticketStock || fallback.activitySkuStock || fallback.stock
   const normalized = source
     .map((item, index) => makePaidTicketItem(index, item || {}))
@@ -311,9 +322,10 @@ function getCurrentActivityOwnerFields() {
   const currentFcId = safeText(wx.getStorageSync("fc_id"))
   const currentOpenid = safeText(wx.getStorageSync("fc_openid"))
   const currentMerchantId = safeText(
-    wx.getStorageSync("pkgbase_current_merchant_id") ||
-    wx.getStorageSync("fc_current_store_id") ||
-    wx.getStorageSync("merchantId")
+    merchantCloudService.getLocalMerchantId && merchantCloudService.getLocalMerchantId()
+  )
+  const currentStoreId = safeText(
+    currentMerchantId
   )
   const currentMerchantFcId = safeText(
     wx.getStorageSync("pkgbase_current_merchant_fc_id") ||
@@ -326,8 +338,30 @@ function getCurrentActivityOwnerFields() {
     creatorFcId: currentFcId,
     creatorOpenid: currentOpenid,
     merchantId: currentMerchantId,
+    storeId: currentStoreId,
     merchantFcId: currentMerchantFcId
   }
+}
+
+function getPublishIdentityState() {
+  const fcId = safeText(wx.getStorageSync("fc_id"))
+  const forceVisitorMode = userStateService.isForceVisitorMode()
+
+  return {
+    fcId,
+    forceVisitorMode,
+    canUseFcIdentity: !!fcId && !forceVisitorMode
+  }
+}
+
+function leavePublishPage() {
+  wx.navigateBack({
+    fail: () => {
+      wx.redirectTo({
+        url: "/pkgRadar/pages/radar_home/radar_home"
+      })
+    }
+  })
 }
 
 function triggerImpactFeedback() {
@@ -517,7 +551,7 @@ function normalizeActivityToForm(activity = {}) {
     ticketItems: normalizePaidTicketItems(activity.ticketItems || activity.activitySkuList || activity.skuList, activity),
     ticketModel: safeText(activity.ticketModel || activity.activitySkuModel || activity.model || activity.specName || activity.spec, "活动票"),
     ticketPrice: safeText(activity.ticketPrice || activity.activitySkuPrice || activity.adultPrice || activity.price),
-    ticketUnit: safeText(activity.ticketUnit || activity.activitySkuUnit || activity.unit, "张"),
+    ticketUnit: safeText(activity.ticketUnit || activity.activitySkuUnit || activity.unit, DEFAULT_TICKET_UNIT),
     ticketStock: safeText(activity.ticketStock || activity.activitySkuStock || activity.stock),
     rewardType: safeText(activity.rewardType, "percent"),
     rewardValue: safeText(activity.rewardValue),
@@ -545,6 +579,7 @@ Page({
   data: {
     pageTitle: "发布活动",
     submitButtonText: "发布活动",
+    isSubmitting: false,
     isEditMode: false,
     isDraftEdit: false,
     isCloneMode: false,
@@ -585,7 +620,7 @@ Page({
     ticketItems: normalizePaidTicketItems(),
     ticketModel: "",
     ticketPrice: "",
-    ticketUnit: "张",
+    ticketUnit: DEFAULT_TICKET_UNIT,
     ticketStock: "",
     rewardType: "percent",
     rewardValue: "",
@@ -620,10 +655,12 @@ Page({
     optionDrawerVisible: false,
     optionDrawerType: "",
     optionDrawerTitle: "",
-    participationSettingDrawerVisible: false
+    participationSettingDrawerVisible: false,
+    publishAccessGranted: false,
+    publishAccessChecking: true
   },
 
-  onLoad(options = {}) {
+  async onLoad(options = {}) {
     const sourceActivityId = safeText(options.relistFrom || options.relaunchId || options.duplicateId)
     const activityId = safeText(options.activityId || options.id || sourceActivityId)
     const isCloneMode = Boolean(sourceActivityId)
@@ -640,6 +677,9 @@ Page({
       submitButtonText: isEditMode ? "保存修改" : "发布活动"
     })
 
+    const canAccess = await this.ensurePublishPageAccess()
+    if (!canAccess) return
+
     if (!isEditMode && !isCloneMode && !isDraftEdit) {
       this.restoreCloudDraft()
     }
@@ -647,12 +687,104 @@ Page({
     if (activityId) this.loadActivity(activityId)
   },
 
+  async onShow() {
+    if (this.data.publishAccessGranted) {
+      await this.ensurePublishPageAccess()
+    }
+  },
+
   onHide() {
+    if (!this.data.publishAccessGranted) return
     this.saveCloudDraft({ silent: true })
   },
 
   onUnload() {
+    if (!this.data.publishAccessGranted) return
     this.saveCloudDraft({ silent: true })
+  },
+
+  async ensurePublishPageAccess() {
+    const identity = getPublishIdentityState()
+    if (!identity.canUseFcIdentity) {
+      this.setData({
+        publishAccessGranted: false,
+        publishAccessChecking: false
+      })
+      this.showPublishIdentityGuide(identity)
+      return false
+    }
+
+    let profile = null
+    try {
+      profile = await merchantCloudService.getMerchantProfile()
+    } catch (error) {
+      console.error("检查活动发布商户身份失败：", error)
+    }
+
+    if (!profile || !profile.merchantId) {
+      this.setData({
+        publishAccessGranted: false,
+        publishAccessChecking: false
+      })
+      this.showMerchantRequiredGuide()
+      return false
+    }
+
+    this.setData({
+      publishAccessGranted: true,
+      publishAccessChecking: false
+    })
+    return true
+  },
+
+  showPublishIdentityGuide(identity = getPublishIdentityState()) {
+    const shouldEnterExisting = identity.forceVisitorMode && !!identity.fcId
+
+    wx.showModal({
+      title: "更多功能请先登录",
+      content: "",
+      confirmText: "去登录",
+      cancelText: "先继续逛逛",
+      success: res => {
+        if (res && res.confirm) {
+          if (shouldEnterExisting) {
+            userStateService.clearForceVisitorMode()
+            wx.navigateTo({
+              url: "/pages/register/register"
+            })
+            return
+          }
+
+          wx.navigateTo({
+            url: "/pages/register/register"
+          })
+          return
+        }
+
+        leavePublishPage()
+      },
+      fail: leavePublishPage
+    })
+  },
+
+  showMerchantRequiredGuide() {
+    wx.showModal({
+      title: "需要商户身份",
+      content: "开通商户身份后，才能发布活动。",
+      confirmText: "去开通",
+      cancelText: "先返回",
+      success: res => {
+        if (res && res.confirm) {
+          wx.redirectTo({
+            url: "/pkgBase/pages/merchant_store_list/merchant_store_list"
+          })
+          return
+        }
+
+        leavePublishPage()
+      },
+      fail: leavePublishPage
+    })
   },
 
   async initMerchantProfile() {
@@ -791,14 +923,17 @@ Page({
       if (!nextData.ticketPrice && draft.fields.adultPrice !== undefined) {
         nextData.ticketPrice = cloneDraftValue(draft.fields.adultPrice)
       }
-      if (!Array.isArray(nextData.ticketItems)) {
-        nextData.ticketItems = normalizePaidTicketItems([], nextData)
-      }
+      nextData.ticketItems = normalizePaidTicketItems(nextData.ticketItems, nextData)
       if (!nextData.ticketModel && draft.fields.ticketModel === undefined && draft.fields.activitySkuModel !== undefined) {
         nextData.ticketModel = cloneDraftValue(draft.fields.activitySkuModel)
       }
-      if (!nextData.ticketUnit) {
-        nextData.ticketUnit = "张"
+      if (!nextData.ticketUnit || (
+        nextData.ticketUnit === "张" &&
+        !nextData.ticketModel &&
+        !nextData.ticketPrice &&
+        !nextData.ticketStock
+      )) {
+        nextData.ticketUnit = DEFAULT_TICKET_UNIT
       }
       this.setData(nextData)
       this.setEditorContent(nextData.activityDetailHtml)
@@ -826,6 +961,7 @@ Page({
   },
 
   async saveCloudDraft(options = {}) {
+    if (!this.data.publishAccessGranted) return false
     if (!this.isDraftMode()) return false
     if (!this.hasDraftContent()) return false
     if (this.draftSaving) return false
@@ -846,6 +982,7 @@ Page({
   },
 
   scheduleCloudDraftSave() {
+    if (!this.data.publishAccessGranted) return
     if (!this.isDraftMode()) return
     if (this.draftSaveTimer) clearTimeout(this.draftSaveTimer)
 
@@ -1402,18 +1539,26 @@ Page({
       count: 1,
       mediaType: ["image"],
       sourceType: ["album", "camera"],
-      success: res => {
+      success: async res => {
         const tempFilePath = res.tempFiles && res.tempFiles[0] && res.tempFiles[0].tempFilePath
         if (!tempFilePath) return
 
-        const item = { id: makeId("detail_image"), src: tempFilePath }
+        const displayPath = await imageUploadUtils.optimizeImageForDisplay(tempFilePath, {
+          maxLongEdge: 1600,
+          quality: 0.82
+        })
+
+        const item = { id: makeId("detail_image"), src: displayPath }
         this.setData({ detailImages: this.data.detailImages.concat(item) })
         this.scheduleCloudDraftSave()
 
         if (this.editorCtx) {
           this.editorCtx.insertImage({
-            src: tempFilePath,
-            alt: "活动图片"
+            src: displayPath,
+            alt: "活动图片",
+            success: () => {
+              this.editorCtx.insertText({ text: "\n\n" })
+            }
           })
         }
       }
@@ -1564,7 +1709,7 @@ Page({
     const primaryTicketItem = getPrimaryPaidTicketItem(ticketItems)
     const ticketModel = safeText(primaryTicketItem.model)
     const ticketPrice = safeText(primaryTicketItem.price)
-    const ticketUnit = safeText(primaryTicketItem.unit, "张")
+    const ticketUnit = safeText(primaryTicketItem.unit, DEFAULT_TICKET_UNIT)
     const ticketStock = safeText(primaryTicketItem.stock)
     const registrationFields = this.data.registrationRequired
       ? buildRegistrationFieldsFromState(this.data.registrationFieldSelected, this.data.registrationCustomFields)
@@ -1580,6 +1725,7 @@ Page({
       creatorFcId: ownerFields.creatorFcId,
       creatorOpenid: ownerFields.creatorOpenid,
       merchantId: ownerFields.merchantId,
+      storeId: ownerFields.storeId,
       merchantFcId: ownerFields.merchantFcId,
       title: safeText(this.data.title),
       organizerName: safeText(this.data.organizerName),
@@ -1717,7 +1863,7 @@ Page({
       payload.ticketItems = payload.isPaid ? lockedTicketItems : []
       payload.ticketModel = payload.isPaid ? safeText(lockedPrimaryTicketItem.model) : ""
       payload.ticketPrice = payload.isPaid ? safeText(lockedPrimaryTicketItem.price) : ""
-      payload.ticketUnit = payload.isPaid ? safeText(lockedPrimaryTicketItem.unit, "张") : ""
+      payload.ticketUnit = payload.isPaid ? safeText(lockedPrimaryTicketItem.unit, DEFAULT_TICKET_UNIT) : ""
       payload.ticketStock = payload.isPaid ? safeText(lockedPrimaryTicketItem.stock) : ""
       payload.activitySkuList = payload.ticketItems
       payload.skuList = payload.ticketItems
@@ -1776,6 +1922,11 @@ Page({
 
   async handlePreviewTap() {
     triggerImpactFeedback()
+    if (!this.data.publishAccessGranted) {
+      await this.ensurePublishPageAccess()
+      return
+    }
+
     const previewActivity = this.buildPreviewActivity()
 
     try {
@@ -1827,7 +1978,7 @@ Page({
     const primaryTicketItem = getPrimaryPaidTicketItem(ticketItems)
     const ticketModel = safeText(primaryTicketItem.model)
     const ticketPrice = safeText(primaryTicketItem.price)
-    const ticketUnit = safeText(primaryTicketItem.unit, "张")
+    const ticketUnit = safeText(primaryTicketItem.unit, DEFAULT_TICKET_UNIT)
     const ticketStock = safeText(primaryTicketItem.stock)
 
     return {
@@ -1899,6 +2050,11 @@ Page({
 
   async handleSaveDraftTap() {
     triggerImpactFeedback()
+    if (!this.data.publishAccessGranted) {
+      await this.ensurePublishPageAccess()
+      return
+    }
+
     if (!this.hasDraftContent()) {
       this.showFastToast("请先填写活动内容")
       return
@@ -1908,10 +2064,41 @@ Page({
   },
 
   async handleSubmit() {
+    if (this.data.isSubmitting) return
+
     triggerImpactFeedback()
+    const canAccess = await this.ensurePublishPageAccess()
+    if (!canAccess) return
+
     const wasEditMode = this.data.isEditMode
-    const payload = await this.preparePayloadForSave(wasEditMode ? this.data.status : "published")
-    if (!payload) return
+    const idleSubmitButtonText = wasEditMode ? "保存修改" : "发布活动"
+
+    this.setData({
+      isSubmitting: true,
+      submitButtonText: wasEditMode ? "保存中" : "发布中"
+    })
+
+    let payload = null
+
+    try {
+      payload = await this.preparePayloadForSave(wasEditMode ? this.data.status : "published")
+    } catch (error) {
+      console.error("准备线下活动发布数据失败：", error)
+      this.setData({
+        isSubmitting: false,
+        submitButtonText: idleSubmitButtonText
+      })
+      this.showFastToast("发布准备失败，请重试")
+      return
+    }
+
+    if (!payload) {
+      this.setData({
+        isSubmitting: false,
+        submitButtonText: idleSubmitButtonText
+      })
+      return
+    }
 
     wx.showLoading({ title: wasEditMode ? "保存中" : "发布中", mask: true })
 
@@ -1925,6 +2112,7 @@ Page({
         activityId: result.activityId || payload.activityId,
         activityProductCode: safeText(result && result.record && result.record.activityProductCode) || payload.activityProductCode,
         isEditMode: true,
+        isSubmitting: false,
         pageTitle: "编辑活动",
         submitButtonText: "保存修改"
       })
@@ -1937,9 +2125,35 @@ Page({
     } catch (error) {
       wx.hideLoading()
       console.error("保存线下活动失败：", error)
+      this.setData({
+        isSubmitting: false,
+        submitButtonText: idleSubmitButtonText
+      })
+
+      if (error && error.code === "DUPLICATE_ACTIVITY") {
+        wx.showToast({
+          title: error.message || "发现重复活动，请先检查已发布内容。",
+          icon: "none",
+          duration: 2200
+        })
+        return
+      }
+
+      const cloudErrorMessage = safeText(
+        (error && error.result && error.result.message) ||
+        (error && error.message) ||
+        (error && error.errMsg)
+      )
+      const cloudErrorCode = safeText(
+        (error && error.code) ||
+        (error && error.errCode) ||
+        (error && error.result && error.result.errCode)
+      )
+      const detail = [cloudErrorMessage, cloudErrorCode].filter(Boolean).join(" / ")
+
       wx.showModal({
         title: "云端保存失败",
-        content: "活动没有写入云端。请确认 offlineActivityService 云函数已上传部署，并检查云数据库、网络和图片上传配置。",
+        content: detail ? `活动没有写入云端：${detail}` : "活动没有写入云端。请确认 offlineActivityService 云函数已上传部署，并检查云数据库、网络和图片上传配置。",
         showCancel: false,
         confirmText: "我知道了"
       })

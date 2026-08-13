@@ -1,95 +1,341 @@
 <view class="page">
-  <view class="bg-grid">
-    <view class="pixel p1"></view>
-    <view class="pixel p2"></view>
-    <view class="pixel p3"></view>
-    <view class="pixel p4"></view>
-    <view class="pixel p5"></view>
+  <view wx:if="{{booting}}" class="boot-screen"></view>
 
-    <view class="line lx1"></view>
-    <view class="line ly1"></view>
-
-    <view class="ring r1"></view>
-    <view class="ring r2"></view>
-  </view>
-
-  <fc-header
-    mode="detail"
-    title=""
-    background="transparent"
-    showBack="{{true}}"
-  />
-
-  <view class="page-body">
-    <view class="entry-badge">
-      <view class="entry-badge-dot"></view>
-      <text>FROG COMM TERMINAL</text>
-    </view>
-
-    <view class="hero-block">
-      <view class="hero-chip">NODE REGISTER</view>
-      <view class="hero-title">设置你的代号</view>
-    </view>
-
-    <view wx:if="{{inviterName}}" class="invite-info">
-      你正在通过 {{inviterName}} 的邀请加入
-    </view>
-
-    <view class="input-panel">
-      <view class="input-shell">
-        <input
-          class="nickname-input"
-          placeholder="输入你的代号"
-          placeholder-class="placeholder"
-          value="{{nickname}}"
-          bindinput="onInput"
+  <view wx:elif="{{showNpcIntro}}" class="npc-intro">
+    <view class="npc-stage">
+      <view class="npc-brand-lockup">
+        <image
+          class="npc-brand-mark"
+          src="/images/brand/frog-footprint.svg"
+          mode="aspectFit"
+        />
+        <image
+          class="npc-brand-name-image"
+          src="/images/brand/frog-mini-wordmark.png"
+          mode="aspectFit"
         />
       </view>
     </view>
 
-    <view class="agree-row" bindtap="toggleAgree">
-      <view class="agree-box {{agreeChecked ? 'checked' : ''}}">
-        <text class="agree-tick" wx:if="{{agreeChecked}}">✓</text>
+    <view class="intro-action-zone">
+      <button
+        class="join-btn intro-btn"
+        bindtap="goCreateIdentityFromIntro"
+        hover-class="join-btn--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        注册账号
+      </button>
+      <view
+        class="intro-existing-entry"
+        bindtap="tapExistingAccountEntry"
+        hover-class="intro-existing-entry--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        已有账号
       </view>
-      <view class="agree-content">
-        <text class="agree-text">我已阅读并同意</text>
-        <text class="rules-link" catchtap="openRules">《社群规则》</text>
+    </view>
+
+    <view class="intro-footnote">
+      <text class="intro-footnote__belief">为我们的信念一跃</text>
+      <view class="intro-footnote__divider"></view>
+      <text class="intro-footnote__community">OPC轻创业+共创社区</text>
+    </view>
+  </view>
+
+  <view wx:elif="{{registerBlocked}}" class="page-body">
+    <view class="hero-block">
+      <view class="hero-title">{{registerBlockedTitle}}</view>
+    </view>
+
+    <view class="form-zone">
+      <view class="invite-info">
+        {{registerBlockedDesc}}
+      </view>
+
+      <view class="reset-row">
+        <text class="reset-link" bindtap="goBrowsePublic">先去看看</text>
       </view>
     </view>
 
     <view class="action-zone">
-      <button class="join-btn" bindtap="submitRegister" loading="{{loading}}">
-        确认加入
+      <button
+        class="join-btn"
+        bindtap="goBrowsePublic"
+        hover-class="join-btn--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        先去看看
       </button>
     </view>
+  </view>
 
-    <view class="whisper-card">
-      <view class="frame-corner tl"></view>
-      <view class="frame-corner tr"></view>
-      <view class="frame-corner bl"></view>
-      <view class="frame-corner br"></view>
+  <view wx:else class="page-body {{existingIdentityMode ? 'page-body--existing' : 'page-body--create'}}">
+    <view
+      class="entry-flow-back"
+      bindtap="goBack"
+      hover-class="entry-flow-back--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+      aria-role="button"
+      aria-label="返回"
+    >
+      <view class="entry-flow-back-icon"></view>
+    </view>
 
-      <view class="card-grid"></view>
+    <view wx:if="{{inviterName}}" class="invite-info invite-info-top">
+      你正在通过 {{inviterName}} 的邀请加入
+    </view>
 
-      <view class="whisper-head">
-        <view class="whisper-avatar-wrap">
-          <image
-            class="whisper-avatar"
-            src="cloud://cloud1-8gi8g015cd3ae8de.636c-cloud1-8gi8g015cd3ae8de-1407129699/avatars/plain/charlie.png"
-            mode="aspectFit"
+    <view class="hero-block">
+      <view class="hero-title">{{resetPasswordMode ? '找回密码' : (existingIdentityMode ? '欢迎回来' : 'Hi，怎么称呼你？')}}</view>
+    </view>
+
+    <view class="form-zone">
+      <view wx:if="{{(!existingIdentityMode || existingLoginType === 'opc' || rootPreviewMode) && (!resetPasswordMode || accountRecoveryStep === 'verify')}}" class="input-panel">
+        <view class="input-shell {{activeRegisterField === 'nickname' ? 'input-shell--active' : ''}}">
+          <input
+            class="nickname-input"
+            data-field="nickname"
+            placeholder="{{resetPasswordMode ? '请输入昵称' : (existingIdentityMode ? '请输入个人昵称' : '请输入你的昵称')}}"
+            placeholder-class="placeholder"
+            value="{{nickname}}"
+            bindinput="onInput"
+            bindfocus="onFieldFocus"
+            bindblur="onFieldBlur"
           />
         </view>
+      </view>
 
-        <view class="whisper-title-wrap">
-          <view class="whisper-title-row">
-            <text class="whisper-name">Charles 的悄悄话</text>
+      <view wx:if="{{resetPasswordMode && accountRecoveryStep === 'reset'}}" class="reset-identity-card">
+        <view class="reset-identity-label">身份校验已通过</view>
+        <view class="reset-identity-name">{{nickname}}</view>
+      </view>
+
+      <view wx:if="{{resetPasswordMode && accountRecoveryStep === 'verify'}}" class="account-recovery-fields">
+        <view class="input-panel password-panel">
+          <view class="input-shell {{activeRegisterField === 'recoveryRealname' ? 'input-shell--active' : ''}}">
+            <input
+              class="nickname-input"
+              data-field="recoveryRealname"
+              placeholder="请输入真实姓名"
+              placeholder-class="placeholder"
+              value="{{recoveryRealname}}"
+              bindinput="onRecoveryRealnameInput"
+              bindfocus="onFieldFocus"
+              bindblur="onFieldBlur"
+            />
+          </view>
+        </view>
+        <view class="input-panel password-panel">
+          <view class="input-shell {{activeRegisterField === 'recoveryIdNumber' ? 'input-shell--active' : ''}}">
+            <input
+              class="nickname-input"
+              data-field="recoveryIdNumber"
+              password="{{true}}"
+              placeholder="请输入身份证号"
+              placeholder-class="placeholder"
+              value="{{recoveryIdNumber}}"
+              bindinput="onRecoveryIdNumberInput"
+              bindfocus="onFieldFocus"
+              bindblur="onFieldBlur"
+            />
+          </view>
+        </view>
+        <view class="input-panel password-panel">
+          <view class="input-shell {{activeRegisterField === 'recoveryMobile' ? 'input-shell--active' : ''}}">
+            <input
+              class="nickname-input"
+              data-field="recoveryMobile"
+              password="{{true}}"
+              type="number"
+              maxlength="11"
+              placeholder="请输入手机号"
+              placeholder-class="placeholder"
+              value="{{recoveryMobile}}"
+              bindinput="onRecoveryMobileInput"
+              bindfocus="onFieldFocus"
+              bindblur="onFieldBlur"
+            />
           </view>
         </view>
       </view>
 
-      <view class="whisper-copy">
-        <text>记住，这个世界所有的称呼都是唯一的。</text>
+      <view wx:if="{{((!existingIdentityMode && !rootPreviewMode) || ((existingIdentityMode || rootPreviewMode) && (existingLoginType === 'opc' || rootPreviewMode))) && (!resetPasswordMode || accountRecoveryStep === 'reset')}}" class="input-panel password-panel">
+        <view class="input-shell {{activeRegisterField === 'loginPassword' ? 'input-shell--active' : ''}}">
+          <input
+            class="nickname-input"
+            data-field="loginPassword"
+            password="{{true}}"
+            placeholder="{{resetPasswordMode ? '设置新登录密码（6-24位）' : ((existingIdentityMode || rootPreviewMode) ? '请输入登录密码' : '设置登录密码（6-24位）')}}"
+            placeholder-class="placeholder"
+            value="{{loginPassword}}"
+            bindinput="onPasswordInput"
+            bindfocus="onFieldFocus"
+            bindblur="onFieldBlur"
+          />
+        </view>
+      </view>
+
+      <view wx:if="{{(!existingIdentityMode && !rootPreviewMode) || (resetPasswordMode && accountRecoveryStep === 'reset' && existingLoginType !== 'partner')}}" class="input-panel password-panel">
+        <view class="input-shell {{activeRegisterField === 'confirmPassword' ? 'input-shell--active' : ''}}">
+          <input
+            class="nickname-input"
+            data-field="confirmPassword"
+            password="{{true}}"
+            placeholder="{{resetPasswordMode ? '再次输入新登录密码' : '再次输入登录密码'}}"
+            placeholder-class="placeholder"
+            value="{{confirmPassword}}"
+            bindinput="onConfirmPasswordInput"
+            bindfocus="onFieldFocus"
+            bindblur="onFieldBlur"
+          />
+        </view>
+      </view>
+
+      <view wx:if="{{(existingIdentityMode || rootPreviewMode) && existingLoginType !== 'partner'}}" class="reset-row">
+        <text
+          wx:if="{{!resetPasswordMode}}"
+          class="reset-link"
+          bindtap="enterResetPasswordMode"
+        >忘记密码？</text>
+        <text
+          wx:else
+          class="reset-link reset-link-muted"
+          bindtap="exitResetPasswordMode"
+        >返回登录</text>
+      </view>
+
+      <view wx:if="{{existingIdentityMode && existingLoginType === 'partner'}}" class="partner-login-panel">
+        <view wx:if="{{partnerResetPasswordMode}}" class="reset-identity-card partner-reset-card">
+          <view class="reset-identity-label">当前微信操作人身份将在提交时验证</view>
+          <view class="reset-identity-name">企业密码找回</view>
+          <view class="reset-identity-desc">验证法人授权密码后可重设企业登录密码</view>
+        </view>
+
+        <view class="input-panel partner-login-input-panel">
+          <view class="input-shell {{activeRegisterField === 'partnerCreditCode' ? 'input-shell--active' : ''}}">
+            <input
+              class="nickname-input"
+              data-field="partnerCreditCode"
+              placeholder="请输入统一社会信用代码"
+              placeholder-class="placeholder"
+              value="{{partnerCreditCode}}"
+              bindinput="onPartnerCreditCodeInput"
+              bindfocus="onFieldFocus"
+              bindblur="onPartnerCreditCodeBlur"
+            />
+          </view>
+        </view>
+        <view wx:if="{{partnerResetPasswordMode}}" class="input-panel partner-login-input-panel">
+          <view class="input-shell {{activeRegisterField === 'partnerLegalAuthorizationPassword' ? 'input-shell--active' : ''}}">
+            <input
+              class="nickname-input"
+              data-field="partnerLegalAuthorizationPassword"
+              password="{{true}}"
+              placeholder="请输入法人授权密码"
+              placeholder-class="placeholder"
+              value="{{partnerLegalAuthorizationPassword}}"
+              bindinput="onPartnerLegalAuthorizationPasswordInput"
+              bindfocus="onFieldFocus"
+              bindblur="onFieldBlur"
+            />
+          </view>
+        </view>
+        <view class="input-panel partner-login-input-panel">
+          <view class="input-shell {{activeRegisterField === 'partnerLoginPassword' ? 'input-shell--active' : ''}}">
+            <input
+              class="nickname-input"
+              data-field="partnerLoginPassword"
+              password="{{true}}"
+              placeholder="{{partnerResetPasswordMode ? '设置企业新密码（6-24位）' : '请输入企业登录密码'}}"
+              placeholder-class="placeholder"
+              value="{{partnerLoginPassword}}"
+              bindinput="onPartnerLoginPasswordInput"
+              bindfocus="onFieldFocus"
+              bindblur="onFieldBlur"
+            />
+          </view>
+        </view>
+        <view wx:if="{{partnerResetPasswordMode}}" class="input-panel partner-login-input-panel">
+          <view class="input-shell {{activeRegisterField === 'partnerConfirmPassword' ? 'input-shell--active' : ''}}">
+            <input
+              class="nickname-input"
+              data-field="partnerConfirmPassword"
+              password="{{true}}"
+              placeholder="再次输入企业新密码"
+              placeholder-class="placeholder"
+              value="{{partnerConfirmPassword}}"
+              bindinput="onPartnerConfirmPasswordInput"
+              bindfocus="onFieldFocus"
+              bindblur="onFieldBlur"
+            />
+          </view>
+        </view>
+        <view class="reset-row partner-reset-row">
+          <text
+            wx:if="{{!partnerResetPasswordMode}}"
+            class="reset-link"
+            bindtap="enterPartnerResetPasswordMode"
+          >忘记密码？</text>
+          <text
+            wx:else
+            class="reset-link reset-link-muted"
+            bindtap="exitPartnerResetPasswordMode"
+          >返回登录</text>
+        </view>
+      </view>
+
+      <view wx:if="{{!resetPasswordMode && !(existingIdentityMode && existingLoginType === 'partner' && partnerResetPasswordMode)}}" class="agree-row" bindtap="toggleAgree">
+        <view class="agree-box {{agreeChecked ? 'checked' : ''}}">
+          <text class="agree-tick" wx:if="{{agreeChecked}}">✓</text>
+        </view>
+        <view class="agree-content">
+          <text class="agree-text">我已阅读并同意</text>
+          <text class="rules-link" catchtap="openRules">《社区规则》</text>
+        </view>
       </view>
     </view>
+
+    <view class="action-zone action-zone--stack">
+      <view
+        wx:if="{{existingIdentityMode && !rootPreviewMode && !resetPasswordMode}}"
+        class="partner-login-entry"
+        data-type="{{existingLoginType === 'partner' ? 'opc' : 'partner'}}"
+        bindtap="switchExistingLoginType"
+        hover-class="partner-login-entry--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        {{existingLoginType === 'partner' ? '返回个人登录' : '使用企业版账号登录'}}
+      </view>
+      <button class="join-btn {{existingIdentityMode ? 'join-btn--existing' : (!rootPreviewMode ? 'join-btn--create' : '')}}" bindtap="submitPrimaryAction" loading="{{loading}}">
+        {{existingIdentityMode && existingLoginType === 'partner' ? (partnerResetPasswordMode ? '确认重设' : '确认进入') : (resetPasswordMode ? (accountRecoveryStep === 'verify' ? '验证身份' : '重置密码') : (existingIdentityMode || rootPreviewMode ? '确认进入' : '注册账号'))}}
+      </button>
+    </view>
   </view>
+
+  <view
+    wx:if="{{identityInfoDrawerVisible}}"
+    class="identity-info-mask"
+    bindtap="closeIdentityInfoDrawer"
+  >
+    <view class="identity-info-drawer" catchtap="stopIdentityInfoDrawerTap">
+      <view class="identity-info-title">{{identityInfoDrawerTitle}}</view>
+      <view class="identity-info-desc">{{identityInfoDrawerDesc}}</view>
+      <button
+        class="join-btn identity-info-confirm"
+        bindtap="closeIdentityInfoDrawer"
+        hover-class="join-btn--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        知道了
+      </button>
+    </view>
+  </view>
+
 </view>

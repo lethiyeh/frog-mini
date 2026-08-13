@@ -7,7 +7,7 @@ cloud.init({
 const db = cloud.database()
 
 const NICKNAMES_COLLECTION = "fc_nicknames"
-const PAGE_PATH = "pages/share_entry/share_entry"
+const PAGE_PATH = "pages/register/register"
 const ENV_VERSION = "develop"
 
 function successResponse(data, message = "生成成功") {

@@ -1,8 +1,8 @@
 page {
-  background: #f6faf8;
+  background: #ffffff;
 }
 
 .redirect-page {
   min-height: 100vh;
-  background: #f6faf8;
+  background: #ffffff;
 }

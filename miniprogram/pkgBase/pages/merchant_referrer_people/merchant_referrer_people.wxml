@@ -1,0 +1,131 @@
+<view class="page">
+  <view wx:if="{{usingDemoData}}" class="demo-notice">
+    <view class="demo-notice__title">演示数据</view>
+    <view class="demo-notice__desc">仅用于查看操作方式，不会写入云数据库。点击推荐官卡片可展开或收起商品。</view>
+  </view>
+
+  <view class="summary-row">
+    <view class="summary-item">
+      <view class="summary-value">{{totalCount}}</view>
+      <view class="summary-label">全部推荐官</view>
+    </view>
+    <view class="summary-item">
+      <view class="summary-value">{{relationCount}}</view>
+      <view class="summary-label">商品推荐关系</view>
+    </view>
+    <view class="summary-item">
+      <view class="summary-value">{{multipleCount}}</view>
+      <view class="summary-label">推荐多件商品</view>
+    </view>
+  </view>
+
+  <view class="search-box">
+    <input
+      class="search-input"
+      value="{{keyword}}"
+      placeholder="搜索推荐官或商品名称"
+      placeholder-class="search-placeholder"
+      bindinput="handleKeywordInput"
+    />
+  </view>
+
+  <view class="filter-row">
+    <view
+      wx:for="{{filters}}"
+      wx:key="key"
+      class="filter-item {{activeFilter === item.key ? 'filter-item--active' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="handleFilterTap"
+      hover-class="filter-item--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >{{item.label}}</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-card">
+    <view class="state-title">正在读取推荐官目录</view>
+  </view>
+
+  <view wx:elif="{{!visibleReferrerList.length}}" class="state-card">
+    <view class="state-title">暂无符合条件的推荐官</view>
+    <view class="state-desc">企业审批通过的真实推荐官会显示在这里。</view>
+  </view>
+
+  <view wx:else class="referrer-list">
+    <view class="referrer-card" wx:for="{{visibleReferrerList}}" wx:key="id">
+      <view
+        class="referrer-main"
+        data-id="{{item.id}}"
+        bindtap="handleReferrerExpand"
+        hover-class="referrer-main--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="referrer-avatar" data-fc-id="{{item.fcId}}" data-demo="{{item.isDemo}}" catchtap="handleProfileTap">
+          <image wx:if="{{item.avatarUrl}}" class="referrer-avatar__image" src="{{item.avatarUrl}}" mode="aspectFill" />
+          <text wx:else>{{item.avatarText}}</text>
+        </view>
+        <view class="referrer-info" data-fc-id="{{item.fcId}}" data-demo="{{item.isDemo}}" catchtap="handleProfileTap">
+          <view class="referrer-name-row">
+            <view class="referrer-name">{{item.name}}</view>
+            <view class="opc-badge">OPC</view>
+            <view wx:if="{{item.isDemo}}" class="demo-badge">演示</view>
+          </view>
+          <view class="referrer-meta">已获 {{item.productCount}} 件商品推荐资格</view>
+        </view>
+        <view class="expand-arrow {{item.expanded ? 'expand-arrow--open' : ''}}"></view>
+      </view>
+
+      <view wx:if="{{item.expanded}}" class="product-panel">
+        <view class="product-panel__header">
+          <view class="product-panel__title">TA 认可的商品</view>
+          <view
+            class="cancel-all-link"
+            data-id="{{item.id}}"
+            data-name="{{item.name}}"
+            data-count="{{item.productCount}}"
+            data-demo="{{item.isDemo}}"
+            catchtap="handleCancelAllQualifications"
+          >取消全部合作资格</view>
+        </view>
+        <view
+          class="product-swipe"
+          wx:for="{{item.products}}"
+          wx:for-item="product"
+          wx:key="id"
+          data-key="{{item.id}}::{{product.id}}"
+          bindtouchstart="handleProductTouchStart"
+          bindtouchmove="handleProductTouchMove"
+          bindtouchend="handleProductTouchEnd"
+        >
+          <view
+            class="product-swipe__action"
+            data-referrer-id="{{item.id}}"
+            data-referrer-name="{{item.name}}"
+            data-product-id="{{product.id}}"
+            data-product-name="{{product.name}}"
+            data-relation-id="{{product.relationId}}"
+            data-demo="{{product.isDemo}}"
+            catchtap="handleCancelQualification"
+          >取消资格</view>
+          <view
+            class="product-row {{swipedRelationKey === item.id + '::' + product.id ? 'product-row--swiped' : ''}}"
+            data-id="{{product.id}}"
+            data-key="{{item.id}}::{{product.id}}"
+            data-demo="{{product.isDemo}}"
+            bindtap="handleProductTap"
+            hover-class="product-row--pressed"
+          >
+            <view class="product-cover">
+              <image wx:if="{{product.coverUrl}}" class="product-cover__image" src="{{product.coverUrl}}" mode="aspectFill" />
+              <text wx:else>商</text>
+            </view>
+            <view class="product-name">{{product.name}}</view>
+            <view class="qualification-badge">推荐中</view>
+            <view class="row-arrow"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,82 @@
+<view class="chat-page">
+  <view wx:if="{{context}}" class="context-card" bindtap="openContext" hover-class="context-card--pressed">
+    <image wx:if="{{context.image}}" class="context-card__image" src="{{context.image}}" mode="aspectFill" />
+    <view wx:else class="context-card__image context-card__image--empty">{{context.context_type === 'order' ? '单' : '聊'}}</view>
+    <view class="context-card__main">
+      <view class="context-card__title">{{context.title}}</view>
+      <view class="context-card__subtitle">{{context.subtitle}}</view>
+    </view>
+    <view class="context-card__link">查看</view>
+  </view>
+
+  <scroll-view
+    class="chat-messages"
+    scroll-y
+    scroll-into-view="{{scrollTarget}}"
+    scroll-anchoring
+    upper-threshold="80"
+    bindscrolltoupper="loadOlderMessages"
+    enhanced
+    show-scrollbar="{{false}}"
+  >
+    <view wx:if="{{loadingOlder}}" class="history-state">正在加载更早消息...</view>
+    <view wx:elif="{{hasMore}}" class="history-state" bindtap="loadOlderMessages">查看更早消息</view>
+    <view wx:elif="{{messages.length}}" class="history-state">没有更早消息了</view>
+
+    <view wx:if="{{loading}}" class="chat-state">
+      <view class="chat-state__title">正在打开会话</view>
+      <view class="chat-state__desc">正在核验订单与双方身份。</view>
+    </view>
+    <view wx:elif="{{loadError && !messages.length}}" class="chat-state">
+      <view class="chat-state__title">暂时无法读取消息</view>
+      <view class="chat-state__desc">{{loadError}}</view>
+      <view class="chat-state__retry" bindtap="retryOpenConversation">重新加载</view>
+    </view>
+    <view wx:elif="{{!messages.length}}" class="chat-state">
+      <view class="chat-state__title">开始这次对话</view>
+      <view class="chat-state__desc">围绕当前订单说明你的问题，对方回复后会保留在这里。</view>
+    </view>
+
+    <view
+      wx:for="{{messages}}"
+      wx:key="_id"
+      id="message-{{item._id}}"
+      class="chat-message {{item.isMine ? 'chat-message--mine' : ''}}"
+    >
+      <view class="chat-message__content">
+        <view class="chat-message__bubble">{{item.content}}</view>
+        <view class="chat-message__meta {{item.deliveryStatus === 'failed' ? 'chat-message__meta--failed' : ''}}">
+          <text>{{item.timeText}}</text>
+          <text
+            wx:if="{{item.deliveryStatus === 'failed'}}"
+            class="chat-message__retry"
+            data-clientid="{{item.clientMessageId}}"
+            bindtap="retryMessage"
+          >点击重试</text>
+        </view>
+      </view>
+    </view>
+    <view id="message-bottom" class="chat-message-bottom"></view>
+  </scroll-view>
+
+  <view class="chat-composer">
+    <view class="chat-input-row">
+      <textarea
+        class="chat-input"
+        auto-height
+        adjust-position
+        cursor-spacing="20"
+        maxlength="500"
+        value="{{inputValue}}"
+        placeholder="输入消息..."
+        placeholder-class="chat-input__placeholder"
+        bindinput="handleInput"
+      ></textarea>
+      <view
+        class="chat-send {{inputValue && !sending ? 'chat-send--active' : ''}}"
+        bindtap="sendTextMessage"
+        hover-class="chat-send--pressed"
+      >{{sending ? '发送中' : '发送'}}</view>
+    </view>
+  </view>
+</view>

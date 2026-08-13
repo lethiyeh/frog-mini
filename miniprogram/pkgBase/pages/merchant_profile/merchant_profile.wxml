@@ -1,192 +1,291 @@
-<view class="merchant-page">
-  <view class="page-header">
-    <fc-header
-      title="店铺装修"
-      mode="detail"
-      showBack="{{true}}"
-      background="#FFFDF7"
-    />
-  </view>
+<view class="merchant-page {{publicMode ? 'merchant-page--public' : ''}} {{previewDraftMode ? 'merchant-page--draft-preview' : ''}}">
 
   <scroll-view class="merchant-scroll" scroll-y enhanced show-scrollbar="{{false}}">
-    <view class="merchant-content">
-      <view class="section-kicker">MEMBER STORE</view>
-      <view class="preview-card">
-        <view class="preview-main">
-          <view class="preview-logo">
-            <image wx:if="{{logoPreviewUrl}}" class="preview-logo__image" src="{{logoPreviewUrl}}" mode="aspectFill" />
-            <text wx:else>{{avatarText}}</text>
-          </view>
-          <view class="preview-copy">
-            <view class="preview-name">{{form.shopName || '未命名会员店'}}</view>
-            <view class="preview-meta">
-              <text>{{form.city || '未填写城市'}}</text>
-              <text class="preview-dot"></text>
-              <text>{{form.category || '未填写类目'}}</text>
-            </view>
-            <view class="preview-joined">{{joinedDateText ? joinedDateText + ' 入驻' : '入驻时间待同步'}}</view>
-          </view>
-        </view>
-
-        <view class="preview-stats">
-          <view class="preview-stat" wx:for="{{storeMetrics}}" wx:key="key">
-            <view class="preview-stat__label">{{item.label}}</view>
-            <view class="preview-stat__value">{{item.value}}</view>
-          </view>
-        </view>
-
-        <view class="preview-actions">
+    <view class="merchant-content {{storeModulesBeforeActions ? 'merchant-content--store-first' : ''}} {{!publicMode ? 'merchant-content--with-save' : ''}}">
+      <scroll-view wx:if="{{publicMode && (previewDraftMode || actionModules.length)}}" class="public-mini-module-scroll" scroll-x show-scrollbar="{{false}}">
+        <view class="public-mini-module-row">
           <view
-            class="preview-action preview-action--favorite"
-            bindtap="handleFavoriteStoreTap"
-            hover-class="preview-action--pressed"
-            hover-start-time="0"
-            hover-stay-time="100"
-          >
-            <view class="preview-action__icon preview-action__icon--favorite">+</view>
-            <view class="preview-action__text">加入收藏</view>
-          </view>
-          <view
-            class="preview-action"
-            bindtap="handleContactStoreTap"
-            hover-class="preview-action--pressed"
-            hover-start-time="0"
-            hover-stay-time="100"
-          >
-            <view class="preview-action__icon preview-action__icon--contact"></view>
-            <view class="preview-action__text">联系</view>
-          </view>
-        </view>
-
-        <view
-          class="preview-notice"
-          bindtap="openStoreDetailPanel"
-          hover-class="preview-notice--pressed"
-          hover-start-time="0"
-          hover-stay-time="100"
-        >
-          <view class="preview-notice__head">
-            <text class="preview-notice__title">会员店详情</text>
-            <text class="preview-notice__date">今天</text>
-            <text class="preview-notice__arrow">›</text>
-          </view>
-          <view class="preview-notice__text">{{form.intro || '介绍这家会员店的特色、服务、发货说明和想让用户知道的事。'}}</view>
-        </view>
-      </view>
-
-      <view class="panel-tabs">
-        <view
-          class="panel-tab {{activePanel === 'info' ? 'panel-tab--active' : ''}}"
-          data-panel="info"
-          bindtap="handlePanelChange"
-        >店铺信息</view>
-        <view
-          class="panel-tab {{activePanel === 'modules' ? 'panel-tab--active' : ''}}"
-          data-panel="modules"
-          bindtap="handlePanelChange"
-        >门面模块</view>
-      </view>
-
-      <block wx:if="{{activePanel === 'info'}}">
-        <view class="section-title">店铺信息</view>
-        <view class="decorate-list">
-          <view
-            wx:for="{{decorationItems}}"
+            wx:for="{{actionModules}}"
             wx:key="key"
-            class="decorate-row"
+            class="public-mini-module {{item.key === 'favorite' ? 'public-mini-module--primary' : ''}}"
             data-key="{{item.key}}"
-            data-type="{{item.type}}"
+            bindtap="handleActionModuleTap"
+            hover-class="public-mini-module--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view wx:if="{{item.key === 'share'}}" class="public-mini-module__icon public-mini-module__share-icon fc-share-glyph"></view>
+            <text wx:else class="public-mini-module__icon">{{item.key === 'favorite' && isFollowing ? '✓' : item.icon}}</text>
+            <text>{{item.key === 'favorite' ? (followActionLoading ? '处理中' : (isFollowing ? '已关注' : '关注')) : item.label}}</text>
+          </view>
+          <view wx:if="{{!actionModules.length}}" class="public-mini-module public-mini-module--empty">
+            还没有插入模块
+          </view>
+        </view>
+      </scroll-view>
+
+      <block wx:if="{{!publicMode}}">
+        <view class="basic-settings-group">
+          <view class="basic-setting-row basic-setting-row--readonly">
+            <view class="basic-setting-row__label">企业名称</view>
+            <view class="basic-setting-row__value">{{enterpriseName || '未填写'}}</view>
+          </view>
+
+          <view
+            class="basic-setting-row"
+            data-key="shopName"
+            data-type="text"
             bindtap="handleItemTap"
-            hover-class="decorate-row--pressed"
+            hover-class="basic-setting-row--pressed"
             hover-start-time="0"
             hover-stay-time="100"
           >
-            <view class="decorate-label">{{item.label}}</view>
-            <picker
-              wx:if="{{item.key === 'city'}}"
-              class="decorate-picker"
-              value="{{cityIndex}}"
-              range="{{cityOptions}}"
-              bindchange="handleCityChange"
-            >
-              <view class="decorate-side">
-                <text class="decorate-value">{{item.value}}</text>
-                <text class="decorate-arrow">›</text>
-              </view>
-            </picker>
-            <view wx:else class="decorate-side">
-              <image wx:if="{{item.previewUrl}}" class="decorate-thumb {{item.key === 'coverUrl' ? 'decorate-thumb--cover' : ''}}" src="{{item.previewUrl}}" mode="aspectFill" />
-              <view wx:elif="{{item.type === 'image'}}" class="decorate-thumb decorate-thumb--empty {{item.key === 'coverUrl' ? 'decorate-thumb--cover' : ''}}">{{item.key === 'logoUrl' ? '标' : '封'}}</view>
-              <text class="decorate-value {{item.state === 'local' ? 'decorate-value--warn' : ''}}">{{item.value}}</text>
-              <text class="decorate-arrow">›</text>
+            <view class="basic-setting-row__label">店铺名称</view>
+            <view class="basic-setting-row__side">
+              <text class="basic-setting-row__value">{{form.shopName || '请输入对外展示名称'}}</text>
+              <text class="basic-setting-row__arrow">›</text>
             </view>
           </view>
-        </view>
 
-        <view class="privacy-note">
-          电话和微信只用于用户主动联系店家、后台经营与订单协作。
-        </view>
-      </block>
-
-      <block wx:else>
-        <view class="section-title">插入模块</view>
-        <view class="module-category-list">
           <view
-            wx:for="{{moduleCategories}}"
-            wx:key="key"
-            class="module-category {{activeModuleCategory === item.key ? 'module-category--active' : ''}}"
-            data-category="{{item.key}}"
-            bindtap="handleModuleCategoryTap"
-          >{{item.label}}</view>
-        </view>
-
-        <view class="module-grid">
-          <view
-            wx:for="{{moduleCatalog}}"
-            wx:key="key"
-            class="module-card {{item.selected ? 'module-card--selected' : ''}}"
-            data-key="{{item.key}}"
-            bindtap="handleModuleToggle"
-            hover-class="module-card--pressed"
+            class="basic-setting-row"
+            data-key="logoUrl"
+            data-type="image"
+            bindtap="handleItemTap"
+            hover-class="basic-setting-row--pressed"
             hover-start-time="0"
             hover-stay-time="100"
           >
-            <view class="module-card__head">
-              <view>
-                <view class="module-card__title">{{item.title}}</view>
-                <view class="module-card__desc">{{item.desc}}</view>
-              </view>
-              <view class="module-card__button">{{item.selected ? '已选' : '选择'}}</view>
+            <view class="basic-setting-row__label">企业LOGO</view>
+            <view class="basic-setting-row__side">
+              <image wx:if="{{logoDisplayUrl || logoPreviewUrl}}" class="basic-setting-avatar" src="{{logoDisplayUrl || logoPreviewUrl}}" mode="aspectFill" />
+              <view wx:else class="basic-setting-avatar basic-setting-avatar--empty">{{avatarText}}</view>
+              <text class="basic-setting-row__arrow">›</text>
             </view>
-            <view class="module-card__mock module-card__mock--{{item.category}}">
-              <view class="module-mock-block module-mock-block--wide"></view>
-              <view class="module-mock-row">
-                <view class="module-mock-block"></view>
-                <view class="module-mock-block"></view>
-                <view class="module-mock-block"></view>
-              </view>
+          </view>
+
+          <view
+            class="basic-setting-row"
+            data-key="category"
+            data-type="text"
+            bindtap="handleItemTap"
+            hover-class="basic-setting-row--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="basic-setting-row__label">经营类目</view>
+            <view class="basic-setting-row__side">
+              <text class="basic-setting-row__value">{{form.category || '未填写'}}</text>
+              <text class="basic-setting-row__arrow">›</text>
             </view>
-            <view wx:if="{{item.premium}}" class="module-card__tag">高级模块</view>
+          </view>
+
+          <view
+            class="basic-setting-row"
+            data-key="contact"
+            data-type="text"
+            bindtap="handleItemTap"
+            hover-class="basic-setting-row--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="basic-setting-row__label">联系电话</view>
+            <view class="basic-setting-row__value">{{form.contact || '请输入联系电话'}}</view>
+          </view>
+
+          <view
+            class="basic-setting-row"
+            data-key="wechat"
+            data-type="text"
+            bindtap="handleItemTap"
+            hover-class="basic-setting-row--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="basic-setting-row__label">客服微信</view>
+            <view class="basic-setting-row__value">{{form.wechat || '请输入微信号'}}</view>
+          </view>
+        </view>
+
+        <view class="basic-settings-divider" aria-hidden="true"></view>
+
+        <view class="basic-settings-group basic-settings-group--links">
+          <view
+            class="basic-setting-row basic-setting-row--link"
+            bindtap="handleGoQualificationTap"
+            hover-class="basic-setting-row--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="basic-setting-row__label">企业资质认证</view>
+            <view class="basic-setting-row__side">
+              <text class="basic-setting-row__value">{{qualificationStatusText}}</text>
+              <text class="basic-setting-row__arrow">›</text>
+            </view>
           </view>
         </view>
       </block>
+
+      <view wx:if="{{publicMode && renderedStoreModules.length}}" class="storefront-preview storefront-preview--public">
+        <block wx:for="{{renderedStoreModules}}" wx:key="id">
+          <view wx:if="{{item.type === 'store_intro'}}" class="public-storefront-card">
+            <image wx:if="{{coverDisplayUrl || coverPreviewUrl}}" class="public-storefront-cover" src="{{coverDisplayUrl || coverPreviewUrl}}" mode="aspectFill" />
+            <view wx:else class="public-storefront-cover public-storefront-cover--empty">店招</view>
+            <view class="public-storefront-body">
+              <view class="public-storefront-logo">
+                <image wx:if="{{logoDisplayUrl || logoPreviewUrl}}" class="public-storefront-logo__image" src="{{logoDisplayUrl || logoPreviewUrl}}" mode="aspectFill" />
+                <text wx:else>{{avatarText}}</text>
+              </view>
+              <view class="public-storefront-name">{{form.shopName || '未命名会员店'}}</view>
+              <view class="public-storefront-intro">{{form.intro || '这家会员店还没有填写店铺介绍。'}}</view>
+            </view>
+          </view>
+
+          <view wx:elif="{{item.type === 'text'}}" class="storefront-section storefront-text">
+            <view class="storefront-text__title">{{item.title}}</view>
+            <view class="storefront-text__desc">{{item.desc}}</view>
+          </view>
+
+          <view
+            wx:elif="{{item.type === 'goods_two_col' || item.type === 'goods_large' || item.type === 'goods_list' || item.type === 'goods_masonry' || item.type === 'goods_three_col' || item.type === 'goods_slide' || item.type === 'goods_category_tabs' || item.type === 'goods_ranking' || item.type === 'goods_list_album' || item.type === 'goods_slide_album' || item.type === 'goods_two_col_album'}}"
+            class="storefront-section storefront-goods-module storefront-goods-module--{{item.type}}"
+          >
+            <view wx:if="{{item.type === 'goods_list_album' || item.type === 'goods_slide_album' || item.type === 'goods_two_col_album'}}" class="storefront-goods-album"></view>
+            <view wx:if="{{item.type === 'goods_category_tabs'}}" class="storefront-section__head">
+              <view class="storefront-section__title">{{item.title}}</view>
+              <view wx:if="{{!publicMode}}" class="storefront-section__edit" bindtap="openGoodsSelectPanel">选择商品</view>
+            </view>
+            <view wx:if="{{item.type === 'goods_category_tabs'}}" class="storefront-goods-tabs">
+              <text>分类1</text>
+              <text class="storefront-goods-tabs__active">分类2</text>
+              <text>分类3</text>
+            </view>
+            <view wx:if="{{item.type === 'goods_two_col'}}" class="storefront-four-grid">
+              <view
+                wx:for="{{item.slots}}"
+                wx:for-item="slot"
+                wx:for-index="slotIndex"
+                wx:key="slotIndex"
+                class="storefront-four-card {{slot.goods ? '' : 'storefront-four-card--empty'}}"
+              >
+                <block wx:if="{{slot.goods}}">
+                  <image wx:if="{{slot.goods.image}}" class="storefront-four-image" src="{{slot.goods.image}}" mode="aspectFill" />
+                  <view wx:else class="storefront-four-image storefront-goods-image--empty"></view>
+                  <view class="storefront-four-name">{{slot.goods.name}}</view>
+                  <view class="storefront-four-meta">
+                    <view class="storefront-four-price">¥{{slot.goods.price}}</view>
+                    <view class="storefront-cart-button">加购</view>
+                  </view>
+                </block>
+              </view>
+            </view>
+            <view wx:elif="{{!item.goods.length && item.type !== 'goods_slide' && item.type !== 'goods_slide_album'}}" class="storefront-empty">暂无公开商品</view>
+            <view wx:elif="{{item.type === 'goods_large' && item.primaryGoods}}" class="storefront-single-large">
+              <image wx:if="{{item.primaryGoods.image}}" class="storefront-single-large__image" src="{{item.primaryGoods.image}}" mode="aspectFill" />
+              <view wx:else class="storefront-single-large__image storefront-goods-image--empty"></view>
+              <view class="storefront-single-large__overlay">
+                <view class="storefront-single-large__name">{{item.primaryGoods.name}}</view>
+                <view class="storefront-single-large__price">¥{{item.primaryGoods.price}}</view>
+              </view>
+            </view>
+            <view wx:elif="{{item.type === 'goods_list' && item.primaryGoods}}" class="storefront-single-list">
+              <image wx:if="{{item.primaryGoods.image}}" class="storefront-single-list__image" src="{{item.primaryGoods.image}}" mode="aspectFill" />
+              <view wx:else class="storefront-single-list__image storefront-goods-image--empty"></view>
+              <view class="storefront-single-list__body">
+                <view class="storefront-single-list__name">{{item.primaryGoods.name}}</view>
+                <view class="storefront-single-list__price">¥{{item.primaryGoods.price}}</view>
+              </view>
+            </view>
+            <scroll-view wx:elif="{{item.type === 'goods_slide' || item.type === 'goods_slide_album'}}" class="storefront-slide-scroll" scroll-x show-scrollbar="{{false}}">
+              <view class="storefront-slide-track">
+                <view wx:for="{{item.groups}}" wx:for-item="group" wx:for-index="groupIndex" wx:key="groupIndex" class="storefront-slide-group">
+                  <view
+                    wx:for="{{group.slots}}"
+                    wx:for-item="slot"
+                    wx:for-index="slotIndex"
+                    wx:key="slotIndex"
+                    class="storefront-slide-cell {{slot.goods ? '' : 'storefront-slide-cell--empty'}} storefront-slide-cell--tone-{{slot.toneIndex}}"
+                    data-goods-id="{{slot.goods ? slot.goods.id : ''}}"
+                    bindtap="handleStorefrontGoodsTap"
+                    hover-class="storefront-slide-cell--pressed"
+                    hover-start-time="0"
+                    hover-stay-time="100"
+                  >
+                    <block wx:if="{{slot.goods}}">
+                      <image wx:if="{{slot.goods.image}}" class="storefront-slide-image" src="{{slot.goods.image}}" mode="aspectFill" />
+                      <view wx:else class="storefront-slide-image"></view>
+                    </block>
+                  </view>
+                </view>
+              </view>
+            </scroll-view>
+            <view wx:else class="storefront-goods-grid storefront-goods-grid--{{item.type}}">
+              <view
+                wx:for="{{item.goods}}"
+                wx:for-item="goods"
+                wx:key="id"
+                class="storefront-goods-card"
+              >
+                <image wx:if="{{goods.image}}" class="storefront-goods-image" src="{{goods.image}}" mode="aspectFill" />
+                <view wx:else class="storefront-goods-image storefront-goods-image--empty">
+                  <text wx:if="{{item.type === 'goods_ranking'}}">{{index + 1}}</text>
+                </view>
+                <view class="storefront-goods-name">{{goods.name}}</view>
+                <view class="storefront-goods-price">¥{{goods.price}}</view>
+              </view>
+            </view>
+          </view>
+
+          <view wx:elif="{{item.type === 'banner'}}" class="storefront-section">
+            <view class="storefront-section__head">
+              <view class="storefront-section__title">Banner图</view>
+              <view wx:if="{{!publicMode}}" class="storefront-section__edit" bindtap="chooseBannerImages">添加图片</view>
+            </view>
+            <swiper wx:if="{{item.images.length}}" class="storefront-banner" autoplay circular indicator-dots>
+              <swiper-item wx:for="{{item.images}}" wx:key="*this">
+                <image class="storefront-banner__image" src="{{item}}" mode="aspectFill" />
+              </swiper-item>
+            </swiper>
+            <view wx:else class="storefront-empty">还没有添加 Banner 图</view>
+          </view>
+
+          <view wx:elif="{{item.type === 'ad_large'}}" class="storefront-ad-section">
+            <image class="storefront-ad-image storefront-ad-image--square" src="{{item.imageUrl}}" mode="aspectFill" />
+          </view>
+
+          <view wx:elif="{{item.type === 'ad_carousel'}}" class="storefront-ad-section">
+            <swiper class="storefront-ad-swiper storefront-ad-swiper--square" autoplay circular indicator-dots>
+              <swiper-item wx:for="{{item.images}}" wx:for-item="image" wx:key="*this">
+                <image class="storefront-ad-image storefront-ad-image--square" src="{{image}}" mode="aspectFill" />
+              </swiper-item>
+            </swiper>
+          </view>
+
+          <view
+            wx:elif="{{item.type === 'text_title'}}"
+            class="storefront-text-module storefront-text-module--title {{item.align === 'center' ? 'storefront-text-module--center' : ''}}"
+          >{{item.content}}</view>
+
+          <view
+            wx:elif="{{item.type === 'text_body'}}"
+            class="storefront-text-module storefront-text-module--body {{item.align === 'center' ? 'storefront-text-module--center' : ''}}"
+          >{{item.content}}</view>
+        </block>
+      </view>
     </view>
   </scroll-view>
 
-  <view class="bottom-action">
+  <view wx:if="{{!publicMode}}" class="bottom-action basic-save-action">
     <button
-      class="merchant-button"
+      class="merchant-button basic-save-button"
       bindtap="handleSave"
+      loading="{{uploadStatus === 'uploading'}}"
+      disabled="{{uploadStatus === 'uploading'}}"
       hover-class="merchant-button--pressed"
       hover-start-time="0"
       hover-stay-time="100"
-      disabled="{{uploadStatus === 'uploading'}}"
     >
-      <view class="button-pixel button-pixel--tl"></view>
-      <view class="button-pixel button-pixel--tr"></view>
-      <view class="button-pixel button-pixel--bl"></view>
-      <view class="button-pixel button-pixel--br"></view>
-      <text class="button-text">{{uploadStatus === 'uploading' ? '正在保存' : '保存装修'}}</text>
+      <text class="button-text">{{uploadStatus === 'uploading' ? '保存中...' : '保存设置'}}</text>
     </button>
   </view>
 
@@ -296,15 +395,42 @@
     </view>
   </view>
 
-  <view wx:if="{{categoryPanelVisible}}" class="category-mask" bindtap="closeCategoryPanel">
-    <view class="category-panel" catchtap="stopCategoryPanelTap">
+  <view wx:if="{{goodsSelectPanelVisible}}" class="goods-select-mask" bindtap="closeGoodsSelectPanel">
+    <view class="goods-select-panel" catchtap="stopGoodsSelectPanelTap">
+      <view class="goods-select-panel__handle"></view>
+      <view class="goods-select-panel__title">选择商品条内容</view>
+      <scroll-view class="goods-select-panel__body" scroll-y enhanced show-scrollbar="{{false}}">
+        <view
+          wx:for="{{storeGoods}}"
+          wx:key="id"
+          class="goods-choice {{item.selected ? 'goods-choice--active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="handleGoodsSelectToggle"
+          hover-class="goods-choice--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <image class="goods-choice__image" src="{{item.image}}" mode="aspectFill" />
+          <view class="goods-choice__main">
+            <view class="goods-choice__name">{{item.name}}</view>
+            <view class="goods-choice__price">¥{{item.price}}</view>
+          </view>
+          <view class="goods-choice__check">{{item.selected ? '✓' : ''}}</view>
+        </view>
+        <view wx:if="{{!storeGoods.length}}" class="goods-choice-empty">暂无公开在售商品</view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view wx:if="{{categoryPanelVisible}}" class="category-mask" bindtap="closeCategoryPanel" catchtouchmove="stopCategoryPanelTap">
+    <view class="category-panel" catchtap="stopCategoryPanelTap" catchtouchmove="stopCategoryPanelTap">
       <view class="category-panel__handle"></view>
       <view class="category-panel__title">选择经营类目</view>
       <scroll-view class="category-panel__body" scroll-y enhanced show-scrollbar="{{false}}">
         <view
           wx:for="{{storeCategoryOptions}}"
           wx:key="name"
-          class="category-choice {{form.category === item.name ? 'category-choice--active' : ''}}"
+          class="category-choice {{form.category === item.name || (item.name === '其他' && isCustomStoreCategory) ? 'category-choice--active' : ''}}"
           data-index="{{index}}"
           bindtap="handleStoreCategorySelect"
           hover-class="category-choice--pressed"
@@ -315,7 +441,7 @@
             <view class="category-choice__name">{{item.name}}</view>
             <view class="category-choice__desc">{{item.desc}}</view>
           </view>
-          <view class="category-choice__check">{{form.category === item.name ? '✓' : ''}}</view>
+          <view class="category-choice__check">{{form.category === item.name || (item.name === '其他' && isCustomStoreCategory) ? '✓' : ''}}</view>
         </view>
       </scroll-view>
     </view>

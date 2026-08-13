@@ -1,44 +1,155 @@
-<view class="merchant-page">
-  <view class="merchant-header">
-    <view class="merchant-title">订单列表</view>
-    <view class="merchant-desc">这里是新商家后台的订单列表壳层。</view>
+<view class="orders-page">
+  <view class="orders-shell">
+    <view wx:if="{{buyerFilterActive}}" class="customer-order-context">
+      <view class="customer-order-context__name">{{buyerFilterName || '申请人'}}的本企业订单</view>
+      <view class="customer-order-context__desc">
+        仅显示该客户在当前企业产生的订单 · 共 {{orders.length}} 笔
+      </view>
+      <view wx:if="{{usingDemoCustomerOrders}}" class="customer-order-context__demo">本地演示数据，不写入云数据库</view>
+    </view>
+
+    <view class="toolbar">
+      <view class="search-box">
+        <view class="search-icon"></view>
+        <input
+          value="{{searchKeyword}}"
+          placeholder="搜索订单 / 买家 / 商品"
+          placeholder-class="search-placeholder"
+          bindinput="handleSearchInput"
+        />
+      </view>
+      <view class="toolbar-actions">
+        <view class="orders-message" bindtap="openOrderConversations" hover-class="button--pressed">订单消息</view>
+        <view class="orders-income">
+          <text>今日收入</text>
+          <view>¥{{stats.todayIncome}}</view>
+        </view>
+      </view>
+    </view>
+
+    <scroll-view class="status-scroll" scroll-x show-scrollbar="{{false}}">
+      <view class="status-row">
+        <view
+          wx:for="{{statusTabs}}"
+          wx:key="key"
+          class="status-pill {{activeStatus === item.key ? 'status-pill--active' : ''}} status-pill--{{item.key}}"
+          data-key="{{item.key}}"
+          bindtap="handleStatusTap"
+          hover-class="status-pill--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <text>{{item.label}}</text>
+          <view>{{item.count}}</view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view wx:if="{{loading}}" class="empty-card">
+      <view class="empty-title">正在读取订单</view>
+      <view class="empty-desc">正在连接当前会员店订单数据。</view>
+    </view>
+
+    <block wx:elif="{{filteredOrders.length}}">
+      <view
+        class="order-card"
+        wx:for="{{filteredOrders}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="handleOrderTap"
+        hover-class="order-card--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="order-card__top">
+          <view class="order-no">{{item.shortNo}}</view>
+          <view class="order-status {{item.statusClass}}">{{item.statusLabel}}</view>
+        </view>
+
+        <view class="buyer-row">
+          <view class="buyer-name">{{item.buyerName}}</view>
+          <view class="buyer-id">{{item.buyerFcId || 'FC-ID 未记录'}}</view>
+        </view>
+
+        <view class="goods-row">
+          <image wx:if="{{item.goodsImage}}" class="goods-image" src="{{item.goodsImage}}" mode="aspectFill" />
+          <view wx:else class="goods-image goods-image--empty">{{item.imageText}}</view>
+          <view class="goods-main">
+            <view class="goods-name">{{item.goodsName}}</view>
+            <view class="goods-meta">{{item.specText}} · x{{item.quantity}}</view>
+            <view class="tag-row">
+              <view class="mini-tag">{{item.deliveryLabel}}</view>
+              <view wx:if="{{item.rewardText}}" class="mini-tag mini-tag--reward">{{item.rewardText}}</view>
+            </view>
+          </view>
+          <view class="amount-box">
+            <text>实付</text>
+            <view>¥{{item.amountText}}</view>
+          </view>
+        </view>
+
+        <view wx:if="{{item.note}}" class="order-note">买家备注：{{item.note}}</view>
+
+        <view class="order-footer">
+          <view class="order-time">下单 {{item.orderTimeText}}</view>
+          <view class="order-actions {{item.hasPrimaryOperation ? '' : 'order-actions--single'}}">
+            <view
+              class="detail-button"
+              data-id="{{item.id}}"
+              catchtap="handleOrderTap"
+              hover-class="button--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >{{item.hasPrimaryOperation ? '订单详情' : '查看订单'}}</view>
+            <view
+              wx:if="{{item.hasPrimaryOperation}}"
+              class="primary-button"
+              data-id="{{item.id}}"
+              data-action="{{item.primaryAction}}"
+              catchtap="handlePrimaryAction"
+              hover-class="button--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >{{item.primaryAction}}</view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <view wx:else class="empty-card">
+      <view class="empty-title">{{orders.length ? '没有匹配订单' : emptyTitle}}</view>
+      <view class="empty-desc">{{orders.length ? '换一个状态或搜索词再看看。' : emptyDesc}}</view>
+    </view>
   </view>
 
-  <view class="stats-row">
-    <view class="stat-card">
-      <view class="stat-value">{{totalCount}}</view>
-      <view class="stat-label">订单总数</view>
+  <view wx:if="{{verifyDialogVisible}}" class="verify-mask" catchtap="closeVerifyDialog">
+    <view class="verify-dialog" catchtap="noop">
+      <view class="verify-title">核销订单</view>
+      <view class="verify-desc">请输入用户出示的核销码。核销成功后，这笔订单会进入已完成。</view>
+      <input
+        class="verify-input"
+        value="{{verifyCodeInput}}"
+        placeholder="输入核销码"
+        placeholder-class="verify-input-placeholder"
+        bindinput="handleVerifyCodeInput"
+        confirm-type="done"
+      />
+      <view class="verify-actions">
+        <view
+          class="verify-button verify-button--secondary"
+          bindtap="closeVerifyDialog"
+          hover-class="button--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >取消</view>
+        <view
+          class="verify-button verify-button--primary"
+          bindtap="confirmVerifyOrder"
+          hover-class="button--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >确认核销</view>
+      </view>
     </view>
-    <view class="stat-card">
-      <view class="stat-value">{{pendingCount}}</view>
-      <view class="stat-label">待处理</view>
-    </view>
-    <view class="stat-card">
-      <view class="stat-value">{{finishedCount}}</view>
-      <view class="stat-label">已完成</view>
-    </view>
-  </view>
-
-  <block wx:if="{{orders.length}}">
-    <view
-      class="order-card"
-      wx:for="{{orders}}"
-      wx:key="id"
-      data-item="{{item}}"
-      bindtap="handleOrderTap"
-    >
-      <view class="order-card__title">{{item.goodsName}}</view>
-      <view class="order-card__status">{{item.status}} · {{item.buyerName}} · ¥{{item.amount}}</view>
-      <button
-        class="card-button"
-        data-item="{{item}}"
-        catchtap="handleOrderTap"
-      >查看详情</button>
-    </view>
-  </block>
-
-  <view wx:else class="empty-state">
-    <view class="empty-state__title">暂无订单</view>
-    <view class="empty-state__desc">后续再接入正式订单数据。</view>
   </view>
 </view>

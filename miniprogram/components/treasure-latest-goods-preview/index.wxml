@@ -1,0 +1,62 @@
+<view class="latest-goods-preview">
+  <view class="latest-goods-preview__head">
+    <view class="latest-goods-preview__title">新上架合作的宝藏商品</view>
+  </view>
+
+  <view wx:if="{{previewGoods.length}}" class="latest-goods-preview__grid">
+    <view
+      wx:for="{{previewGoods}}"
+      wx:key="id"
+      class="latest-goods-card"
+      data-id="{{item.id}}"
+      bindtap="handleGoodsTap"
+      hover-class="latest-goods-card--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      <view class="latest-goods-card__image-wrap">
+        <image wx:if="{{item.image}}" class="latest-goods-card__image" src="{{item.image}}" mode="aspectFill" />
+        <view wx:else class="latest-goods-card__image-empty">等待商品图</view>
+      </view>
+      <view class="latest-goods-card__body">
+        <view class="latest-goods-card__name">{{item.name}}</view>
+        <view class="latest-goods-card__shop">{{item.shopName}}</view>
+        <view
+          class="latest-goods-card__price-row"
+          data-id="{{item.id}}"
+          catchtap="handleRewardTap"
+          hover-class="latest-goods-card__price-row--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <text class="latest-goods-card__price">RMB：{{item.price}}</text>
+          <view class="latest-goods-card__recommend-action">
+            <text class="latest-goods-card__recommend-text">推荐</text>
+            <text class="latest-goods-card__price-arrow">›</text>
+          </view>
+        </view>
+        <view
+          wx:if="{{activeRewardGoodsId === item.id}}"
+          class="latest-goods-card__reward-panel"
+          catchtap="handleRewardTap"
+          data-id="{{item.id}}"
+        >
+          <view class="latest-goods-card__reward-value">推荐奖励：{{item.rewardValue}}%</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="latest-goods-preview__empty">
+    <view class="latest-goods-preview__empty-title">还没有新的合作商品</view>
+    <view class="latest-goods-preview__empty-desc">设置推荐奖励并公开上架后，商品会按时间出现在这里。</view>
+  </view>
+
+  <view
+    class="latest-goods-preview__more"
+    bindtap="handleViewAllTap"
+    hover-class="latest-goods-preview__more--pressed"
+    hover-start-time="0"
+    hover-stay-time="100"
+  >查看更多</view>
+</view>

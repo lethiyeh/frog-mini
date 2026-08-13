@@ -1,6 +1,8 @@
 const userStateService = require("../../../shared/services/user-state-service")
+const newbieModule = require("../../../services/task/runtime/newbie/index")
 
 const db = wx.cloud.database()
+const NEWBIE_TASK_STATE_DIRTY_KEY = "fc_newbie_task_state_dirty"
 
 Page({
   data: {
@@ -13,14 +15,57 @@ Page({
     lockedIdNumber: "",
     isFounderNode: false,
     verifyStatus: "",
-    idMasked: ""
+    idMasked: "",
+    activeField: ""
   },
 
   onLoad() {
+    if (!this.ensureAccountIdentity("请先登录账号")) return
+
     this.setData({
       isFounderNode: this.isFounderNode()
     })
     this.loadExistingVerifyInfo()
+  },
+
+  ensureAccountIdentity(message) {
+    const identity = this.getAccountIdentity()
+    if (identity.canUseAccountIdentity) return true
+
+    this.showAccountIdentityGuide(message, identity)
+    return false
+  },
+
+  getAccountIdentity() {
+    const fcId = String(wx.getStorageSync("fc_id") || "").trim()
+    const guestId = String(wx.getStorageSync("guest_id") || "").trim()
+    return {
+      fcId,
+      guestId,
+      canUseFcIdentity: !!fcId,
+      canUseGuestIdentity: !!guestId,
+      canUseAccountIdentity: !!fcId || !!guestId
+    }
+  },
+
+  showAccountIdentityGuide(message, identity = this.getAccountIdentity()) {
+    wx.showModal({
+      title: message || "请先登录账号",
+      content: "",
+      showCancel: true,
+      cancelText: "先返回",
+      confirmText: "去登录",
+      success: res => {
+        if (!res.confirm) {
+          wx.navigateBack()
+          return
+        }
+
+        wx.navigateTo({
+          url: "/pages/register/register"
+        })
+      }
+    })
   },
 
   normalizeIsRoot(value) {
@@ -39,20 +84,36 @@ Page({
     return `${text.slice(0, 4)}********${text.slice(-4)}`
   },
 
+  async callRealnameService(data = {}) {
+    if (!wx.cloud || typeof wx.cloud.callFunction !== "function") {
+      throw new Error("wx.cloud.callFunction is not available")
+    }
+
+    const response = await wx.cloud.callFunction({
+      name: "realname_verify_service",
+      data
+    })
+
+    return response && response.result ? response.result : {}
+  },
+
   async loadExistingVerifyInfo() {
-    const fcId = wx.getStorageSync("fc_id") || ""
-    if (!fcId) return
+    const identity = this.getAccountIdentity()
+    if (!identity.canUseAccountIdentity) return
 
     try {
-      const res = await db.collection("fc_realname_verifications").where({
-        fc_id: fcId,
-        is_active: true
-      }).get()
+      const result = await this.callRealnameService({
+        action: "getMine",
+        fcId: identity.fcId,
+        guestId: identity.guestId
+      })
 
-      if (res.data && res.data.length) {
-        const record = this.pickLatestRecord(res.data)
+      const record = result && result.ok ? result.record : null
+
+      if (record) {
         const realname = record.realname || ""
         const idNumber = (record.id_number_raw || "").trim().toUpperCase()
+        const idMasked = record.id_number_masked || this.maskIdNumber(idNumber)
         const verifyStatus = record.verify_status === "pending" ? "pending" : ""
 
         this.setData({
@@ -63,7 +124,7 @@ Page({
           lockedIdNumber: idNumber,
           agree: true,
           verifyStatus,
-          idMasked: this.maskIdNumber(idNumber)
+          idMasked
         })
 
       } else {
@@ -89,6 +150,21 @@ Page({
   onRealnameInput(e) {
     this.setData({
       realname: (e.detail.value || "").trim()
+    })
+  },
+
+  onFieldFocus(e) {
+    const field = e && e.currentTarget && e.currentTarget.dataset
+      ? String(e.currentTarget.dataset.field || "")
+      : ""
+    this.setData({
+      activeField: field
+    })
+  },
+
+  onFieldBlur() {
+    this.setData({
+      activeField: ""
     })
   },
 
@@ -124,6 +200,82 @@ Page({
       wx.switchTab({
         url: "/pages/base/base"
       })
+    }
+  },
+
+  getIdentity() {
+    const accountIdentity = this.getAccountIdentity()
+    const fcId = accountIdentity.canUseFcIdentity ? accountIdentity.fcId : ""
+    const guestId = accountIdentity.canUseGuestIdentity ? accountIdentity.guestId : ""
+    const localOpenid =
+      String(wx.getStorageSync("openid") || "").trim() ||
+      String(wx.getStorageSync("fc_openid") || "").trim()
+
+    let appOpenid = ""
+    try {
+      const app = typeof getApp === "function" ? getApp() : null
+      appOpenid =
+        app &&
+        app.globalData &&
+        app.globalData.openid
+          ? String(app.globalData.openid || "").trim()
+          : ""
+    } catch (error) {
+      appOpenid = ""
+    }
+
+    return {
+      fcId,
+      guestId,
+      openid: localOpenid || appOpenid
+    }
+  },
+
+  buildAccountVerifyQuery(identity = this.getAccountIdentity()) {
+    if (identity.canUseFcIdentity) {
+      return {
+        fc_id: identity.fcId,
+        is_active: true
+      }
+    }
+
+    if (identity.canUseGuestIdentity) {
+      return {
+        guest_id: identity.guestId,
+        is_active: true
+      }
+    }
+
+    return null
+  },
+
+  buildAccountVerifyData(identity = this.getAccountIdentity()) {
+    const nickname = String(
+      wx.getStorageSync("fc_nickname") ||
+        wx.getStorageSync("guest_nickname") ||
+        ""
+    ).trim()
+    const baseData = { nickname }
+
+    if (identity.canUseFcIdentity) {
+      baseData.fc_id = identity.fcId
+    } else if (identity.canUseGuestIdentity) {
+      baseData.guest_id = identity.guestId
+    }
+
+    return baseData
+  },
+
+  async completeUniqueIdentityTask() {
+    try {
+      await newbieModule.completeTask({
+        db,
+        ...this.getIdentity(),
+        taskKey: "unique_identity"
+      })
+      wx.setStorageSync(NEWBIE_TASK_STATE_DIRTY_KEY, true)
+    } catch (error) {
+      console.error("completeUniqueIdentityTask failed:", error)
     }
   },
 
@@ -195,10 +347,10 @@ Page({
 
   async submitVerification() {
     if (this.data.submitting) return
+    if (!this.ensureAccountIdentity("请先登录账号")) return
     if (!this.validateForm()) return
 
-    const fcId = wx.getStorageSync("fc_id") || ""
-    const nickname = wx.getStorageSync("fc_nickname") || ""
+    const identity = this.getAccountIdentity()
     const founderNode = this.isFounderNode()
     const cachedLockedId = (this.data.lockedIdNumber || "").trim().toUpperCase()
 
@@ -219,8 +371,6 @@ Page({
     })
 
     try {
-      const now = new Date().toISOString()
-
       if (founderNode && cachedLockedId && inputIdNumber !== cachedLockedId) {
         wx.showToast({
           title: "创始节点身份证号已锁定",
@@ -228,46 +378,43 @@ Page({
         })
       }
 
-      if (currentVerifyId) {
-        await db.collection("fc_realname_verifications").doc(currentVerifyId).update({
-          data: {
-            nickname,
-            realname,
-            id_number_raw: safeIdNumber,
-            verify_status: "approved",
-            verify_mode: "auto_pass_v1",
-            is_active: true,
-            updated_at: now
-          }
-        })
-      } else {
-        const addRes = await db.collection("fc_realname_verifications").add({
-          data: {
-            fc_id: fcId,
-            nickname,
-            realname,
-            id_number_raw: safeIdNumber,
-            verify_status: "approved",
-            verify_mode: "auto_pass_v1",
-            is_active: true,
-            created_at: now,
-            updated_at: now
-          }
-        })
+      const nickname = String(
+        wx.getStorageSync("fc_nickname") ||
+          wx.getStorageSync("guest_nickname") ||
+          ""
+      ).trim()
 
-        this.setData({
-          currentVerifyId: addRes._id || ""
+      const result = await this.callRealnameService({
+        action: "submit",
+        fcId: identity.fcId,
+        guestId: identity.guestId,
+        nickname,
+        realname,
+        idNumber: safeIdNumber,
+        currentVerifyId
+      })
+
+      if (!result || !result.ok) {
+        wx.hideLoading()
+        wx.showToast({
+          title: (result && result.message) || "提交失败，请稍后再试",
+          icon: "none"
         })
+        return
       }
 
+      const record = result.record || {}
+
       await userStateService.refreshUserState()
+      await this.completeUniqueIdentityTask()
 
       this.setData({
+        currentVerifyId: record._id || currentVerifyId || "",
         idNumber: safeIdNumber,
         idNumberConfirm: safeIdNumber,
         lockedIdNumber: safeIdNumber,
         verifyStatus: "",
-        idMasked: this.maskIdNumber(safeIdNumber)
+        idMasked: record.id_number_masked || this.maskIdNumber(safeIdNumber)
       })
 
       wx.hideLoading()

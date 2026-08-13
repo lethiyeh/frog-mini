@@ -9,32 +9,6 @@ const ACTIVITY_TYPE_KEYWORDS = [
   "onsite"
 ]
 
-const PUBLIC_SEARCH_ELIGIBLE_FIELDS = [
-  "searchEligible",
-  "publicSearchEligible",
-  "crossedLine",
-  "isCrossedLine",
-  "hasCrossedLine",
-  "search_status",
-  "searchStatus",
-  "public_search_status",
-  "publicSearchStatus",
-  "trustPassed",
-  "trust_passed",
-  "recommendQualified",
-  "recommend_qualified"
-]
-
-const PUBLIC_SEARCH_ELIGIBLE_VALUES = [
-  "true",
-  "1",
-  "yes",
-  "passed",
-  "eligible",
-  "qualified",
-  "public"
-]
-
 function normalizeText(value) {
   return String(value || "").trim()
 }
@@ -75,22 +49,6 @@ function isOnlineMemberStoreGoods(item = {}) {
   return true
 }
 
-function isPublicSearchEligible(goods = {}) {
-  for (const field of PUBLIC_SEARCH_ELIGIBLE_FIELDS) {
-    if (!Object.prototype.hasOwnProperty.call(goods, field)) continue
-
-    const value = goods[field]
-    if (value === true || value === 1) return true
-    if (value === false || value === 0 || value === null || value === undefined) return false
-
-    return PUBLIC_SEARCH_ELIGIBLE_VALUES.includes(normalizeLower(value))
-  }
-
-  // 当前未发现统一冲线字段时，精准搜索默认保护：
-  // 没有明确公域搜索资格字段的商品不进入搜索。
-  return false
-}
-
 function buildSearchText(item = {}) {
   return [
     item.title,
@@ -117,18 +75,78 @@ function buildSearchText(item = {}) {
   ].map(normalizeArrayText).filter(Boolean).join(" ").toLowerCase()
 }
 
+function includesKeyword(value, keyword) {
+  return normalizeLower(normalizeArrayText(value)).includes(keyword)
+}
+
+function getSearchRelevance(item = {}, keyword = "") {
+  const title = normalizeLower(item.title || item.name || item.goods_name)
+  if (title === keyword) return 600
+  if (title.includes(keyword)) return 500
+
+  if (includesKeyword(item.tags || item.tagList, keyword)) return 400
+  if (includesKeyword(
+    item.category || item.categoryName || item.category_name || item.categoryLabel,
+    keyword
+  )) return 400
+
+  if (includesKeyword(
+    item.shop_name || item.shopName || item.storeName || item.store_name ||
+      item.merchant_name || item.merchantName || item.brandName || item.brand_name,
+    keyword
+  )) return 300
+
+  if (includesKeyword(
+    item.traceIntro || item.trace_intro || item.intro || item.desc ||
+      item.description || item.subtitle,
+    keyword
+  )) return 200
+
+  return 100
+}
+
+function getTotalRecommend(item = {}) {
+  const value = Number(item.totalRecommend ?? item.total_recommend ?? 0)
+  return Number.isFinite(value) ? value : 0
+}
+
+function getOnshelfTime(item = {}) {
+  const value = item.onshelfTime ?? item.onshelf_time ?? item.created_at ?? item.createdAt ?? 0
+  if (typeof value === "number") return Number.isFinite(value) ? value : 0
+  const timestamp = new Date(value).getTime()
+  return Number.isFinite(timestamp) ? timestamp : 0
+}
+
 function searchTreasureGoods(goodsList = [], keyword = "") {
   const safeKeyword = normalizeLower(keyword)
   if (!safeKeyword) return []
 
   return (Array.isArray(goodsList) ? goodsList : [])
     .filter(isOnlineMemberStoreGoods)
-    .filter(isPublicSearchEligible)
     .filter(item => buildSearchText(item).includes(safeKeyword))
+    .map((item, sourceIndex) => ({
+      item,
+      sourceIndex,
+      relevance: getSearchRelevance(item, safeKeyword),
+      totalRecommend: getTotalRecommend(item),
+      onshelfTime: getOnshelfTime(item)
+    }))
+    .sort((a, b) => {
+      const relevanceDiff = b.relevance - a.relevance
+      if (relevanceDiff !== 0) return relevanceDiff
+
+      const recommendDiff = b.totalRecommend - a.totalRecommend
+      if (recommendDiff !== 0) return recommendDiff
+
+      const timeDiff = b.onshelfTime - a.onshelfTime
+      if (timeDiff !== 0) return timeDiff
+
+      return a.sourceIndex - b.sourceIndex
+    })
+    .map(entry => entry.item)
 }
 
 module.exports = {
   isOnlineMemberStoreGoods,
-  isPublicSearchEligible,
   searchTreasureGoods
 }

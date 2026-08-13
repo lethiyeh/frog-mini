@@ -1,12 +1,4 @@
 <view class="page">
-  <view class="page-header">
-    <fc-header
-      title="TOP100"
-      mode="hub"
-      showBack="{{false}}"
-      background="#f3f5f2"
-    />
-  </view>
 
   <scroll-view
     scroll-y
@@ -18,7 +10,10 @@
         <view class="feed-card" bindtap="handleCardTap" data-item="{{item}}">
           <view class="feed-head">
             <view class="feed-shop">
-              <view class="feed-logo">{{item.logoText}}</view>
+              <view class="feed-logo">
+                <image wx:if="{{item.logoUrl}}" class="feed-logo-image" src="{{item.logoUrl}}" mode="aspectFill" />
+                <text wx:else>{{item.logoText}}</text>
+              </view>
 
               <view class="feed-shop-meta">
                 <view class="feed-shop-row">
@@ -33,51 +28,52 @@
           </view>
 
           <view class="feed-cover feed-cover--{{item.tone}}" bindtap="handleCoverTap" data-item="{{item}}">
-            <view class="feed-cover-grid"></view>
-            <view class="feed-cover-glow"></view>
+            <image wx:if="{{item.coverUrl}}" class="feed-cover-image" src="{{item.coverUrl}}" mode="aspectFill" />
+            <view wx:if="{{!item.coverUrl}}" class="feed-cover-grid"></view>
+            <view wx:if="{{!item.coverUrl}}" class="feed-cover-glow"></view>
 
-            <view class="feed-cover-label">{{item.coverLabel}}</view>
-            <text class="feed-cover-number">{{item.rank}}</text>
+            <view wx:if="{{!item.coverUrl}}" class="feed-cover-label">{{item.coverLabel}}</view>
+            <text wx:if="{{!item.coverUrl}}" class="feed-cover-number">{{item.rank}}</text>
 
-            <view class="feed-cover-content">
+            <view wx:if="{{!item.coverUrl}}" class="feed-cover-content">
               <view class="feed-cover-title">{{item.coverTitle}}</view>
               <view class="feed-cover-sub">{{item.coverSub}}</view>
             </view>
           </view>
 
           <view class="feed-info">
-            <view class="feed-main-row">
-              <view class="feed-main-left">
-                <view class="feed-title">{{item.title}}</view>
-                <view class="feed-desc">{{item.desc}}</view>
-              </view>
-              <view class="feed-price">{{item.price}}</view>
-            </view>
-
             <view class="feed-stats">
               <view class="feed-stat">
                 <text class="feed-stat-value">{{item.recommendCount}}</text>
-                <text class="feed-stat-label">推荐</text>
+                <text class="feed-stat-label">总推荐</text>
               </view>
               <view class="feed-stat">
-                <text class="feed-stat-value">{{item.reviewCount}}</text>
-                <text class="feed-stat-label">评价</text>
+                <text class="feed-stat-value">{{item.yesterdayCount}}</text>
+                <text class="feed-stat-label">昨日新增</text>
               </view>
               <view class="feed-stat">
-                <text class="feed-stat-value">{{item.todayCount}}</text>
-                <text class="feed-stat-label">今日</text>
+                <text class="feed-stat-value">{{item.referrerCount}}</text>
+                <text class="feed-stat-label">推荐官</text>
+              </view>
+              <view class="feed-stat">
+                <text class="feed-stat-value">{{item.soldCount}}</text>
+                <text class="feed-stat-label">已售</text>
               </view>
             </view>
-
-            <view class="feed-enter">{{item.enterText}}</view>
           </view>
         </view>
       </block>
 
-      <view class="feed-end-card">
+      <view wx:if="{{feedList.length}}" class="feed-end-card">
         <view class="feed-end-title">已经到底了</view>
-        <view class="feed-end-desc">真实商品冲线后，会自动补进这些位置。</view>
+        <view class="feed-end-desc">榜单根据昨天真实买家的推荐结果生成，每天更新一次。</view>
         <view class="feed-end-btn" bindtap="goTreasureHome">去别的地方看看</view>
+      </view>
+
+      <view wx:else class="feed-end-card">
+        <view class="feed-end-title">昨天还没有宝藏获得推荐</view>
+        <view class="feed-end-desc">真实买家留下推荐后，次日会进入推荐榜。</view>
+        <view class="feed-end-btn" bindtap="goTreasureHome">去发现宝藏</view>
       </view>
 
       <view class="bottom-space"></view>

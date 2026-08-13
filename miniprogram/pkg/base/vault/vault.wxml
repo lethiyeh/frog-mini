@@ -1,25 +1,56 @@
 <view class="vault-page">
   <view class="vault-grid"></view>
 
-  <fc-header
-    title="金库"
-    mode="detail"
-    showBack="{{true}}"
-    background="#EEF3EA"
-  />
+
 
   <scroll-view scroll-y class="vault-scroll">
     <view class="vault-body">
+      <block wx:if="{{!isRealnameVerified}}">
+        <view class="content-card">
+          <view class="empty-box empty-box--soft">
+            <view class="empty-box__title">当前为基础身份</view>
+            <view class="empty-box__desc">完成实名后，可查看正式收益、推荐值和提现资格。手机号绑定只是账号安全能力，不等于实名。</view>
+            <view class="empty-box__btn" bindtap="goRealnameVerify">去完成实名</view>
+          </view>
+        </view>
+
+        <view class="bottom-space"></view>
+      </block>
+
+      <block wx:else>
       <view class="asset-stack">
+        <view class="asset-panel asset-panel--trust">
+          <view class="asset-panel__top">
+            <view class="asset-panel__tag">TRUST</view>
+            <view class="asset-panel__type">行为信用筹码</view>
+          </view>
+
+          <view class="asset-panel__title">信任筹码</view>
+          <view class="asset-panel__amount">{{trustChipBalanceText}}</view>
+          <view class="asset-panel__desc">完成身份、真实行为和平台任务获得。以后如果出现刷单、异常操作等不规则行为，会优先从这里扣减。</view>
+
+          <view class="asset-stats">
+            <view class="asset-stat">
+              <view class="asset-stat__label">当前筹码</view>
+              <view class="asset-stat__value">{{trustChipBalanceText}}分</view>
+            </view>
+
+            <view class="asset-stat">
+              <view class="asset-stat__label">当前状态</view>
+              <view class="asset-stat__value">正常</view>
+            </view>
+          </view>
+        </view>
+
         <view class="asset-panel asset-panel--cash">
           <view class="asset-panel__top">
             <view class="asset-panel__tag">CASH</view>
             <view class="asset-panel__type">可提现</view>
           </view>
 
-          <view class="asset-panel__title">真实收益</view>
+          <view class="asset-panel__title">现金收益</view>
           <view class="asset-panel__amount">¥{{totalIncome}}</view>
-          <view class="asset-panel__desc">主要放猎人奖金这类真实货币结果，也会继续承接已记录的真实收益。</view>
+          <view class="asset-panel__desc">主要放猎人奖金这类现金结果，也会继续承接已记录的现金收益。</view>
 
           <view class="asset-stats">
             <view class="asset-stat">
@@ -33,7 +64,7 @@
             </view>
           </view>
 
-          <view class="asset-panel__cta asset-panel__cta--cash" bindtap="viewAllRecords">查看真实收益</view>
+          <view class="asset-panel__cta asset-panel__cta--cash" bindtap="viewAllRecords">查看现金收益</view>
         </view>
 
         <view class="asset-panel asset-panel--coin">
@@ -98,7 +129,7 @@
 
       <view class="content-card">
         <view class="content-card__head">
-          <view class="content-card__title">真实收益来源</view>
+          <view class="content-card__title">现金收益来源</view>
         </view>
 
         <view class="source-list">
@@ -114,7 +145,7 @@
 
       <view class="content-card">
         <view class="content-card__head">
-          <view class="content-card__title">真实收益动态</view>
+          <view class="content-card__title">现金收益动态</view>
           <view class="content-card__action" bindtap="viewAllRecords">查看全部</view>
         </view>
 
@@ -139,7 +170,7 @@
         </block>
 
         <view wx:else class="empty-box empty-box--soft">
-          <view class="empty-box__title">真实收益一旦开始产生，会先出现在这里</view>
+          <view class="empty-box__title">现金收益一旦开始产生，会先出现在这里</view>
           <view class="empty-box__desc">你可以在这里看到最近的收益变化。</view>
         </view>
       </view>
@@ -189,6 +220,7 @@
       </view>
 
       <view class="bottom-space"></view>
+      </block>
     </view>
   </scroll-view>
 </view>

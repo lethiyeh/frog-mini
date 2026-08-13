@@ -1,0 +1,146 @@
+<view class="member-page">
+
+  <view
+    wx:if="{{activeManageTab === 'customers'}}"
+    class="summary-panel {{activeCustomerEntry === 'analytics' ? 'summary-panel--selected' : ''}}"
+    data-key="analytics"
+    bindtap="handleAllCustomersTap"
+    hover-class="summary-panel--pressed"
+    hover-start-time="0"
+    hover-stay-time="100"
+  >
+    <view class="summary-metric summary-metric--single">
+      <view class="summary-metric__label">客户数据分析</view>
+    </view>
+    <view class="summary-panel__arrow"></view>
+  </view>
+
+  <view wx:if="{{activeManageTab === 'customers'}}" class="section section--customer-menu">
+    <view class="menu-card">
+      <view class="menu-row menu-row--clickable {{activeCustomerEntry === 'all' ? 'menu-row--selected' : ''}}" data-key="all" bindtap="handleAllCustomersTap" hover-class="menu-row--pressed">
+        <view class="menu-row__main">
+          <view class="menu-row__title">全部客户</view>
+          <view class="menu-row__desc">查看购买和活动产生的客户</view>
+        </view>
+        <view class="menu-row__meta">{{customerSummary.total}} 人</view>
+        <view class="menu-row__arrow"></view>
+      </view>
+      <view class="menu-row menu-row--clickable {{activeCustomerEntry === 'members' ? 'menu-row--selected' : ''}}" data-key="members" bindtap="handleRulesTap" hover-class="menu-row--pressed">
+        <view class="menu-row__main">
+          <view class="menu-row__title">会员管理</view>
+          <view class="menu-row__desc">设置会员等级、升级条件和等级说明</view>
+        </view>
+        <view class="menu-row__arrow"></view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{activeManageTab === 'referrers'}}" class="section section--first section--referrer-menu">
+    <view class="menu-card">
+      <view class="menu-row menu-row--clickable" bindtap="handleReferrerApplicationsTap" hover-class="menu-row--pressed">
+        <view class="menu-row__main">
+          <view class="menu-row__title-line">
+            <view class="menu-row__title">推荐官申请</view>
+            <view wx:if="{{hasPendingReferrerApplications}}" class="menu-row__notice-dot"></view>
+          </view>
+          <view class="menu-row__desc">审核 OPC 对具体商品的推荐申请</view>
+        </view>
+        <view class="menu-row__arrow"></view>
+      </view>
+      <view class="menu-row menu-row--clickable" bindtap="handleReferrerGoodsTap" hover-class="menu-row--pressed">
+        <view class="menu-row__main">
+          <view class="menu-row__title">按商品管理</view>
+          <view class="menu-row__desc">查看每件商品有哪些推荐官</view>
+        </view>
+        <view class="menu-row__arrow"></view>
+      </view>
+      <view class="menu-row menu-row--clickable" bindtap="handleReferrerPeopleTap" hover-class="menu-row--pressed">
+        <view class="menu-row__main">
+          <view class="menu-row__title">按推荐官管理</view>
+          <view class="menu-row__desc">查看每位推荐官认可哪些商品</view>
+        </view>
+        <view class="menu-row__arrow"></view>
+      </view>
+      <view class="menu-row menu-row--clickable" bindtap="handleTodoTap" hover-class="menu-row--pressed">
+        <view class="menu-row__main">
+          <view class="menu-row__title">推荐官协作群</view>
+          <view class="menu-row__desc">培训、商品素材和企业答疑</view>
+        </view>
+        <view class="menu-row__status">筹备中</view>
+        <view class="menu-row__arrow"></view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{activeManageTab === 'partners'}}" class="section section--first section--referrer-menu">
+    <view class="menu-card">
+      <view class="menu-row menu-row--clickable" bindtap="handlePartnerApplicationsTap" hover-class="menu-row--pressed">
+        <view class="menu-row__main">
+          <view class="menu-row__title-line">
+            <view class="menu-row__title">销售合作申请</view>
+            <view wx:if="{{hasPendingPartnerApplications}}" class="menu-row__notice-dot"></view>
+          </view>
+          <view class="menu-row__desc">审批其他企业对具体商品的销售申请</view>
+        </view>
+        <view class="menu-row__arrow"></view>
+      </view>
+      <view class="menu-row menu-row--clickable" bindtap="handlePartnerCompaniesTap" hover-class="menu-row--pressed">
+        <view class="menu-row__main">
+          <view class="menu-row__title">销售合作管理</view>
+          <view class="menu-row__desc">查看合作伙伴及其获准销售的商品</view>
+        </view>
+        <view class="menu-row__arrow"></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="manage-tabbar">
+    <view
+      class="manage-tabbar__item {{activeManageTab === 'customers' ? 'manage-tabbar__item--active' : ''}}"
+      data-key="customers"
+      bindtap="handleManageTabTap"
+      hover-class="manage-tabbar__item--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      <image
+        class="manage-tabbar__icon-image"
+        src="{{activeManageTab === 'customers' ? '/pkgBase/assets/icons/customer-tab-active.svg' : '/pkgBase/assets/icons/customer-tab-idle.svg'}}"
+        mode="aspectFit"
+      />
+      <view class="manage-tabbar__label">客户</view>
+    </view>
+    <view
+      class="manage-tabbar__item {{activeManageTab === 'referrers' ? 'manage-tabbar__item--active' : ''}}"
+      data-key="referrers"
+      bindtap="handleManageTabTap"
+      hover-class="manage-tabbar__item--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      <image
+        class="manage-tabbar__icon-image"
+        src="{{activeManageTab === 'referrers' ? '/pkgBase/assets/icons/referrer-tab-active.svg' : '/pkgBase/assets/icons/referrer-tab-idle.svg'}}"
+        mode="aspectFit"
+      />
+      <view wx:if="{{hasPendingReferrerApplications}}" class="manage-tabbar__notice-dot"></view>
+      <view class="manage-tabbar__label">推荐官</view>
+    </view>
+    <view
+      class="manage-tabbar__item {{activeManageTab === 'partners' ? 'manage-tabbar__item--active' : ''}}"
+      data-key="partners"
+      bindtap="handleManageTabTap"
+      hover-class="manage-tabbar__item--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      <image
+        class="manage-tabbar__icon-image"
+        src="{{activeManageTab === 'partners' ? '/pkgBase/assets/icons/partner-company-tab-active.svg' : '/pkgBase/assets/icons/partner-company-tab-idle.svg'}}"
+        mode="aspectFit"
+      />
+      <view wx:if="{{hasPendingPartnerApplications}}" class="manage-tabbar__notice-dot"></view>
+      <view class="manage-tabbar__label">合作伙伴</view>
+    </view>
+  </view>
+</view>

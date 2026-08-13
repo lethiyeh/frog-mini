@@ -1,17 +1,4 @@
 <view class="mine-page">
-  <view class="mine-grid"></view>
-  <view class="mine-glow mine-glow--yellow"></view>
-  <view class="mine-glow mine-glow--green"></view>
-  <view class="mine-glow mine-glow--blue"></view>
-
-  <view class="page-header">
-    <fc-header
-      title="Base"
-      mode="hub"
-      showBack="{{false}}"
-      background="#F6EEDD"
-    />
-  </view>
 
   <scroll-view
     scroll-y
@@ -19,73 +6,11 @@
     scroll-with-animation
   >
     <view class="mine-body">
-      <view class="base-topbar">
-        <view
-          class="base-topbar__avatar"
-          bindtap="handleAvatarTap"
-          hover-class="base-topbar__avatar--hover"
-          hover-start-time="0"
-          hover-stay-time="100"
-        >
-          <block wx:if="{{avatarKey === 'default' || !avatarImageSrc}}">
-            <view
-              class="base-topbar__avatar-default"
-              style="background: {{avatarBgColor}};"
-            >
-              <view class="base-topbar__avatar-letter">{{firstLetter || "大"}}</view>
-            </view>
-          </block>
-
-          <block wx:else>
-            <image
-              class="base-topbar__avatar-image"
-              src="{{avatarImageSrc}}"
-              mode="aspectFill"
-            />
-          </block>
-        </view>
-
-        <view class="base-topbar__center">
-          <view class="base-topbar__mark">BASE CONSOLE</view>
-          <view class="base-topbar__hint">选一张入口卡，继续往里走</view>
-        </view>
-
-        <view class="base-topbar__right">
-          <view
-            class="base-topbar__icon-btn"
-            bindtap="handleSettingsTap"
-            hover-class="base-topbar__icon-btn--hover"
-            hover-start-time="0"
-            hover-stay-time="100"
-          >
-            <image
-              class="base-topbar__icon-image"
-              src="/images/base/base-key.png"
-              mode="aspectFit"
-            />
-          </view>
-        </view>
-      </view>
-
       <view class="base-console">
-        <view class="base-console__shell">
-          <view class="base-console__frame"></view>
-          <view class="base-console__frame-inner"></view>
-          <view class="base-console__halo base-console__halo--left"></view>
-          <view class="base-console__halo base-console__halo--right"></view>
-          <view class="base-console__halo base-console__halo--bottom"></view>
-
+        <view class="base-console__page">
           <view class="base-stage">
-            <swiper
-              class="base-color-wall"
-              current="{{currentActionIndex}}"
-              previous-margin="42rpx"
-              next-margin="42rpx"
-              duration="260"
-              circular="{{true}}"
-              bindchange="handleActionSwiperChange"
-            >
-              <swiper-item
+            <view class="base-color-wall">
+              <view
                 wx:for="{{actionCards}}"
                 wx:key="key"
                 class="base-color-wall__item"
@@ -102,31 +27,31 @@
                   hover-start-time="0"
                   hover-stay-time="100"
                 >
-                  <view class="base-swatch-card__inner"></view>
-
                   <view
                     wx:if="{{item.type === 'function'}}"
                     class="base-swatch-card__content"
-                  >
+                    >
                     <view class="base-swatch-card__title">{{item.featureTitle}}</view>
                     <view class="base-swatch-card__desc">{{item.detail}}</view>
-                    <view class="base-swatch-card__button">{{item.buttonText}}</view>
+                    <view
+                      wx:if="{{item.extraDetail}}"
+                      class="base-swatch-card__extra"
+                    >{{item.extraDetail}}</view>
+                    <view
+                      class="base-swatch-card__button"
+                      style="color: {{item.color}};"
+                    >{{item.buttonText}}</view>
                   </view>
                 </view>
-              </swiper-item>
-            </swiper>
+              </view>
+            </view>
+          </view>
 
+          <view class="base-console__stamp">
+            <view class="base-console__stamp-main">FC</view>
+            <view class="base-console__stamp-side">BASE</view>
           </view>
         </view>
-      </view>
-
-      <view class="base-swatch-progress">
-        <view
-          wx:for="{{actionCards}}"
-          wx:key="key"
-          class="base-swatch-progress__block {{currentActionIndex === index ? 'base-swatch-progress__block--active' : ''}}"
-          style="background: {{item.color}};"
-        ></view>
       </view>
 
       <view class="bottom-space"></view>

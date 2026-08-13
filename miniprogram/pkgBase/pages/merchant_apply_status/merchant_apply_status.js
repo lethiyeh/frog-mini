@@ -1,25 +1,22 @@
-const merchantCloudService = require("../../services/merchant-cloud-service")
+﻿const merchantCloudService = require("../../services/merchant-cloud-service")
 
 const STATUS_TEXT = {
-  pending: {
-    title: "申请审核中",
-    desc: "你的入驻申请已提交，审核结果会以云端记录为准。"
+  empty: {
+    title: "暂未找到经营主体身份",
+    desc: "请先返回经营主体入驻入口，提交主体资料。"
   },
-  approved: {
-    title: "申请已通过",
-    desc: "申请已通过，可以进入新商家后台首页。"
-  },
-  rejected: {
-    title: "申请已驳回",
-    desc: "申请已驳回，可以返回申请入口重新整理资料。"
+  active: {
+    title: "经营主体身份已创建",
+    desc: "ENT-ID 已生成，当前微信身份已记录为企业操作人。"
   }
 }
 
 Page({
   data: {
-    status: "pending",
-    statusTitle: STATUS_TEXT.pending.title,
-    statusDesc: STATUS_TEXT.pending.desc
+    status: "empty",
+    statusTitle: STATUS_TEXT.empty.title,
+    statusDesc: STATUS_TEXT.empty.desc,
+    entId: ""
   },
 
   onLoad() {
@@ -31,18 +28,19 @@ Page({
   },
 
   async refreshStatus() {
-    const application = await merchantCloudService.getLatestMerchantApplication()
-    this.syncStatus(application && application.status)
+    const entity = await merchantCloudService.getLatestMerchantEntity()
+    this.syncStatus(entity)
   },
 
-  syncStatus(status) {
-    const safeStatus = STATUS_TEXT[status] ? status : "pending"
+  syncStatus(entity) {
+    const safeStatus = entity && STATUS_TEXT[entity.status] ? entity.status : "empty"
     const current = STATUS_TEXT[safeStatus]
 
     this.setData({
       status: safeStatus,
       statusTitle: current.title,
-      statusDesc: current.desc
+      statusDesc: current.desc,
+      entId: entity && entity.entId ? entity.entId : ""
     })
   },
 
@@ -52,17 +50,17 @@ Page({
     })
   },
 
-  handleGoHome() {
-    if (this.data.status === "approved") {
-      wx.navigateTo({
-        url: "/pkgBase/pages/merchant_home/merchant_home"
+  handleGoQualification() {
+    if (!this.data.entId) {
+      wx.showToast({
+        title: "请先创建经营主体身份",
+        icon: "none"
       })
       return
     }
 
-    wx.showToast({
-      title: "当前状态还不能进入后台",
-      icon: "none"
+    wx.navigateTo({
+      url: "/pkgBase/pages/merchant_apply_form/merchant_apply_form"
     })
   },
 

@@ -1,15 +1,14 @@
 page {
   height: 100vh;
   overflow: hidden;
-  background: #202832;
+  background: #ffffff;
 }
 
 .join-page {
   min-height: 100vh;
   height: 100vh;
   box-sizing: border-box;
-  background:
-    linear-gradient(180deg, rgba(32, 40, 50, 0.98) 0%, rgba(25, 33, 41, 0.98) 100%);
+  background: #ffffff;
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -48,9 +47,7 @@ page {
 
 .join-close--pressed {
   transform: translateY(9rpx) scale(0.982);
-  box-shadow:
-    2rpx 2rpx 0 #2E2E34,
-    inset 0 5rpx 0 rgba(31, 36, 48, 0.10);
+  box-shadow: 1rpx 1rpx 0 #2E2E34, inset 0 8rpx 0 rgba(31, 36, 48, 0.14);
   opacity: 0.96;
 }
 
@@ -184,11 +181,8 @@ page {
 .submit-button {
   width: 100%;
   min-width: 100%;
-  min-height: 96rpx;
   margin: 0;
   padding: 0;
-  border: 3rpx solid #2E2E34;
-  border-radius: 14rpx;
   background: #1FAD83;
   color: #2E2E34;
   display: flex;
@@ -197,18 +191,18 @@ page {
   font-size: 32rpx;
   font-weight: 800;
   line-height: 1;
+  min-height: 96rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
   box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .submit-button::after {
-  border: 0;
 }
 
 .submit-button--pressed {
   transform: translateY(9rpx) scale(0.982);
-  box-shadow:
-    2rpx 2rpx 0 #2E2E34,
-    inset 0 5rpx 0 rgba(31, 36, 48, 0.10);
+  box-shadow: 1rpx 1rpx 0 #2E2E34, inset 0 8rpx 0 rgba(31, 36, 48, 0.14);
   opacity: 0.96;
 }
 

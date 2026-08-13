@@ -1,8 +1,6 @@
 const merchantCloudService = require("./merchant-cloud-service")
 
 const ORDERS_COLLECTION = "orders"
-const CURRENT_MERCHANT_KEY = "pkgbase_current_merchant_id"
-const LEGACY_CURRENT_STORE_KEY = "fc_current_store_id"
 
 const db = wx.cloud.database()
 
@@ -47,8 +45,7 @@ function formatDate(value) {
 function getLockedStoreId(inputStoreId) {
   return (
     normalizeText(inputStoreId) ||
-    normalizeText(wx.getStorageSync(CURRENT_MERCHANT_KEY)) ||
-    normalizeText(wx.getStorageSync(LEGACY_CURRENT_STORE_KEY))
+    normalizeText(merchantCloudService.getLocalMerchantId && merchantCloudService.getLocalMerchantId())
   )
 }
 

@@ -1,84 +1,50 @@
-<view class="merchant-page">
-  <view class="merchant-header">
-    <view class="merchant-title">老客户资料</view>
-    <view class="merchant-stage">当前店铺：{{storeName}}</view>
-    <view class="merchant-desc">查看当前这家会员店的客户沉淀，按本店订单自动汇总。</view>
+<view class="customer-list-page">
+  <view class="customer-summary">
+    <view class="customer-summary__total">
+      <view class="customer-summary__label">客户总数</view>
+      <view class="customer-summary__value">{{customerTotal}}</view>
+    </view>
+    <view class="customer-summary__recent">
+      <view>7日新增 <text>{{sevenDayNew}}</text> 人</view>
+      <view>30日新增 <text>{{thirtyDayNew}}</text> 人</view>
+    </view>
   </view>
 
-  <view wx:if="{{!hasStoreContext}}" class="empty-state">
-    <view class="empty-state__title">请先选择一家会员店</view>
-    <view class="empty-state__desc">老客户资料必须按当前锁定的 store_id 查看，不能在没有店铺上下文时硬算。</view>
-    <button class="merchant-button" bindtap="handleGoStoreList">去店铺列表</button>
+  <view class="customer-filters">
+    <view class="customer-filter {{activeFilter === 'all' ? 'customer-filter--active' : ''}}" data-key="all" bindtap="handleFilterTap">全部 {{customerTotal}}</view>
+    <view class="customer-filter {{activeFilter === 'goods' ? 'customer-filter--active' : ''}}" data-key="goods" bindtap="handleFilterTap">商品客户 {{goodsCustomerTotal}}</view>
+    <view class="customer-filter {{activeFilter === 'activities' ? 'customer-filter--active' : ''}}" data-key="activities" bindtap="handleFilterTap">活动客户 {{activityCustomerTotal}}</view>
   </view>
 
-  <block wx:else>
-    <view class="stats-row">
-      <view
-        class="stat-card"
-        wx:for="{{statCards}}"
-        wx:key="key"
-      >
-        <view class="stat-value">{{item.value}}</view>
-        <view class="stat-label">{{item.label}}</view>
+  <view wx:if="{{loading}}" class="customer-empty">
+    <view class="customer-empty__title">正在读取客户</view>
+  </view>
+
+  <view wx:elif="{{visibleCustomers.length === 0}}" class="customer-empty">
+    <view class="customer-empty__title">当前分类暂无客户</view>
+    <view class="customer-empty__desc">用户完成对应的有效购买或活动后，会出现在这里。</view>
+  </view>
+
+  <view wx:else class="customer-list">
+    <view
+      wx:for="{{visibleCustomers}}"
+      wx:key="id"
+      class="customer-row"
+      data-id="{{item.id}}"
+      bindtap="handleCustomerTap"
+      hover-class="customer-row--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      <view class="customer-avatar" style="background: {{item.avatarColor}};">
+        <image wx:if="{{item.avatarUrl}}" class="customer-avatar__image" src="{{item.avatarUrl}}" mode="aspectFill" />
+        <text wx:else>{{item.avatarText}}</text>
       </view>
-    </view>
-
-    <view wx:if="{{!hasCustomerData && !loading}}" class="empty-state">
-      <view class="empty-state__title">当前店铺暂无客户数据</view>
-      <view class="empty-state__desc">有订单后，这里会自动沉淀客户资料、购买次数和累计消费。</view>
-    </view>
-
-    <block wx:if="{{hasCustomerData}}">
-      <view
-        class="customer-card"
-        wx:for="{{customers}}"
-        wx:key="userKey"
-        data-fc-id="{{item.userFcId}}"
-        bindtap="openCustomerProfile"
-        hover-class="customer-card--pressed"
-        hover-start-time="0"
-        hover-stay-time="100"
-      >
-        <view class="customer-card__top">
-          <view class="customer-avatar">
-            <image
-              wx:if="{{item.avatarUrl}}"
-              class="customer-avatar__image"
-              src="{{item.avatarUrl}}"
-              mode="aspectFill"
-            />
-            <view wx:else class="customer-avatar__text">{{item.avatarText}}</view>
-          </view>
-
-          <view class="customer-main">
-            <view class="customer-name-row">
-              <view class="customer-name">{{item.displayName}}</view>
-              <view wx:if="{{item.isOldCustomer}}" class="customer-badge">老客户</view>
-            </view>
-            <view wx:if="{{item.userFcId}}" class="customer-fcid">FC-ID：{{item.userFcId}}</view>
-          </view>
-        </view>
-
-        <view class="customer-metrics">
-          <view class="customer-metric">
-            <view class="customer-metric__value">{{item.orderCount}}</view>
-            <view class="customer-metric__label">购买次数</view>
-          </view>
-          <view class="customer-metric">
-            <view class="customer-metric__value">{{item.totalSpentText}}</view>
-            <view class="customer-metric__label">累计消费</view>
-          </view>
-        </view>
-
-        <view class="customer-latest">最近下单：{{item.latestOrderTimeText}}</view>
+      <view class="customer-row__main">
+        <view class="customer-row__name">{{item.nickname}}</view>
+        <view class="customer-row__date">{{item.customerDateText}}</view>
       </view>
-    </block>
-
-    <view class="note-card">
-      <view>当前按本店订单自动汇总，不是平台总客户池。</view>
-      <view>后续可继续扩展标签、老客户专享和营销能力。</view>
+      <view class="customer-row__arrow"></view>
     </view>
-
-    <button class="merchant-button" bindtap="handleBackHome">返回后台首页</button>
-  </block>
+  </view>
 </view>

@@ -1,5 +1,7 @@
-const db = wx.cloud.database()
+﻿const db = wx.cloud.database()
 const TOUCH_LOGS_COLLECTION = "fc_touch_logs"
+const USER_PROFILES_COLLECTION = "fc_user_profiles"
+const userStateService = require("../../../shared/services/user-state-service")
 
 const PENDING_NODE_STATUS_LIST = [
   "pending",
@@ -26,11 +28,48 @@ Page({
   allNodes: [],
 
   onLoad() {
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return
     this.resetAndLoad()
   },
 
   onReachBottom() {
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return
     this.loadMore()
+  },
+
+  getPrivateIdentity() {
+    const fcId = this.normalizeText(wx.getStorageSync("fc_id"))
+    const forceVisitorMode = userStateService.isForceVisitorMode()
+    return {
+      fcId,
+      forceVisitorMode,
+      canUseFcIdentity: !!fcId && !forceVisitorMode
+    }
+  },
+
+  ensurePrivateIdentity(message) {
+    const identity = this.getPrivateIdentity()
+    if (identity.canUseFcIdentity) return true
+
+    wx.showModal({
+      title: "更多功能请先登录",
+      content: "",
+      showCancel: true,
+      cancelText: "先返回",
+      confirmText: "去登录",
+      success: res => {
+        if (!res.confirm) {
+          wx.navigateBack()
+          return
+        }
+        if (identity.forceVisitorMode && identity.fcId) userStateService.clearForceVisitorMode()
+        wx.navigateTo({
+          url: identity.forceVisitorMode && identity.fcId
+            ? "/pages/register/register" : "/pages/register/register"
+        })
+      }
+    })
+    return false
   },
 
   openNodeProfile(e) {
@@ -151,6 +190,51 @@ Page({
     )
   },
 
+  async fetchProfileUplineFcId(fcId) {
+    const safeFcId = this.normalizeText(fcId)
+    if (!safeFcId) return ""
+
+    try {
+      const res = await db.collection(USER_PROFILES_COLLECTION)
+        .where({ fc_id: safeFcId })
+        .limit(1)
+        .get()
+      const list = Array.isArray(res.data) ? res.data : []
+      const profile = list[0] || null
+
+      return this.normalizeText(profile && (
+        profile.current_upline_id ||
+          profile.upline_level_1_id ||
+          profile.currentUplineId ||
+          profile.uplineLevel1Id
+      ))
+    } catch (error) {
+      console.error("读取节点当前上级失败：", error)
+      return ""
+    }
+  },
+
+  async isCurrentNodeRecord(item, ownerFcId) {
+    const status = this.resolveNodeStatus(item)
+    if (status === "pending") return true
+
+    const boundFcId = this.getNodeFcId(item)
+    if (!boundFcId) return false
+
+    const currentUpline = await this.fetchProfileUplineFcId(boundFcId)
+    return currentUpline === this.normalizeText(ownerFcId)
+  },
+
+  async filterCurrentNodeRecords(list, ownerFcId) {
+    const checks = await Promise.all(
+      (list || []).map(async item => {
+        return await this.isCurrentNodeRecord(item, ownerFcId) ? item : null
+      })
+    )
+
+    return checks.filter(Boolean)
+  },
+
   getNodeDedupeKey(item) {
     const openid = this.normalizeText(item && item._openid)
     const boundFcId = this.getNodeFcId(item)
@@ -264,14 +348,16 @@ Page({
     const dedupedList = this.mergeDuplicateNodeRecords(
       rawList.filter(item => this.isNodeRecord(item))
     )
+    const currentList = await this.filterCurrentNodeRecords(dedupedList, fcId)
 
-    return dedupedList
+    return currentList
       .sort((a, b) => this.getNodeSortTime(b) - this.getNodeSortTime(a))
       .map(item => this.buildNodeItem(item))
   },
 
   async resetAndLoad() {
-    const fcId = wx.getStorageSync("fc_id") || ""
+    const identity = this.getPrivateIdentity()
+    const fcId = identity.canUseFcIdentity ? identity.fcId : ""
     if (!fcId) {
       this.allNodes = []
       this.pageNo = 0

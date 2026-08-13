@@ -16,10 +16,10 @@ page {
 
 .verify-card {
   padding: 28rpx 24rpx 30rpx;
-  border-radius: 28rpx;
   background: linear-gradient(180deg, #ffffff 0%, #f7f8f3 100%);
-  border: 2rpx solid #e5eadb;
-  box-shadow: 0 10rpx 24rpx rgba(15, 23, 42, 0.04);
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .verify-top {
@@ -118,8 +118,9 @@ page {
 .code-card {
   margin-top: 24rpx;
   padding: 28rpx 24rpx 32rpx;
-  border-radius: 28rpx;
-  box-shadow: 0 12rpx 28rpx rgba(17, 27, 58, 0.12);
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .code-top {
@@ -156,7 +157,9 @@ page {
 
 .code-card--pending {
   background: #111b3a;
-  box-shadow: 0 12rpx 28rpx rgba(17, 27, 58, 0.16);
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .code-card--pending .code-top {
@@ -177,8 +180,9 @@ page {
 
 .code-card--verified {
   background: linear-gradient(180deg, #f4fff4 0%, #eaf8ee 100%);
-  border: 2rpx solid rgba(31, 138, 76, 0.14);
-  box-shadow: 0 12rpx 28rpx rgba(31, 138, 76, 0.10);
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .code-card--verified .code-top {
@@ -199,8 +203,9 @@ page {
 
 .code-card--refunded {
   background: linear-gradient(180deg, #f7f0ff 0%, #f1e8ff 100%);
-  border: 2rpx solid rgba(124, 58, 237, 0.14);
-  box-shadow: 0 12rpx 28rpx rgba(124, 58, 237, 0.08);
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .code-card--refunded .code-top {
@@ -221,8 +226,9 @@ page {
 
 .code-card--expired {
   background: linear-gradient(180deg, #fff8ef 0%, #fff2df 100%);
-  border: 2rpx solid rgba(217, 119, 6, 0.14);
-  box-shadow: 0 12rpx 28rpx rgba(217, 119, 6, 0.08);
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .code-card--expired .code-top {
@@ -243,8 +249,9 @@ page {
 
 .code-card--default {
   background: linear-gradient(180deg, #f7f8fb 0%, #eef1f7 100%);
-  border: 2rpx solid rgba(107, 114, 128, 0.12);
-  box-shadow: 0 12rpx 28rpx rgba(107, 114, 128, 0.08);
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .code-card--default .code-top {

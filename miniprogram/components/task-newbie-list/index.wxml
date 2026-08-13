@@ -3,29 +3,45 @@
     <block wx:for="{{items}}" wx:key="key">
       <view
         class="newbie-task-row newbie-task-row--{{item.rowTone}} {{item.isViewed ? 'newbie-task-row--done' : ''}}"
+        hover-class="newbie-task-row--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
         data-index="{{index}}"
         bindtap="handleItemTap"
       >
+        <view class="newbie-task-row__badge">
+          <view class="newbie-task-row__index">0{{index + 1}}</view>
+          <view class="newbie-task-row__visual newbie-task-row__visual--{{item.key}} {{item.iconPath ? 'newbie-task-row__visual--image' : ''}}">
+            <image
+              wx:if="{{item.iconPath}}"
+              class="newbie-task-row__icon"
+              src="{{item.iconPath}}"
+              mode="aspectFit"
+            />
+            <block wx:else>
+              <text wx:if="{{item.key === 'welcome'}}" class="newbie-task-row__visual-text">F</text>
+              <text wx:elif="{{item.key === 'unique_identity'}}" class="newbie-task-row__visual-text">ID</text>
+              <text wx:elif="{{item.key === 'treasure_where'}}" class="newbie-task-row__visual-text">宝</text>
+              <text wx:elif="{{item.key === 'radar_guess'}}" class="newbie-task-row__visual-text">行</text>
+              <text wx:elif="{{item.key === 'bubble_visit'}}" class="newbie-task-row__visual-text">愿</text>
+              <text wx:else class="newbie-task-row__visual-text">✓</text>
+            </block>
+          </view>
+        </view>
+
         <view class="newbie-task-row__copy">
           <view class="newbie-task-row__title">{{item.title}}</view>
           <view class="newbie-task-row__meta">
             <view class="newbie-task-row__status {{item.isViewed ? 'newbie-task-row__status--done' : ''}}">
               {{item.statusText}}
             </view>
-            <view
-              wx:if="{{item.canRestart}}"
-              class="newbie-task-row__restart"
-              data-index="{{index}}"
-              catchtap="handleRestartTap"
-            >
-              {{item.restartText}}
-            </view>
-            <view wx:else class="newbie-task-row__check {{item.isViewed ? 'newbie-task-row__check--done' : ''}}">
-              <view wx:if="{{item.isViewed}}" class="newbie-task-row__tick">✓</view>
-            </view>
           </view>
         </view>
 
+        <view class="newbie-task-row__action">
+          <view wx:if="{{item.isViewed}}" class="newbie-task-row__done">✓</view>
+          <view wx:else class="newbie-task-row__start">开始</view>
+        </view>
       </view>
     </block>
   </view>

@@ -2,7 +2,7 @@
   min-height: 100vh;
   box-sizing: border-box;
   padding: 48rpx 32rpx;
-  background: #f7f8fa;
+  background: #ffffff;
   color: #2E2E34;
 }
 
@@ -55,13 +55,20 @@
   height: 88rpx;
   line-height: 88rpx;
   margin-top: 20rpx;
-  border-radius: 8rpx;
   background: #2E2E34;
   color: #ffffff;
   font-size: 30rpx;
+  min-height: 96rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .merchant-button--secondary {
   background: #edf1f7;
   color: #2E2E34;
+  min-height: 96rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }

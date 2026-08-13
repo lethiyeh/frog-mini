@@ -1,0 +1,9 @@
+{
+  "name": "relationship_invite_service",
+  "version": "1.0.1",
+  "description": "Issue and accept subject relationship invitations",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~3.0.1"
+  }
+}

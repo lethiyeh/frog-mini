@@ -1,208 +1,687 @@
 <view class="hunter-center-page">
-  <fc-header
-    title="{{pageTitle}}"
-    mode="detail"
-    showBack="{{true}}"
-    background="#F6EEDD"
+  <view wx:if="{{identityTransitioning}}" class="identity-transition-blank"></view>
+  <view class="profile-custom-nav profile-custom-nav--global {{isPartnerSubject ? 'profile-custom-nav--partner' : ''}} {{profileBackgroundColor === '#003C24' ? 'profile-custom-nav--dark' : ''}} {{profileBackgroundImageUrl ? 'profile-custom-nav--image' : ''}}" style="position: fixed; top: 0; left: 0; right: 0; width: 100%; height: {{navBarHeight}}px; z-index: 80; background-color: {{profileBackgroundColor}};">
+    <image wx:if="{{profileBackgroundImageUrl}}" class="profile-background-segment profile-background-segment--nav" style="position: absolute; top: 0; left: 0; right: 0; width: 100%; height: calc({{navBarHeight}}px + 500rpx);" src="{{profileBackgroundImageUrl}}" mode="aspectFill" />
+    <view class="profile-custom-nav__left" style="top: {{navMenuTop}}px; left: {{navMenuLeft}}px; height: {{navMenuHeight}}px;">
+      <view
+        wx:if="{{isSelf}}"
+        class="profile-custom-nav__action-capsule"
+        style="width: {{navActionCapsuleWidth}}px; height: {{navMenuHeight}}px;"
+      >
+        <view class="profile-custom-nav__action profile-custom-nav__message-action" style="height: {{navMenuHeight}}px;" bindtap="openInformationCenter">
+          <image class="profile-custom-nav__message-icon" src="/images/navigation/message-center.svg" mode="aspectFit" />
+          <view wx:if="{{hasInformationSignal}}" class="profile-custom-nav__notice-dot"></view>
+        </view>
+        <view
+          class="profile-custom-nav__action profile-custom-nav__scan-action"
+          style="height: {{navMenuHeight}}px;"
+          bindtap="handleProfileScanTap"
+          hover-class="profile-custom-nav__menu--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <image class="profile-custom-nav__scan-icon" src="/images/navigation/scan-center.svg" mode="aspectFit" />
+        </view>
+        <view
+          class="profile-custom-nav__action profile-custom-nav__feature-action"
+          style="height: {{navMenuHeight}}px;"
+          bindtap="handleProfileMenuTap"
+          hover-class="profile-custom-nav__menu--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <image class="profile-custom-nav__feature-icon" src="/images/navigation/feature-hub.svg" mode="aspectFit" />
+        </view>
+      </view>
+      <view
+        wx:else
+        class="profile-custom-nav__back"
+        style="width: {{navMenuHeight}}px; height: {{navMenuHeight}}px;"
+        bindtap="handlePublicBackTap"
+        hover-class="profile-custom-nav__back--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      ></view>
+    </view>
+  </view>
+  <profile-settings-panel
+    wx:if="{{isSelf && profileMenuOpen}}"
+    nav-bar-height="{{navBarHeight}}"
+    nav-menu-top="{{navMenuTop}}"
+    nav-menu-height="{{navMenuHeight}}"
+    mode="{{profileSettingsMode}}"
+    has-customer-management-todo="{{hasCustomerManagementTodo}}"
+    relationship-invite-visible="{{relationshipInviteVisible}}"
+    show-identity-switch="{{showIdentitySwitch}}"
+    identity-switch-label="{{identitySwitchLabel}}"
+    bind:close="closeProfileMenu"
+    bind:action="handleProfileSettingsActionTap"
+    bind:identityswitch="handleIdentitySwitchTap"
+    bind:logout="handleLogoutTap"
   />
 
   <scroll-view
+    id="profileScroll"
     scroll-y
+    enhanced="{{true}}"
+    show-scrollbar="{{false}}"
+    bindscroll="handleProfileScroll"
     class="page-scroll"
+    style="padding-top: {{navBarHeight}}px;"
     scroll-with-animation
   >
-    <view class="hunter-center-body">
-      <view class="profile-hero">
-        <view class="profile-cover" style="background: {{profileBannerColor}};">
-          <view class="profile-cover__base"></view>
-          <view class="profile-cover__shine"></view>
-          <view class="profile-cover__frame"></view>
-          <view class="profile-cover__block profile-cover__block--1"></view>
-          <view class="profile-cover__block profile-cover__block--2"></view>
-          <view class="profile-cover__block profile-cover__block--3"></view>
-          <view class="profile-cover__grid"></view>
-        </view>
-
-        <view
-          class="profile-avatar {{isSelf ? 'profile-avatar--editable' : ''}}"
-          bindtap="handleAvatarTap"
-        >
-          <view class="profile-avatar__ring">
-            <block wx:if="{{avatarType === 'image'}}">
-              <image
-                class="profile-avatar__image"
-                src="{{avatarUrl}}"
-                mode="aspectFill"
-              />
-            </block>
-            <block wx:else>
-              <view class="profile-avatar__letter" style="background: {{avatarColor}};">
-                {{avatarLetter}}
-              </view>
-            </block>
+    <view class="hunter-center-body {{isPartnerSubject ? 'hunter-center-body--partner' : ''}}">
+      <view class="profile-hero {{isPartnerSubject ? 'profile-hero--partner' : ''}}">
+        <view class="profile-identity-zone {{isPartnerSubject ? 'profile-identity-zone--partner' : ''}} {{profileBackgroundColor === '#003C24' ? 'profile-identity-zone--dark' : ''}} {{profileBackgroundImageUrl ? 'profile-identity-zone--image' : ''}}" style="background-color: {{profileBackgroundColor}};">
+        <image wx:if="{{profileBackgroundImageUrl}}" class="profile-background-segment profile-background-segment--identity" style="top: -{{navBarHeight}}px; height: calc({{navBarHeight}}px + 500rpx);" src="{{profileBackgroundImageUrl}}" mode="aspectFill" />
+        <view wx:if="{{isSelf}}" class="profile-background-edit" catchtap="handleProfileBackgroundTap" aria-role="button" aria-label="更换主页背景"></view>
+        <view class="opc-profile-headline">
+          <view
+            class="opc-passport-floating-avatar {{isSelf ? 'opc-passport-avatar--editable' : ''}} {{isPartnerSubject ? 'opc-passport-floating-avatar--partner' : ''}}"
+            bindtap="handleAvatarTap"
+          >
+            <view class="opc-passport-avatar__ring">
+              <block wx:if="{{avatarType === 'image'}}">
+                <image
+                  class="opc-passport-avatar__image"
+                  src="{{avatarDisplayUrl || avatarUrl}}"
+                  mode="aspectFill"
+                />
+              </block>
+              <block wx:else>
+                <view class="opc-passport-avatar__letter {{isPartnerSubject ? 'opc-passport-avatar__letter--partner' : ''}}" style="background: {{avatarColor}};">
+                  {{avatarLetter}}
+                </view>
+              </block>
+            </view>
           </view>
-          <view wx:if="{{isSelf}}" class="profile-avatar__edit">+</view>
-        </view>
 
-        <view class="profile-meta">
-          <text class="profile-meta__item">ID {{fcId || "Pending"}}</text>
-          <view class="profile-meta__dot"></view>
-          <text class="profile-meta__item">Joined {{joinDate || "Pending"}}</text>
-        </view>
-
-        <view class="profile-bio">{{profileIntro}}</view>
-
-        <view class="profile-tags">
-          <block wx:for="{{roleTags}}" wx:key="index">
-            <view class="profile-tag">{{item}}</view>
-          </block>
+          <view class="opc-passport-floating-role {{isPartnerSubject ? 'opc-passport-floating-role--partner' : ''}}">
+            <text class="opc-passport-floating-role__value">{{currentSubjectDisplayName}}</text>
+            <view
+              wx:if="{{isPartnerSubject && partnerQualificationStatus !== 'approved' && partnerQualificationBadgeText}}"
+              class="opc-passport-floating-role__meta"
+            >
+              <view class="partner-status-badge">
+                {{partnerQualificationBadgeText}}
+              </view>
+            </view>
+          </view>
         </view>
 
         <view class="profile-stats">
-          <view class="profile-stat">
-            <view class="profile-stat__value">{{followCount}}</view>
-            <view class="profile-stat__label">关注</view>
-          </view>
-          <view class="profile-stat">
-            <view class="profile-stat__value">{{likeCount}}</view>
-            <view class="profile-stat__label">获赞</view>
-          </view>
-          <view class="profile-stat">
-            <view class="profile-stat__value">{{trustValue}}</view>
-            <view class="profile-stat__label">信任值</view>
+          <view class="profile-stats__row">
+            <view class="profile-stat">
+              <view class="profile-stat__icon profile-stat__icon--trust"></view>
+              <view class="profile-stat__label">信任值</view>
+              <view class="profile-stat__value">{{trustValueDisplay}}</view>
+            </view>
+            <view
+              class="profile-stat profile-stat--clickable"
+              data-stat="recommend"
+              bindtap="handleProfileStatTap"
+              hover-class="profile-stat--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+              aria-role="button"
+              aria-label="查看推荐值"
+            >
+              <view class="profile-stat__icon profile-stat__icon--collect"></view>
+              <view class="profile-stat__label">推荐值</view>
+              <view class="profile-stat__value">{{contentCollectedCountDisplay}}</view>
+            </view>
+            <view class="profile-stat">
+              <view class="profile-stat__icon profile-stat__icon--fans"></view>
+              <view class="profile-stat__label">粉丝</view>
+              <view class="profile-stat__value">{{followerCountDisplay}}</view>
+            </view>
+            <view class="profile-stat">
+              <view class="profile-stat__icon profile-stat__icon--following"></view>
+              <view class="profile-stat__label">关注</view>
+              <view class="profile-stat__value">{{followingCountDisplay}}</view>
+            </view>
           </view>
         </view>
 
-        <view wx:if="{{isSelf}}" class="self-action-panel">
+        <view wx:if="{{!isSelf}}" class="profile-contact-actions">
           <view
-            class="self-action"
-            bindtap="handleProfileSettingsTap"
-            hover-class="self-action--hover"
-            hover-start-time="0"
-            hover-stay-time="100"
-          >
-            个人资料
-          </view>
-        </view>
-
-        <view wx:else class="guest-action-panel">
-          <view
-            class="guest-action guest-action--primary"
+            class="profile-contact-action profile-contact-action--primary {{isFollowing ? 'profile-contact-action--following' : ''}}"
             data-key="follow"
             bindtap="handleGuestActionTap"
-            hover-class="guest-action--hover"
+            hover-class="profile-contact-action--pressed"
             hover-start-time="0"
             hover-stay-time="100"
           >
-            关注
+            <text>{{followActionLoading ? "处理中..." : (isFollowing ? "已关注" : "关注")}}</text>
           </view>
           <view
-            class="guest-action"
+            class="profile-contact-action"
             data-key="message"
             bindtap="handleGuestActionTap"
-            hover-class="guest-action--hover"
+            hover-class="profile-contact-action--pressed"
             hover-start-time="0"
             hover-stay-time="100"
           >
-            私信
-          </view>
-          <view
-            class="guest-action"
-            data-key="treasure"
-            bindtap="handleGuestActionTap"
-            hover-class="guest-action--hover"
-            hover-start-time="0"
-            hover-stay-time="100"
-          >
-            查看宝藏
+            <text class="profile-contact-action__note"></text>
+            <text>给TA发小纸条</text>
           </view>
         </view>
+
+        </view>
+
+        <profile-passport-card
+          wx:if="{{showOpcPassport}}"
+          kind="opc"
+          flipped="{{opcPassportFlipped}}"
+          back-image-url="{{opcPassportBackImageUrl}}"
+          uploading="{{opcPassportBackUploading}}"
+          subject-id="{{fcId}}"
+          joined-date="{{joinDate}}"
+          is-self="{{isSelf}}"
+          bind:flip="handleOpcPassportFlip"
+          bind:choose="chooseOpcPassportBackImage"
+        />
+
+        <profile-passport-card
+          wx:if="{{showPartnerPassportCard}}"
+          kind="partner"
+          flipped="{{partnerPassportFlipped}}"
+          back-image-url="{{partnerPassportBackImageUrl}}"
+          uploading="{{partnerPassportBackUploading}}"
+          subject-id="{{partnerPassportEntId}}"
+          joined-date="{{partnerPassportJoinedDate}}"
+          is-self="{{isSelf}}"
+          bind:flip="handlePartnerPassportFlip"
+          bind:choose="choosePartnerPassportBackImage"
+        />
+
+        <view class="profile-treasure-shelf">
+          <view class="profile-treasure-shelf__title-bar">
+            <view class="profile-treasure-shelf__title">{{isSelf ? "我的推荐" : "TA的推荐"}}</view>
+          </view>
+          <view class="profile-treasure-shelf__header">
+            <view
+              class="profile-treasure-shelf__more"
+              catchtap="handleTreasureBoxTap"
+              hover-class="profile-treasure-shelf__more--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >{{isSelf ? "管理" : (isPartnerSubject ? "进入店铺" : "查看更多")}}</view>
+          </view>
+          <scroll-view scroll-x enable-flex class="profile-treasure-shelf__scroll">
+            <view class="profile-treasure-shelf__list">
+              <block wx:for="{{treasureShelfItems}}" wx:key="slotIndex">
+                <view
+                  class="profile-treasure-shelf__item {{item.isEmpty ? 'profile-treasure-shelf__item--empty' : ''}} {{item.isEmpty && !isSelf ? 'profile-treasure-shelf__item--display-only' : ''}}"
+                  data-index="{{index}}"
+                  bindtap="handleTreasureShelfItemTap"
+                  hover-class="profile-treasure-shelf__item--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >
+                  <view class="profile-treasure-shelf__image-wrap">
+                    <image
+                      wx:if="{{item.image}}"
+                      class="profile-treasure-shelf__image"
+                      src="{{item.image}}"
+                      mode="aspectFill"
+                    />
+                    <view wx:else class="profile-treasure-shelf__fallback">
+                      <image
+                        wx:if="{{item.isEmpty}}"
+                        class="profile-treasure-shelf__empty-icon"
+                        src="/images/base/frog-empty.svg"
+                        mode="aspectFit"
+                      />
+                      <text wx:else>{{isSelf ? item.label : ''}}</text>
+                    </view>
+                    <view wx:if="{{item.isRecommendOfficer}}" class="profile-treasure-shelf__badge">推荐官</view>
+                  </view>
+                  <view wx:if="{{!item.isEmpty}}" class="profile-treasure-shelf__name">{{item.title}}</view>
+                  <view wx:if="{{item.priceText}}" class="profile-treasure-shelf__price">{{item.priceText}}</view>
+                </view>
+              </block>
+            </view>
+          </scroll-view>
+        </view>
+
+        <view wx:if="{{isSelf && showOpcPassport && currentRoleLabel === 'OPC'}}" class="profile-invite-actions">
+          <view
+            class="profile-invite-actions__main"
+            bindtap="handleOpcIntroTap"
+            hover-class="profile-invite-actions__button--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="profile-invite-actions__content">
+              <text class="profile-invite-actions__title">OPC简介</text>
+              <text class="profile-invite-actions__summary">{{opcIntroSummary}}</text>
+            </view>
+            <view class="profile-invite-actions__arrow"></view>
+          </view>
+        </view>
+
+        <view wx:if="{{isPartnerSubject}}" class="profile-invite-actions profile-invite-actions--partner-intro">
+          <view
+            class="profile-invite-actions__title-bar"
+            bindtap="handlePartnerIntroTap"
+            hover-class="profile-invite-actions__button--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >{{partnerIntroTitle}}</view>
+          <view
+            class="profile-invite-actions__main"
+            bindtap="handlePartnerIntroTap"
+            hover-class="profile-invite-actions__button--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="profile-invite-actions__content">
+              <text class="profile-invite-actions__summary">{{partnerIntroSummary}}</text>
+            </view>
+            <view class="profile-invite-actions__arrow"></view>
+          </view>
+        </view>
+
       </view>
 
-      <view
-        class="slot-card"
-        data-key="my_treasure_box"
-        bindtap="handleCardTap"
-        hover-class="slot-card--hover"
-        hover-start-time="0"
-        hover-stay-time="100"
-      >
-        <view class="slot-card__head">
-          <view class="slot-card__title">{{isSelf ? "我的收藏" : "他收集到的宝藏"}}</view>
-          <view class="slot-card__tag">公开展示</view>
-        </view>
-
-        <view class="slot-card__desc slot-card__desc--empty"></view>
-
-        <scroll-view scroll-x enable-flex class="slot-showcase-scroll">
-          <view class="slot-showcase">
-            <block wx:for="{{topTreasureSlots}}" wx:key="index">
-              <view class="slot-item {{item.locked ? 'slot-item--locked' : ''}} {{item.filled ? 'slot-item--filled' : ''}}">
-                <block wx:if="{{item.locked}}">
-                  <view class="slot-lock">
-                    <view class="slot-lock__shackle"></view>
-                    <view class="slot-lock__body"></view>
-                  </view>
-                  <view class="slot-item__lock-text">{{item.lockText}}</view>
-                </block>
-
-                <block wx:elif="{{item.filled}}">
-                  <text class="slot-item__text">{{item.label}}</text>
-                </block>
-
-                <block wx:else>
-                  <view class="slot-item__empty-mark">{{item.label}}</view>
-                  <view class="slot-item__empty-text">可展示</view>
-                </block>
+      <view class="slot-card">
+        <view
+          id="profileContentTabsAnchor"
+          class="profile-content-tabs-anchor {{profileTabsPinned ? 'profile-content-tabs-anchor--placeholder' : ''}}"
+        >
+          <view class="profile-content-tabs {{isPartnerSubject ? 'profile-content-tabs--partner' : ''}}">
+            <block wx:for="{{profileTabList}}" wx:key="key">
+              <view
+                class="profile-content-tab {{activeProfileTab === item.key ? 'profile-content-tab--active' : ''}}"
+                data-key="{{item.key}}"
+                bindtap="handleProfileTabTap"
+                hover-class="profile-content-tab--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >
+                {{item.label}}
               </view>
             </block>
           </view>
-        </scroll-view>
-
-        <view class="slot-card__action">{{isSelf ? "查看藏宝箱" : "查看更多"}}</view>
-      </view>
-
-      <view
-        class="node-card"
-        data-key="my_nodes"
-        bindtap="handleCardTap"
-        hover-class="node-card--hover"
-        hover-start-time="0"
-        hover-stay-time="100"
-      >
-        <view class="node-card__head">
-          <view class="node-card__title">我的世界</view>
-          <view class="node-card__tag">我链接的节点</view>
         </view>
 
-        <view class="node-card__desc node-card__desc--empty"></view>
+        <block wx:if="{{activeProfileTab === 'sticker'}}">
+          <view wx:if="{{stickerPreviewList.length}}" class="profile-sticker-list">
+            <block wx:for="{{stickerPreviewList}}" wx:key="id">
+              <view
+                class="profile-sticker"
+                style="background: {{item.cardColor}}; color: {{item.textColor}};"
+                data-index="{{index}}"
+                bindtap="openProfileSticker"
+                hover-class="profile-sticker--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >
+                <view class="profile-sticker__pin" style="background: {{item.pinColor}}; box-shadow: 4rpx 4rpx 0 {{item.pinShadowColor}};">
+                  <view class="profile-sticker__needle"></view>
+                </view>
+                <view class="profile-sticker__halo"></view>
+                <view class="profile-sticker__content-wrap">
+                  <text class="profile-sticker__content">{{item.content}}</text>
+                </view>
+                <view class="profile-sticker__meta">
+                  <view class="profile-sticker__views">
+                    <view class="profile-sticker__eye"></view>
+                    <text>{{item.viewCount}}</text>
+                  </view>
+                </view>
+              </view>
+            </block>
+          </view>
+          <view wx:else class="profile-content-empty">还没有贴纸</view>
+        </block>
 
-        <view class="node-list">
-          <block wx:for="{{nodePreviewList}}" wx:key="index">
+        <view wx:elif="{{activeProfileTab === 'service'}}" class="profile-content-empty">
+          还没有服务
+        </view>
+
+        <block wx:elif="{{activeProfileTab === 'goods'}}">
+          <view wx:if="{{partnerGoodsList.length}}" class="profile-goods-list">
             <view
-              class="node-row"
-              data-fc-id="{{item.fcId}}"
-              catchtap="handleNodeTap"
-              hover-class="node-row--hover"
+              wx:for="{{partnerGoodsList}}"
+              wx:key="id"
+              class="profile-goods-card"
+              data-id="{{item.id}}"
+              bindtap="handlePartnerGoodsTap"
+              hover-class="profile-goods-card--pressed"
               hover-start-time="0"
               hover-stay-time="100"
             >
-              <view class="node-avatar">{{item.avatarText}}</view>
-
-              <view class="node-main">
-                <view class="node-name">{{item.nickname}}</view>
-                <view class="node-meta">{{item.meta}}</view>
+              <view class="profile-goods-card__media">
+                <image wx:if="{{item.coverUrl}}" class="profile-goods-card__image" src="{{item.coverUrl}}" mode="aspectFill" />
+                <view wx:else class="profile-goods-card__image profile-goods-card__image--empty">商品</view>
+              </view>
+              <view class="profile-goods-card__body">
+                <view class="profile-goods-card__name">{{item.name}}</view>
+                <view class="profile-goods-card__price">¥{{item.price}}</view>
               </view>
             </view>
-          </block>
+          </view>
+          <view wx:else class="profile-content-empty">还没有商品</view>
+        </block>
+
+        <view wx:elif="{{activeProfileTab === 'activity'}}" class="profile-content-empty">
+          还没有活动
         </view>
 
-        <view class="node-card__action">查看全部节点</view>
+        <view wx:elif="{{activeProfileTab === 'task'}}" class="profile-content-empty">
+          还没有任务
+        </view>
+
+        <view wx:elif="{{activeProfileTab === 'cooperation'}}" class="profile-content-empty">
+          还没有合作
+        </view>
+
+        <block wx:elif="{{activeProfileTab === 'box'}}">
+          <scroll-view scroll-x enable-flex class="slot-showcase-scroll">
+            <view class="slot-showcase">
+              <block wx:for="{{topTreasureSlots}}" wx:key="index">
+                <view
+                  class="slot-item {{item.locked ? 'slot-item--locked' : ''}} {{item.filled ? 'slot-item--filled' : ''}}"
+                  data-index="{{index}}"
+                  data-locked="{{item.locked}}"
+                  catchtap="handleTreasureSlotTap"
+                  hover-class="slot-item--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >
+                  <block wx:if="{{item.locked}}">
+                    <view class="slot-lock">
+                      <view class="slot-lock__shackle"></view>
+                      <view class="slot-lock__body"></view>
+                    </view>
+                    <view class="slot-item__lock-text">{{item.lockText}}</view>
+                  </block>
+
+                  <block wx:elif="{{item.filled}}">
+                    <block wx:if="{{item.image}}">
+                      <image class="slot-item__image" src="{{item.image}}" mode="aspectFill" />
+                    </block>
+                    <block wx:else>
+                      <view class="slot-item__fallback">{{item.label}}</view>
+                    </block>
+                    <view class="slot-item__title">{{item.title}}</view>
+                  </block>
+
+                  <block wx:else>
+                    <view class="slot-item__empty-mark">{{item.label}}</view>
+                    <view class="slot-item__empty-text">{{item.emptyText}}</view>
+                  </block>
+                </view>
+              </block>
+            </view>
+          </scroll-view>
+
+          <view
+            class="slot-card__action"
+            catchtap="handleTreasureBoxTap"
+            hover-class="slot-card__action--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            {{isSelf ? "查看藏宝箱" : "查看更多"}}
+          </view>
+        </block>
+
+        <block wx:else>
+          <view wx:if="{{isSelf}}" class="profile-friends">
+            <view class="friends-section-tabs">
+              <view
+                class="friends-section-tab {{activeFriendsTab === 'notes' ? 'friends-section-tab--active' : ''}}"
+                data-key="notes"
+                bindtap="handleFriendsTabTap"
+                hover-class="friends-section-tab--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >
+                小纸条
+              </view>
+              <view
+                class="friends-section-tab {{activeFriendsTab === 'friends' ? 'friends-section-tab--active' : ''}}"
+                data-key="friends"
+                bindtap="handleFriendsTabTap"
+                hover-class="friends-section-tab--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >
+                我的好友
+              </view>
+              <view
+                class="friends-section-tab {{activeFriendsTab === 'nodes' ? 'friends-section-tab--active' : ''}}"
+                data-key="nodes"
+                bindtap="handleFriendsTabTap"
+                hover-class="friends-section-tab--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >
+                邀请节点
+              </view>
+            </view>
+
+            <block wx:if="{{activeFriendsTab === 'notes'}}">
+              <view wx:if="{{bubbleNoteList.length}}" class="bubble-note-list">
+                <block wx:for="{{bubbleNoteList}}" wx:key="noteId">
+                  <view class="bubble-note-card">
+                    <view class="bubble-note-card__from">{{item.senderNickname}} / {{item.senderFcId}}</view>
+                    <view class="bubble-note-card__source">{{item.sourceType === 'profile' ? '来自个人主页' : '来自贴纸：' + item.bubbleContent}}</view>
+                    <view class="bubble-note-card__message">{{item.message}}</view>
+                    <view wx:if="{{item.contact}}" class="bubble-note-card__contact">联系方式：{{item.contact}}</view>
+                    <view class="bubble-note-card__footer">
+                      <view class="bubble-note-card__time">{{item.dateText}}</view>
+                      <view class="bubble-note-card__actions">
+                        <view
+                          wx:if="{{item.contact}}"
+                          class="bubble-note-card__action"
+                          data-contact="{{item.contact}}"
+                          bindtap="copyBubbleNoteContact"
+                          hover-class="bubble-note-card__action--pressed"
+                        >
+                          复制联系方式
+                        </view>
+                        <view
+                          class="bubble-note-card__action bubble-note-card__action--report"
+                          bindtap="reportBubbleNote"
+                          hover-class="bubble-note-card__action--pressed"
+                        >
+                          举报
+                        </view>
+                      </view>
+                    </view>
+                  </view>
+                </block>
+                <view
+                  wx:if="{{bubbleNoteHasMore}}"
+                  class="bubble-note-load-more {{bubbleNoteLoading ? 'bubble-note-load-more--loading' : ''}}"
+                  bindtap="loadMoreBubbleNotes"
+                  hover-class="bubble-note-load-more--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >
+                  {{bubbleNoteLoading ? "正在加载..." : "加载更多"}}
+                </view>
+              </view>
+              <view wx:else class="node-empty">
+                还没有收到小纸条
+              </view>
+            </block>
+
+            <block wx:elif="{{activeFriendsTab === 'friends'}}">
+              <view class="friend-directory-summary">共 {{friendCount}} 位好友</view>
+              <view wx:if="{{friendPreviewList.length}}" class="node-list">
+                <block wx:for="{{friendPreviewList}}" wx:key="fcId">
+                  <view
+                    class="node-row"
+                    data-fc-id="{{item.fcId}}"
+                    catchtap="handleNodeTap"
+                    hover-class="node-row--hover"
+                    hover-start-time="0"
+                    hover-stay-time="100"
+                  >
+                    <view class="node-avatar">{{item.avatarText}}</view>
+
+                    <view class="node-main">
+                      <view class="node-name">{{item.nickname}}</view>
+                    </view>
+                    <view class="friend-row-arrow"></view>
+                  </view>
+                </block>
+              </view>
+              <view wx:else class="node-empty">
+                还没有好友
+              </view>
+            </block>
+
+            <block wx:else>
+              <view wx:if="{{nodePreviewList.length}}" class="node-list">
+                <block wx:for="{{nodePreviewList}}" wx:key="index">
+                  <view
+                    class="node-row"
+                    data-fc-id="{{item.fcId}}"
+                    catchtap="handleNodeTap"
+                    hover-class="node-row--hover"
+                    hover-start-time="0"
+                    hover-stay-time="100"
+                  >
+                    <view class="node-avatar">{{item.avatarText}}</view>
+
+                    <view class="node-main">
+                      <view class="node-name">{{item.nickname}}</view>
+                    </view>
+                    <view
+                      class="node-add-friend"
+                      data-fc-id="{{item.fcId}}"
+                      catchtap="handleAddFriendTap"
+                      hover-class="node-add-friend--pressed"
+                      hover-start-time="0"
+                      hover-stay-time="100"
+                    >
+                      <view class="node-add-friend__plus"></view>
+                    </view>
+                  </view>
+                </block>
+              </view>
+              <view wx:else class="node-empty">
+                暂时还没有邀请节点
+              </view>
+
+              <view
+                class="node-card__action"
+                data-key="my_nodes"
+                bindtap="handleCardTap"
+                hover-class="slot-card__action--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >
+                查看全部节点
+              </view>
+            </block>
+          </view>
+          <view wx:else class="profile-content-empty">
+            还没有好友
+          </view>
+        </block>
       </view>
 
-      <view class="bottom-space"></view>
     </view>
   </scroll-view>
 
-  <custom-tab-bar id="hunterTabbar" />
+  <view
+    wx:if="{{profileTabsPinned}}"
+    class="profile-content-tabs-fixed"
+    style="top: {{profileTabsFixedTop}}px;"
+  >
+    <view class="profile-content-tabs {{isPartnerSubject ? 'profile-content-tabs--partner' : ''}}">
+      <block wx:for="{{profileTabList}}" wx:key="key">
+        <view
+          class="profile-content-tab {{activeProfileTab === item.key ? 'profile-content-tab--active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="handleProfileTabTap"
+          hover-class="profile-content-tab--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          {{item.label}}
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <profile-intro-overlay
+    wx:if="{{opcIntroEditorVisible}}"
+    mode="editor"
+    nav-bar-height="{{navBarHeight}}"
+    nav-menu-top="{{navMenuTop}}"
+    nav-menu-height="{{navMenuHeight}}"
+    nav-title="编辑简介"
+    title-value="{{opcIntroDraftTitle}}"
+    title-placeholder="{{currentRoleLabel === 'OPC' ? 'OPC简介' : '个人简介'}}"
+    content-value="{{opcIntroDraftContent}}"
+    content-placeholder="介绍一下自己能提供的商品、服务、经验或合作资源"
+    content-length="{{opcIntroDraftContentLength}}"
+    saving="{{opcIntroSaving}}"
+    bind:close="closeOpcIntroEditor"
+    bind:titleinput="handleOpcIntroTitleInput"
+    bind:contentinput="handleOpcIntroContentInput"
+    bind:save="saveOpcIntro"
+  />
+
+  <profile-intro-overlay
+    wx:if="{{partnerIntroEditorVisible}}"
+    mode="editor"
+    nav-bar-height="{{navBarHeight}}"
+    nav-menu-top="{{navMenuTop}}"
+    nav-menu-height="{{navMenuHeight}}"
+    nav-title="编辑简介"
+    title-value="{{partnerIntroDraftTitle}}"
+    title-placeholder="关于我们"
+    content-value="{{partnerIntroDraftContent}}"
+    content-placeholder="介绍一下企业能提供的商品、服务、活动或合作资源"
+    content-length="{{partnerIntroDraftContentLength}}"
+    saving="{{partnerIntroSaving}}"
+    bind:close="closePartnerIntroEditor"
+    bind:titleinput="handlePartnerIntroTitleInput"
+    bind:contentinput="handlePartnerIntroContentInput"
+    bind:save="savePartnerIntro"
+  />
+
+  <profile-intro-overlay
+    wx:if="{{partnerIntroReaderVisible}}"
+    mode="reader"
+    nav-bar-height="{{navBarHeight}}"
+    nav-menu-top="{{navMenuTop}}"
+    nav-menu-height="{{navMenuHeight}}"
+    nav-title="{{partnerIntroTitle}}"
+    content-value="{{partnerIntroContent}}"
+    bind:close="closePartnerIntroReader"
+  />
+
+  <profile-sticker-modal
+    wx:if="{{selectedProfileSticker}}"
+    sticker="{{selectedProfileSticker}}"
+    is-self="{{isSelf}}"
+    deleting="{{selectedProfileStickerDeleting}}"
+    bind:close="closeProfileSticker"
+    bind:requestdelete="deleteSelectedProfileSticker"
+  />
+
+  <profile-note-panel
+    wx:if="{{profileNotePanelVisible}}"
+    recipient-name="{{nickname}}"
+    message="{{profileNoteMessage}}"
+    sending="{{profileNoteSending}}"
+    bind:close="closeProfileNotePanel"
+    bind:input="handleProfileNoteInput"
+    bind:submit="submitProfileNote"
+  />
+
+  <main-tab-bar
+    wx:if="{{isSelf && !profileMenuOpen && !identityTransitioning}}"
+    selected-index="{{4}}"
+  ></main-tab-bar>
 </view>

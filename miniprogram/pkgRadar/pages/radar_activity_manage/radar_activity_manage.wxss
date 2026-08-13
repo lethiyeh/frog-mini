@@ -1,7 +1,7 @@
 page {
   height: 100vh;
   overflow: hidden;
-  background: #F6EEDD;
+  background: #ffffff;
 }
 
 .manage-page {
@@ -9,7 +9,7 @@ page {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #F6EEDD;
+  background: #ffffff;
   color: #2E2E34;
 }
 
@@ -17,6 +17,7 @@ page {
   position: relative;
   z-index: 20;
   flex-shrink: 0;
+  border-bottom: 1rpx solid rgba(46, 46, 52, 0.22);
 }
 
 .page-scroll {
@@ -28,9 +29,7 @@ page {
   min-height: 100%;
   box-sizing: border-box;
   padding: 30rpx 28rpx 0;
-  background:
-    radial-gradient(circle at top center, rgba(31, 173, 131, 0.12) 0%, transparent 34%),
-    linear-gradient(180deg, #F6EEDD 0%, #F8F4E9 42%, #EAF4ED 100%);
+  background: #ffffff;
 }
 
 .activity-summary-card,
@@ -41,13 +40,11 @@ page {
 .permission-tip,
 .empty-card,
 .loading-card {
-  border: 3rpx solid #D9DFE5;
-  border-radius: 14rpx;
   box-sizing: border-box;
   background: #FFFDF7;
-  box-shadow:
-    0 7rpx 0 #D8E6DB,
-    inset 0 2rpx 0 rgba(255, 255, 255, 0.9);
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .activity-summary-card,
@@ -56,6 +53,9 @@ page {
 .participant-card,
 .verify-record-card {
   padding: 24rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .summary-head {
@@ -176,9 +176,7 @@ page {
 .action-button--pressed,
 .manual-button--pressed {
   transform: translateY(9rpx) scale(0.982);
-  box-shadow:
-    2rpx 2rpx 0 #2E2E34,
-    inset 0 5rpx 0 rgba(31, 36, 48, 0.10);
+  box-shadow: 1rpx 1rpx 0 #2E2E34, inset 0 8rpx 0 rgba(31, 36, 48, 0.14);
   opacity: 0.96;
 }
 
@@ -243,11 +241,11 @@ page {
 .stat-card {
   min-height: 132rpx;
   padding: 18rpx;
-  border: 3rpx solid #D9DFE5;
-  border-radius: 14rpx;
   box-sizing: border-box;
   background: #FFFDF7;
-  box-shadow: 0 6rpx 0 #D8E6DB;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .stat-value {
@@ -273,6 +271,9 @@ page {
 .stat-grid--cumulative .stat-card {
   min-height: 126rpx;
   padding: 16rpx 12rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .stat-grid--cumulative .stat-value {
@@ -288,24 +289,27 @@ page {
   display: grid;
   grid-template-columns: 1fr;
   gap: 16rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .action-button,
 .manual-button,
 .scan-verify-button {
-  min-height: 82rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 3rpx solid #2E2E34;
-  border-radius: 14rpx;
   box-sizing: border-box;
   background: #FFFDF7;
   color: #2E2E34;
   font-size: 29rpx;
   line-height: 1;
   font-weight: 900;
-  box-shadow: 5rpx 5rpx 0 #2E2E34;
+  min-height: 96rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .action-button--primary,
@@ -313,16 +317,36 @@ page {
 .scan-verify-button {
   background: #1FAD83;
   color: #F6EEDD;
+  min-height: 96rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .action-button--relist {
   background: #E8F7F0;
+  min-height: 96rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
+}
+
+.action-button--share {
+  gap: 12rpx;
+}
+
+.action-button__share-icon {
+  transform: scale(0.72);
 }
 
 .action-button--danger {
   border-color: #E95A4F;
   background: #FFFDF7;
   color: #E95A4F;
+  min-height: 96rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .action-button--disabled {
@@ -500,14 +524,16 @@ page {
 
 .scan-verify-button {
   margin-top: 18rpx;
-  min-height: 96rpx;
   font-size: 32rpx;
+  min-height: 96rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
   box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .scan-verify-button--pressed {
-  transform: translateY(7rpx) scale(0.986);
-  box-shadow: 2rpx 2rpx 0 #2E2E34, inset 0 5rpx 0 rgba(31, 36, 48, 0.10);
+  transform: translateY(9rpx) scale(0.982);
+  box-shadow: 1rpx 1rpx 0 #2E2E34, inset 0 8rpx 0 rgba(31, 36, 48, 0.14);
   opacity: 0.96;
 }
 
@@ -533,6 +559,9 @@ page {
 
 .verify-record-card {
   margin-top: 0;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .verify-code {
@@ -553,6 +582,9 @@ page {
 .empty-card,
 .loading-card {
   padding: 34rpx 30rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .empty-title {
@@ -568,6 +600,9 @@ page {
   font-size: 26rpx;
   line-height: 1.5;
   font-weight: 700;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .empty-text {

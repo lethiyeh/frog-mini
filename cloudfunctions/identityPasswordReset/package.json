@@ -1,0 +1,9 @@
+{
+  "name": "identityPasswordReset",
+  "version": "1.0.0",
+  "description": "Reset FC identity password for the current WeChat openid",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

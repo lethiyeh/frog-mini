@@ -1,9 +1,14 @@
 {
-  "navigationStyle": "custom",
   "backgroundColor": "#f5f6ef",
   "backgroundTextStyle": "dark",
+  "navigationStyle": "custom",
   "usingComponents": {
-    "fc-header": "/components/fc-header/fc-header",
-    "custom-tab-bar": "/custom-tab-bar/index"
-  }
+    "main-tab-bar": "/custom-tab-bar/index",
+    "profile-settings-panel": "/pkg/base/components/profile-settings-panel/index",
+    "profile-intro-overlay": "/pkg/base/components/profile-intro-overlay/index",
+    "profile-passport-card": "/pkg/base/components/profile-passport-card/index",
+    "profile-sticker-modal": "/pkg/base/components/profile-sticker-modal/index",
+    "profile-note-panel": "/pkg/base/components/profile-note-panel/index"
+  },
+  "navigationBarTitleText": ""
 }

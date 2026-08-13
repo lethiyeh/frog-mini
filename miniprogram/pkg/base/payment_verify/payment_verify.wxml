@@ -1,10 +1,5 @@
 <view class="page">
-  <fc-header
-    title="支付认证"
-    mode="detail-dark"
-    showBack="{{true}}"
-    background="#141922"
-  />
+
 
   <view class="page-body">
     <view class="status-row">

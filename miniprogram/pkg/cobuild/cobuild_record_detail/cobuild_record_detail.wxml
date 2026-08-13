@@ -1,5 +1,5 @@
 <view class="page">
-  <fc-header title="记录详情" mode="detail" bindback="goBack"></fc-header>
+
 
   <view class="bg-grid">
     <view class="pixel p1"></view>

@@ -1,0 +1,180 @@
+.latest-goods-preview {
+  margin: 0;
+}
+
+.latest-goods-preview__head {
+  margin-bottom: 22rpx;
+}
+
+.latest-goods-preview__title {
+  color: #1E2732;
+  font-size: 36rpx;
+  line-height: 1.2;
+  font-weight: 400;
+}
+
+.latest-goods-preview__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28rpx 16rpx;
+}
+
+.latest-goods-card {
+  min-width: 0;
+  overflow: hidden;
+  background: #ffffff;
+  transition: opacity .08s ease, transform .08s ease;
+}
+
+.latest-goods-card--pressed {
+  opacity: .72;
+  transform: scale(.985);
+}
+
+.latest-goods-card__image-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 0;
+  background: #F1F4F2;
+}
+
+.latest-goods-card__image {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.latest-goods-card__image-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #7B8580;
+  font-size: 22rpx;
+}
+
+.latest-goods-card__body {
+  padding: 14rpx 4rpx 0;
+}
+
+.latest-goods-card__name {
+  min-height: 68rpx;
+  color: #1E2732;
+  font-size: 28rpx;
+  line-height: 1.25;
+  font-weight: 800;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.latest-goods-card__shop {
+  overflow: hidden;
+  color: #69746F;
+  font-size: 21rpx;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.latest-goods-card__shop {
+  margin-top: 8rpx;
+}
+
+.latest-goods-card__price-row {
+  margin-top: 10rpx;
+  width: 100%;
+  min-height: 50rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.latest-goods-card__price-row--pressed {
+  opacity: .58;
+}
+
+.latest-goods-card__price {
+  color: #003C24;
+  font-size: 32rpx;
+  line-height: 1.2;
+  font-weight: 900;
+}
+
+.latest-goods-card__recommend-action {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  color: #3F8F6B;
+}
+
+.latest-goods-card__recommend-text {
+  font-size: 22rpx;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.latest-goods-card__price-arrow {
+  color: currentColor;
+  font-size: 34rpx;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.latest-goods-card__reward-panel {
+  margin-top: 10rpx;
+  padding: 20rpx 16rpx;
+  border-left: 5rpx solid #E9A23B;
+  background: #FFF8DD;
+  box-sizing: border-box;
+}
+
+.latest-goods-card__reward-value {
+  color: #1E2732;
+  font-size: 28rpx;
+  line-height: 1.35;
+  font-weight: 900;
+}
+
+.latest-goods-preview__empty {
+  padding: 44rpx 24rpx;
+  border: 2rpx solid #BFC7C3;
+  border-radius: 14rpx;
+  background: #ffffff;
+  text-align: center;
+}
+
+.latest-goods-preview__empty-title {
+  color: #1E2732;
+  font-size: 28rpx;
+  line-height: 1.4;
+  font-weight: 800;
+}
+
+.latest-goods-preview__empty-desc {
+  margin-top: 10rpx;
+  color: #69746F;
+  font-size: 23rpx;
+  line-height: 1.5;
+}
+
+.latest-goods-preview__more {
+  height: 88rpx;
+  margin-top: 34rpx;
+  border: 2rpx solid #B8C0BC;
+  background: #ffffff;
+  color: #1E2732;
+  font-size: 28rpx;
+  line-height: 88rpx;
+  font-weight: 800;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.latest-goods-preview__more--pressed {
+  opacity: .62;
+}

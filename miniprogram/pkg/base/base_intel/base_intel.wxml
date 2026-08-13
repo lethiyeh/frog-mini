@@ -1,5 +1,5 @@
 <view class="page">
-  <fc-header title="情报" showBack="{{true}}" background="#F3F5F2" />
+
 
   <scroll-view scroll-y class="page-scroll">
     <view class="page-body">

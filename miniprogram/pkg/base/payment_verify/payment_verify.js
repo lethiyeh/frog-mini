@@ -1,4 +1,15 @@
-const db = wx.cloud.database()
+﻿const db = wx.cloud.database()
+const userStateService = require("../../../shared/services/user-state-service")
+
+function getPrivateIdentity() {
+  const fcId = String(wx.getStorageSync("fc_id") || "").trim()
+  const forceVisitorMode = userStateService.isForceVisitorMode()
+  return {
+    fcId,
+    forceVisitorMode,
+    canUseFcIdentity: !!fcId && !forceVisitorMode
+  }
+}
 
 Page({
   data: {
@@ -9,15 +20,51 @@ Page({
   },
 
   onLoad() {
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return
     this.loadPageData()
   },
 
   onShow() {
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return
     this.loadPageData()
   },
 
+  ensurePrivateIdentity(message) {
+    const identity = getPrivateIdentity()
+    if (identity.canUseFcIdentity) return true
+
+    this.showPrivateIdentityGuide(message, identity)
+    return false
+  },
+
+  showPrivateIdentityGuide(message, identity = getPrivateIdentity()) {
+    wx.showModal({
+      title: "更多功能请先登录",
+      content: "",
+      showCancel: true,
+      cancelText: "先返回",
+      confirmText: "去登录",
+      success: res => {
+        if (!res.confirm) {
+          wx.navigateBack()
+          return
+        }
+
+        if (identity.forceVisitorMode && identity.fcId) {
+          userStateService.clearForceVisitorMode()
+        }
+
+        wx.navigateTo({
+          url: identity.forceVisitorMode && identity.fcId
+            ? "/pages/register/register" : "/pages/register/register"
+        })
+      }
+    })
+  },
+
   async loadPageData() {
-    const fcId = wx.getStorageSync("fc_id") || ""
+    const identity = getPrivateIdentity()
+    const fcId = identity.canUseFcIdentity ? identity.fcId : ""
 
     let paymentVerified = false
     let paymentVerifyTime = ""
@@ -70,6 +117,7 @@ Page({
 
   async submitPaymentVerify() {
     if (this.data.saving) return
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return
 
     if (!this.data.agree) {
       wx.showToast({
@@ -79,7 +127,7 @@ Page({
       return
     }
 
-    const fcId = wx.getStorageSync("fc_id") || ""
+    const fcId = getPrivateIdentity().fcId
     const paymentVerifyTime = this.formatNow()
 
     this.setData({

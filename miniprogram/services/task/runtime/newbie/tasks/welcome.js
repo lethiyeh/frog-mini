@@ -4,10 +4,10 @@ module.exports = buildNewbieTask({
   key: "welcome",
   sort: 1,
   tone: "blue",
-  title: "欢迎来到Frog Mini",
+  title: "第一“桶”金",
   rewardAmount: 1000,
   rewardText: "+100金币",
-  actionText: "100 X 10",
+  actionText: "我知道了",
   routeType: "close",
   guideVariant: "detail",
   guideHeroSubtitle: "进入Frog Mini世界的第一课",
@@ -16,23 +16,28 @@ module.exports = buildNewbieTask({
   guideSuffixText: "任务说明",
   guideTitle: "欢迎来到Frog Mini，探索者",
   guideLines: [
-    "我听查理说来了个新人，这个人就是你吧。按照老规矩，我们会给你100金币作为见面礼。不过，你能在这个时候进来，真让我开心，所以，我偷偷加了点料，千万不要告诉那个胖子。"
+    "查理说来了个新人，原来就是你啊。你的奖励我加了点东西，不要和那个胖子说。"
   ],
   guideSections: [
     {
       layout: "text",
-      title: "领取奖励",
+      title: "任务目标",
       items: [
-        "领取100个金币。"
+        "领取你的第一“桶”金"
       ]
     },
     {
-      layout: "tips",
-      title: "小提醒",
+      layout: "text",
+      title: "任务说明",
       items: [
-        "新手任务只能完成一次，重新开启只能查看任务，不能重复获得奖励。",
-        "金币会自动传送至你的金库。",
-        "后面的任务会继续带你认识这个世界。"
+        "我们将通过很多有趣的任务，一步一步引导你学习怎样在这个世界成长。你只需要完成相应的任务，就能获得对应的奖励。"
+      ]
+    },
+    {
+      layout: "rewards",
+      title: "任务奖励",
+      items: [
+        "完成这个任务，你将获得100个金币奖励，金币可以在Treasure页面的金币兑换处使用，按一定比例抵扣成现金购买商品。"
       ]
     }
   ]

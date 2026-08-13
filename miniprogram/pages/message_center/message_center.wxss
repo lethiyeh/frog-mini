@@ -1,0 +1,26 @@
+page { min-height: 100%; background: #ffffff; }
+.information-page { padding: 8rpx 36rpx calc(60rpx + env(safe-area-inset-bottom)); color: #1E2732; box-sizing: border-box; }
+.subject-line { min-height: 82rpx; padding: 0 4rpx; border-bottom: 1rpx solid #E5E9E7; display: flex; align-items: center; gap: 14rpx; }
+.subject-line__label { color: #7B8580; font-size: 23rpx; }
+.subject-line__name { min-width: 0; max-width: 390rpx; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #1E2732; font-size: 27rpx; font-weight: 750; }
+.subject-line__type { margin-left: auto; padding: 7rpx 14rpx; border-radius: 999rpx; background: #D7FFB8; color: #003C24; font-size: 21rpx; font-weight: 750; }
+.channel-list { display: flex; flex-direction: column; }
+.channel-row { position: relative; min-height: 154rpx; padding: 26rpx 4rpx; border-bottom: 1rpx solid #E5E9E7; display: flex; align-items: center; gap: 24rpx; box-sizing: border-box; }
+.channel-row--pressed { opacity: .62; background: #F7F8F6; }
+.channel-icon { width: 86rpx; height: 86rpx; border-radius: 50%; color: #ffffff; font-size: 29rpx; font-weight: 850; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.channel-icon__image { width: 48rpx; height: 48rpx; display: block; filter: brightness(0) invert(1); }
+.channel-icon--amber { background: #E9A23B; }
+.channel-icon--violet { background: #6E5AA6; }
+.channel-icon--pink { background: #E978A7; }
+.channel-icon--blue { background: #3E82D8; }
+.channel-icon--green { background: #1FAD83; }
+.channel-icon--ink { background: #3C4654; }
+.channel-icon--gold { background: #D7B53A; }
+.channel-main { flex: 1; min-width: 0; }
+.channel-title-row { display: flex; align-items: baseline; gap: 14rpx; }
+.channel-title { color: #1E2732; font-size: 31rpx; line-height: 1.25; font-weight: 800; }
+.channel-time { margin-left: auto; color: #9AA29E; font-size: 21rpx; flex-shrink: 0; }
+.channel-summary { max-width: 100%; margin-top: 12rpx; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #7B8580; font-size: 25rpx; line-height: 1.35; }
+.channel-count { min-width: 34rpx; height: 34rpx; padding: 0 8rpx; border-radius: 999rpx; background: #C8161D; color: #ffffff; font-size: 20rpx; line-height: 34rpx; text-align: center; box-sizing: border-box; flex-shrink: 0; }
+.channel-dot { width: 18rpx; height: 18rpx; border-radius: 50%; background: #C8161D; flex-shrink: 0; }
+.information-empty { padding: 150rpx 20rpx; color: #69746F; font-size: 27rpx; text-align: center; }

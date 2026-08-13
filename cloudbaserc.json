@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.cloudbase.net/cli/cloudbaserc.schema.json",
+  "version": "2.0",
+  "envId": "cloud1-8gi8g015cd3ae8de",
+  "functionRoot": "cloudfunctions",
+  "functions": [
+    {
+      "name": "rank_daily_reset",
+      "timeout": 30,
+      "runtime": "Nodejs16.13",
+      "handler": "index.main"
+    },
+    {
+      "name": "top_goods_query",
+      "timeout": 10,
+      "runtime": "Nodejs16.13",
+      "handler": "index.main"
+    }
+  ]
+}

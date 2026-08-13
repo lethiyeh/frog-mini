@@ -1,6 +1,5 @@
 const PREVIEW_LIMIT = 10
-const PREVIEW_MIN_COUNT = 10
-const PHASE = "experiment"
+const DEMO_MIN_COUNT = 5
 const PLACEHOLDER_TONES = [
   "green",
   "blue",
@@ -65,68 +64,62 @@ Component({
       return safeName ? safeName.slice(0, 1) : "店"
     },
 
-    buildPlaceholderItem(rank) {
-      return {
-        key: `placeholder-${rank}`,
-        id: "",
-        rank,
-        tone: this.getToneByRank(rank),
-        logoText: "LOGO",
-        shopName: "……会员店",
-        shopDesc: "等待真实商品出现",
-        coverTitle: "等待商品冲线",
-        title: "预留空位",
-        desc: "真实内容冲线后，会自动补到这里。",
-        recommendCount: 0,
-        reviewCount: 0,
-        todayCount: 0,
-        isAd: false,
-        isPlaceholder: true
-      }
-    },
-
-    buildPlaceholderList(count = PREVIEW_MIN_COUNT) {
-      return Array.from({ length: count }).map((_, index) => {
-        return this.buildPlaceholderItem(index + 1)
-      })
-    },
-
     mapPreviewItem(item, index) {
       const rank = this.normalizeNumber(item.rank, index + 1)
-      const shopName = this.normalizeText(item.shopName || "未命名会员店")
-      const title = this.normalizeText(item.title || "真实内容")
+      const shopName = this.normalizeText(item.shopName || "未命名合作伙伴")
+      const title = this.normalizeText(item.title || "未命名商品")
       const trustSummary = this.normalizeText(item.trustSummary || item.intro || "")
+      const goodsImages = item.goodsImages || {}
 
       return {
         key: `goods-${this.normalizeText(item.id || rank)}`,
         id: this.normalizeText(item.id),
         rank,
         tone: this.getToneByRank(rank),
+        logoUrl: this.normalizeText(item.logoUrl),
         logoText: this.getLogoText(shopName, false),
-        shopName,
-        shopDesc: "会员店",
-        coverTitle: title || "真实内容",
-        title: title || "真实内容",
+        shopName: title,
+        shopDesc: shopName,
+        coverUrl: this.normalizeText(goodsImages.rankCover || goodsImages.cover || goodsImages.featuredCover || goodsImages.freshCover),
+        coverTitle: title,
+        title,
         desc: trustSummary || "已经进入真实榜单。",
         recommendCount: this.normalizeNumber(item.totalRecommend, 0),
-        reviewCount: this.normalizeNumber(item.uniqueReviewUserCount, 0),
-        todayCount: this.normalizeNumber(item.todayRecommend, 0),
+        yesterdayCount: this.normalizeNumber(item.yesterdayRecommend, 0),
+        referrerCount: this.normalizeNumber(item.referrerCount, 0),
+        soldCount: this.normalizeNumber(item.soldCount, 0),
         isAd: false,
         isPlaceholder: false
       }
     },
 
+    buildDemoPlaceholder(rank) {
+      return {
+        key: `demo-placeholder-${rank}`,
+        id: "",
+        rank,
+        tone: this.getToneByRank(rank),
+        logoUrl: "",
+        logoText: "LOGO",
+        shopName: "宝藏展示位",
+        shopDesc: "等待真实商品获得推荐",
+        coverTitle: "等待宝藏上榜",
+        title: "推荐榜空位",
+        desc: "真实买家的推荐会决定明天的榜单。",
+        recommendCount: "—",
+        yesterdayCount: "—",
+        referrerCount: "—",
+        soldCount: "—",
+        isAd: false,
+        isPlaceholder: true
+      }
+    },
+
     fillPreviewList(realList) {
       const safeList = Array.isArray(realList) ? realList : []
-      const normalizedRealList = safeList.map((item, index) => this.mapPreviewItem(item, index))
-
-      if (normalizedRealList.length >= PREVIEW_MIN_COUNT) {
-        return normalizedRealList
-      }
-
-      const finalList = normalizedRealList.slice()
-      for (let i = normalizedRealList.length + 1; i <= PREVIEW_MIN_COUNT; i += 1) {
-        finalList.push(this.buildPlaceholderItem(i))
+      const finalList = safeList.map((item, index) => this.mapPreviewItem(item, index))
+      while (finalList.length < DEMO_MIN_COUNT) {
+        finalList.push(this.buildDemoPlaceholder(finalList.length + 1))
       }
       return finalList
     },
@@ -136,8 +129,7 @@ Component({
         const res = await wx.cloud.callFunction({
           name: "top_goods_query",
           data: {
-            limit: PREVIEW_LIMIT,
-            phase: PHASE
+            limit: PREVIEW_LIMIT
           }
         })
 
@@ -152,12 +144,12 @@ Component({
         }
 
         this.setData({
-          previewList: this.buildPlaceholderList()
+          previewList: this.fillPreviewList([])
         })
       } catch (error) {
         console.error("读取 TOP10 预览失败：", error)
         this.setData({
-          previewList: this.buildPlaceholderList()
+          previewList: this.fillPreviewList([])
         })
       }
     },
@@ -176,7 +168,7 @@ Component({
 
       if (item.isPlaceholder || !item.id) {
         wx.showToast({
-          title: "预留空位，等待商品冲线",
+          title: "等待真实宝藏上榜",
           icon: "none"
         })
         return

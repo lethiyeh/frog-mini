@@ -68,5 +68,5 @@
 
   <button class="merchant-button" bindtap="handlePublishTap">去发布商品</button>
   <button class="merchant-button merchant-button--secondary" bindtap="handleWarehouseTap">去仓库商品</button>
-  <button class="merchant-button merchant-button--secondary" bindtap="handleOnshelfPageTap">去在售商品</button>
+  <button class="merchant-button merchant-button--secondary" bindtap="handleOnshelfPageTap">去商品管理</button>
 </view>

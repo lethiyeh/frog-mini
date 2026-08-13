@@ -1,8 +1,6 @@
 const merchantCloudService = require("./merchant-cloud-service")
 
 const GOODS_COLLECTION = "fc_goods"
-const CURRENT_MERCHANT_KEY = "pkgbase_current_merchant_id"
-const LEGACY_CURRENT_STORE_KEY = "fc_current_store_id"
 const GOLD_MALL_LIMIT = 3
 const GOLD_MALL_STOCK_LIMIT = 100
 const NEW_GOODS_THRESHOLD = 100
@@ -49,8 +47,7 @@ function formatMoney(value) {
 function getLockedStoreId(inputStoreId) {
   return (
     normalizeText(inputStoreId) ||
-    normalizeText(wx.getStorageSync(CURRENT_MERCHANT_KEY)) ||
-    normalizeText(wx.getStorageSync(LEGACY_CURRENT_STORE_KEY))
+    normalizeText(merchantCloudService.getLocalMerchantId && merchantCloudService.getLocalMerchantId())
   )
 }
 
@@ -206,6 +203,12 @@ function getStoreContext(inputStoreId) {
   }
 }
 
+async function getRequiredMerchantProfile() {
+  const profile = await merchantCloudService.getMerchantProfile()
+  if (!profile || !normalizeText(profile.merchantId)) return null
+  return profile
+}
+
 async function getStoreName(storeId) {
   try {
     const list = await merchantCloudService.getMerchantList()
@@ -249,6 +252,16 @@ async function fetchStoreGoods(storeId) {
 }
 
 async function getBaseData(params = {}) {
+  const profile = await getRequiredMerchantProfile()
+  if (!profile) {
+    return {
+      hasStoreContext: false,
+      storeId: "",
+      storeName: "未选择会员店",
+      goodsList: []
+    }
+  }
+
   const context = getStoreContext(params.storeId)
   if (!context.hasStoreContext) {
     return Object.assign({}, context, {
@@ -340,6 +353,11 @@ async function getBuyNPageData(params = {}) {
 }
 
 async function updateGoodsFields(goodsId, data) {
+  const profile = await getRequiredMerchantProfile()
+  if (!profile) {
+    return { ok: false, message: "需要商户身份" }
+  }
+
   const safeId = normalizeText(goodsId)
   if (!safeId) {
     return { ok: false, message: "缺少商品" }

@@ -1,0 +1,9 @@
+{
+  "name": "realname_verify_service",
+  "version": "1.0.0",
+  "description": "Submit and query realname verification with id number dedupe",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

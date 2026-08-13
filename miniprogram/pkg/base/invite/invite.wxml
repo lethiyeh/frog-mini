@@ -1,14 +1,33 @@
 <view class="invite-page">
   <view class="invite-header">
-    <fc-header
-      title="邀请卡片"
-      mode="detail"
-      showBack="{{true}}"
-      background="#f5f8f2"
-    />
+
   </view>
 
-  <scroll-view scroll-y class="invite-scroll">
+  <scroll-view wx:if="{{recipientMode}}" scroll-y class="invite-scroll">
+    <view class="relationship-invite-body">
+      <view wx:if="{{recipientLoading}}" class="relationship-state">正在读取邀请…</view>
+      <view wx:elif="{{relationshipError}}" class="relationship-state relationship-state--error">{{relationshipError}}</view>
+      <view wx:else class="relationship-card">
+        <view class="relationship-card__eyebrow">企业邀请</view>
+        <view class="relationship-card__title">{{relationshipInvite.sourceSubjectName}}</view>
+        <view class="relationship-card__id">{{relationshipInvite.sourceSubjectId}}</view>
+        <view class="relationship-card__desc">邀请你加入 Frog Mini 的关系网络。接受后只建立主体关系，不自动改变收益归属。</view>
+        <view class="relationship-target">
+          <view class="relationship-target__label">当前接受身份</view>
+          <view class="relationship-target__name">{{currentTargetName}}</view>
+          <view class="relationship-target__id">{{currentTargetId || '尚未登录'}}</view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{!recipientLoading && !relationshipError}}" class="action-zone">
+      <button class="main-btn" bindtap="acceptRelationshipInvite" hover-class="main-btn--pressed">
+        {{accepting ? '正在加入…' : (currentTargetId ? '以当前身份加入' : '登录或注册后加入')}}
+      </button>
+      <button wx:if="{{currentTargetType !== 'entity'}}" class="sub-btn" bindtap="goCreateEntityForRelationshipInvite" hover-class="sub-btn--pressed">创建企业并加入</button>
+    </view>
+  </scroll-view>
+
+  <scroll-view wx:else scroll-y class="invite-scroll">
     <view class="invite-body">
       <view class="invite-card">
         <view class="invite-card__corner invite-card__corner--tl"></view>
@@ -18,52 +37,14 @@
 
         <view class="invite-hero">
           <image
+            wx:if="{{inviteCoverUrl}}"
             class="invite-hero__image"
             src="{{inviteCoverUrl}}"
-            mode="aspectFill"
+            mode="aspectFit"
           />
-          <view class="invite-hero__mask"></view>
-        </view>
-
-        <view class="invite-card__body">
-          <view class="whisper-card">
-            <view class="whisper-inner">
-              <view class="card-grid"></view>
-
-              <view class="whisper-head">
-                <view class="charles-box">
-                  <image
-                    class="charles-avatar"
-                    src="{{charlesAvatarUrl}}"
-                    mode="aspectFit"
-                  />
-                </view>
-
-                <view class="title-wrap">
-                  <view class="title-row">
-                    <text class="title-name">Charles</text>
-                    <text class="title-suffix">的悄悄话</text>
-                  </view>
-                  <view class="title-tag">SECRET ENTRY</view>
-                </view>
-              </view>
-
-              <view class="whisper-copy">
-                <text>这张邀请卡，</text>
-                <text>不是随手撒的。</text>
-
-                <view class="whisper-gap"></view>
-
-                <text>先发给你真想帮助的朋友、</text>
-                <text>或者是发给你信任的商家。</text>
-
-                <view class="whisper-gap"></view>
-
-                <text>这个世界欢迎真诚和有趣的人。</text>
-                <text>可后面他能继续走多远，</text>
-                <text>还得看他自己。</text>
-              </view>
-            </view>
+          <view wx:else class="invite-hero__placeholder">
+            <view class="invite-hero__placeholder-mark">FC</view>
+            <view class="invite-hero__placeholder-text">邀请卡片加载中...</view>
           </view>
         </view>
       </view>
@@ -72,6 +53,7 @@
         <button
           class="main-btn"
           open-type="share"
+          disabled="{{activeSubject.subjectType === 'entity' && !entityInviteReady}}"
           bindtap="handleShareButtonTap"
           hover-class="main-btn--pressed"
           hover-start-time="0"
@@ -79,7 +61,7 @@
         >
           发送邀请
         </button>
-        <button
+        <button wx:if="{{activeSubject.subjectType !== 'entity'}}"
           class="sub-btn"
           bindtap="handleInvitePosterTap"
           hover-class="sub-btn--pressed"
@@ -105,27 +87,12 @@
           <image
             class="poster-hero__image"
             src="{{inviteCoverUrl}}"
-            mode="aspectFill"
+            mode="aspectFit"
           />
-          <view class="poster-hero__shade"></view>
           <view class="poster-hero__mark">FC INVITE</view>
         </view>
 
         <view class="poster-content">
-          <view class="poster-charles">
-            <view class="poster-charles__avatar-box">
-              <image
-                class="poster-charles__avatar"
-                src="{{charlesAvatarUrl}}"
-                mode="aspectFit"
-              />
-            </view>
-            <view class="poster-charles__text">
-              <view class="poster-title">这张邀请卡，不是随手撒的。</view>
-              <view class="poster-subtitle">扫码进入 FC，成为我的连接节点。</view>
-            </view>
-          </view>
-
           <view class="poster-info">
             <view class="poster-info__line">邀请人：{{nickname}}</view>
             <view class="poster-info__line">FC-ID：{{fcId}}</view>
@@ -139,7 +106,7 @@
             />
           </view>
 
-          <view class="poster-tip">扫码后会通过我的邀请入口进入。</view>
+          <view class="poster-tip">扫码后会通过我的注册链接进入。</view>
         </view>
       </view>
 

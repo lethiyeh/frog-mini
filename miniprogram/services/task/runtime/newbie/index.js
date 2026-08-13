@@ -6,7 +6,10 @@ const treasureWhereTask = require("./tasks/treasure_where")
 const radarGuessTask = require("./tasks/radar_guess")
 const bubbleVisitTask = require("./tasks/bubble_visit")
 
-const { buildNewbieItems } = require("./build-items")
+const {
+  buildNewbieItems,
+  buildNewbieCollectionCards
+} = require("./build-items")
 const {
   loadNewbieState,
   completeNewbieTask,
@@ -43,6 +46,13 @@ module.exports = {
 
   buildItems(options = {}) {
     return buildNewbieItems({
+      tasks,
+      ...options
+    })
+  },
+
+  buildCollectionCards(options = {}) {
+    return buildNewbieCollectionCards({
       tasks,
       ...options
     })

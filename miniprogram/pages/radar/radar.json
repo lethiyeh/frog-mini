@@ -1,11 +1,10 @@
 {
-  "navigationStyle": "custom",
   "enablePullDownRefresh": true,
   "backgroundTextStyle": "dark",
-  "backgroundColor": "#f6f4e8",
-  "backgroundColorTop": "#f6f4e8",
-  "backgroundColorBottom": "#f6f4e8",
-  "usingComponents": {
-    "fc-header": "/components/fc-header/fc-header"
-  }
+  "backgroundColor": "#ffffff",
+  "backgroundColorTop": "#ffffff",
+  "backgroundColorBottom": "#ffffff",
+  "usingComponents": {},
+  "navigationStyle": "custom",
+  "navigationBarTitleText": ""
 }

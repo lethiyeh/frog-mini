@@ -1,10 +1,5 @@
 page {
-  background:
-    radial-gradient(circle at 18% 16%, rgba(17, 17, 17, 0.05) 0 4rpx, transparent 5rpx),
-    linear-gradient(90deg, rgba(17, 17, 17, 0.035) 2rpx, transparent 2rpx),
-    linear-gradient(180deg, rgba(17, 17, 17, 0.035) 2rpx, transparent 2rpx),
-    #f4f5f1;
-  background-size: 120rpx 120rpx, 34rpx 34rpx, 34rpx 34rpx;
+  background: #ffffff;
 }
 
 .activity-module-page {
@@ -68,9 +63,9 @@ page {
   background:
     linear-gradient(180deg, rgba(17, 17, 17, 0.04) 0, rgba(17, 17, 17, 0) 140rpx),
     #ffffff;
-  border: 3rpx solid rgba(17, 17, 17, 0.72);
-  border-radius: 10rpx;
-  box-shadow: 0 0 0 8rpx rgba(17, 17, 17, 0.06), 8rpx 8rpx 0 rgba(17, 17, 17, 0.5);
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .npc-card__grid {
@@ -239,24 +234,29 @@ page {
   position: relative;
   min-height: 172rpx;
   padding: 22rpx 18rpx 20rpx;
-  border: 4rpx solid #111111;
-  border-radius: 0;
   box-sizing: border-box;
   text-align: left;
   color: #111111;
-  box-shadow: 8rpx 8rpx 0 rgba(17, 17, 17, 0.38);
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .primary-action-card::after {
-  border: 0;
 }
 
 .primary-action-card--free {
   background: linear-gradient(180deg, #fff5bd 0%, #ffe373 100%);
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .primary-action-card--relay {
   background: linear-gradient(180deg, #b7ecff 0%, #7bcfff 100%);
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .primary-action-card__code {
@@ -344,14 +344,17 @@ page {
 
 .activity-card {
   padding: 22rpx 20rpx;
-  border: 3rpx solid #111111;
-  border-radius: 0;
   background: #fdfdfd;
-  box-shadow: 6rpx 6rpx 0 rgba(17, 17, 17, 0.18);
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .activity-card--ended {
   background: #f4f6fa;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .activity-card__top {
@@ -399,10 +402,7 @@ page {
 }
 
 .ghost-button {
-  min-height: 68rpx;
   padding: 0 18rpx;
-  border: 3rpx solid #111111;
-  border-radius: 0;
   background: #ffffff;
   color: #111111;
   font-size: 22rpx;
@@ -411,18 +411,29 @@ page {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+  min-height: 96rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .ghost-button::after {
-  border: 0;
 }
 
 .ghost-button--warn {
   background: #ffe3dc;
+  min-height: 96rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .ghost-button--success {
   background: #d8f7e4;
+  min-height: 96rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .empty-panel {

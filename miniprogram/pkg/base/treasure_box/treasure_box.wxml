@@ -1,0 +1,218 @@
+<view class="treasure-box-page">
+  <scroll-view scroll-y class="page-scroll">
+    <view class="page-body">
+      <block wx:if="{{isSelf}}">
+        <view class="rule-panel rule-panel--brief">
+          <view class="rule-panel__npc">
+            <image class="rule-panel__npc-image" src="/images/npc/guaxixi.png" mode="aspectFit" />
+          </view>
+          <view class="rule-panel__content">
+            <view class="rule-panel__desc">
+              这里保存着你发现的商品与活动，同时也是你自己对外展示的宝藏店
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{selectionMode}}" class="selection-panel">
+          <view class="selection-panel__title">正在选择{{selectionSlotText}}</view>
+          <view class="selection-panel__desc">点击一个宝藏替换这个位置，也可以选择空白让它暂时不展示。</view>
+        </view>
+
+        <block wx:if="{{isPartnerWarehouse}}">
+          <view class="partner-warehouse-tabs">
+            <view
+              class="partner-warehouse-tab {{partnerWarehouseTab === 'owned' ? 'partner-warehouse-tab--active' : ''}}"
+              data-tab="owned"
+              bindtap="switchPartnerWarehouseTab"
+              hover-class="partner-warehouse-tab--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >自营商品</view>
+            <view
+              class="partner-warehouse-tab {{partnerWarehouseTab === 'recommend' ? 'partner-warehouse-tab--active' : ''}}"
+              data-tab="recommend"
+              bindtap="switchPartnerWarehouseTab"
+              hover-class="partner-warehouse-tab--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >合作推荐</view>
+          </view>
+
+          <view class="warehouse-toolbar">
+            <view class="warehouse-toolbar__count">{{partnerCurrentCountText}}</view>
+            <view
+              class="warehouse-toolbar__toggle"
+              bindtap="toggleWarehouseDisplayMode"
+              hover-class="warehouse-toolbar__toggle--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >
+              <view class="warehouse-toolbar__icon warehouse-toolbar__icon--{{warehouseDisplayMode}}">
+                <view></view>
+                <view></view>
+                <view></view>
+                <view></view>
+              </view>
+            </view>
+          </view>
+
+          <view wx:if="{{partnerCurrentItems.length}}" class="warehouse-list warehouse-list--{{warehouseDisplayMode}}">
+            <view wx:if="{{selectionMode}}" class="empty-choice empty-choice--{{warehouseDisplayMode}}" bindtap="handleEmptyChoiceTap" hover-class="empty-choice--pressed" hover-start-time="0" hover-stay-time="100">
+              <view class="empty-choice__mark"></view>
+              <view class="empty-choice__text">可以选择它让该位置保持空白</view>
+            </view>
+            <block wx:for="{{partnerCurrentItems}}" wx:key="goodsId">
+              <view
+                class="warehouse-card warehouse-card--{{warehouseDisplayMode}}"
+                data-index="{{index}}"
+                bindtap="openPartnerWarehouseProduct"
+                hover-class="warehouse-card--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >
+                <view class="warehouse-card__media">
+                  <image wx:if="{{item.image}}" class="warehouse-card__image" src="{{item.image}}" mode="aspectFill" />
+                  <view wx:else class="warehouse-card__fallback">{{item.label}}</view>
+                  <view wx:if="{{item.merchantBadgeText}}" class="warehouse-card__badge warehouse-card__badge--merchant">{{item.merchantBadgeText}}</view>
+                </view>
+                <view class="warehouse-card__content">
+                  <view class="warehouse-card__title">{{item.title}}</view>
+                  <view class="warehouse-card__meta">{{item.priceText}}</view>
+                </view>
+                <view
+                  wx:if="{{isSelf}}"
+                  class="warehouse-card__public-toggle {{item.showInTreasureShop ? 'warehouse-card__public-toggle--checked' : ''}}"
+                  data-index="{{index}}"
+                  catchtap="togglePartnerTreasureShopVisible"
+                  hover-class="warehouse-card__public-toggle--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >
+                  <view class="warehouse-card__public-check"></view>
+                </view>
+              </view>
+            </block>
+          </view>
+
+          <view wx:else class="warehouse-empty">
+            {{partnerCurrentEmptyText}}
+          </view>
+        </block>
+
+        <block wx:else>
+          <view wx:if="{{storageItems.length}}" class="warehouse-toolbar">
+            <view class="warehouse-toolbar__count">共 {{storageItems.length}} 个宝藏</view>
+            <view
+              class="warehouse-toolbar__toggle"
+              bindtap="toggleWarehouseDisplayMode"
+              hover-class="warehouse-toolbar__toggle--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >
+              <view class="warehouse-toolbar__icon warehouse-toolbar__icon--{{warehouseDisplayMode}}">
+                <view></view>
+                <view></view>
+                <view></view>
+                <view></view>
+              </view>
+            </view>
+          </view>
+
+          <view wx:if="{{storageItems.length}}" class="warehouse-list warehouse-list--{{warehouseDisplayMode}}">
+            <view class="empty-choice empty-choice--{{warehouseDisplayMode}}" bindtap="handleEmptyChoiceTap" hover-class="empty-choice--pressed" hover-start-time="0" hover-stay-time="100">
+              <view class="empty-choice__mark"></view>
+              <view class="empty-choice__text">可以选择它让该位置保持空白</view>
+            </view>
+            <block wx:for="{{storageItems}}" wx:key="goodsId">
+              <view
+                class="warehouse-card warehouse-card--{{warehouseDisplayMode}} {{item.goodsUnavailable ? 'warehouse-card--unavailable' : ''}}"
+                data-index="{{index}}"
+                bindtap="handleWarehouseItemTap"
+                hover-class="warehouse-card--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >
+                <view class="warehouse-card__media">
+                  <image wx:if="{{item.image}}" class="warehouse-card__image" src="{{item.image}}" mode="aspectFill" />
+                  <view wx:else class="warehouse-card__fallback">{{item.label}}</view>
+                  <view wx:if="{{item.isRecommendOfficer}}" class="warehouse-card__badge">推荐官</view>
+                </view>
+                <view class="warehouse-card__content">
+                  <view class="warehouse-card__title">{{item.title}}</view>
+                  <view class="warehouse-card__meta">{{item.priceText}}</view>
+                  <view wx:if="{{item.goodsUnavailable}}" class="warehouse-card__warn">{{item.goodsUnavailableText}}</view>
+                </view>
+                <view
+                  wx:if="{{isSelf}}"
+                  class="warehouse-card__public-toggle {{item.showInTreasureShop ? 'warehouse-card__public-toggle--checked' : ''}}"
+                  data-storage-index="{{item.storageIndex}}"
+                  catchtap="toggleTreasureShopVisible"
+                  hover-class="warehouse-card__public-toggle--pressed"
+                  hover-start-time="0"
+                  hover-stay-time="100"
+                >
+                  <view class="warehouse-card__public-check"></view>
+                </view>
+              </view>
+            </block>
+          </view>
+
+          <view wx:else class="warehouse-empty">
+            快去发现一个你值得推荐的宝贝，成为TA的推荐官吧
+          </view>
+        </block>
+      </block>
+
+      <block wx:else>
+        <view wx:if="{{publicTreasureList.length}}" class="warehouse-toolbar">
+          <view class="warehouse-toolbar__count">共 {{publicTreasureList.length}} 个{{isPublicPartnerStore ? "商品" : "宝藏"}}</view>
+          <view
+            class="warehouse-toolbar__toggle"
+            bindtap="toggleWarehouseDisplayMode"
+            hover-class="warehouse-toolbar__toggle--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="warehouse-toolbar__icon warehouse-toolbar__icon--{{warehouseDisplayMode}}">
+              <view></view>
+              <view></view>
+              <view></view>
+              <view></view>
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{publicTreasureList.length}}" class="warehouse-list warehouse-list--{{warehouseDisplayMode}}">
+          <block wx:for="{{publicTreasureList}}" wx:key="goodsId">
+            <view
+              class="warehouse-card warehouse-card--{{warehouseDisplayMode}} {{item.goodsUnavailable ? 'warehouse-card--unavailable' : ''}}"
+              data-index="{{index}}"
+              bindtap="openPublicTreasureProduct"
+              hover-class="warehouse-card--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+            >
+              <view class="warehouse-card__media">
+                <image wx:if="{{item.image}}" class="warehouse-card__image" src="{{item.image}}" mode="aspectFill" />
+                <view wx:else class="warehouse-card__fallback">{{item.label}}</view>
+                <view wx:if="{{item.isRecommendOfficer}}" class="warehouse-card__badge">推荐官</view>
+                <view wx:elif="{{item.merchantBadgeText}}" class="warehouse-card__badge warehouse-card__badge--merchant">{{item.merchantBadgeText}}</view>
+              </view>
+              <view class="warehouse-card__content">
+                <view class="warehouse-card__title">{{item.title}}</view>
+                <view class="warehouse-card__meta">{{item.priceText}}</view>
+                <view wx:if="{{item.goodsUnavailable}}" class="warehouse-card__warn">{{item.goodsUnavailableText}}</view>
+              </view>
+            </view>
+          </block>
+        </view>
+
+        <view wx:else class="warehouse-empty">
+          {{isPublicPartnerStore ? "该企业暂无公开在售商品" : "TA还没有公开推荐宝藏"}}
+        </view>
+      </block>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+</view>

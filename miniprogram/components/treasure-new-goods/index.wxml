@@ -1,0 +1,76 @@
+<view class="new-goods-module">
+  <scroll-view class="category-scroll" scroll-x show-scrollbar="{{false}}" scroll-into-view="category-{{currentCategoryIndex}}" scroll-with-animation>
+    <view class="category-row">
+      <block wx:for="{{displayModules}}" wx:key="key" wx:for-item="module">
+        <view
+          id="category-{{index}}"
+          class="category-pill {{currentCategoryIndex === index ? 'category-pill--active' : ''}}"
+          data-index="{{index}}"
+          bindtap="handleCategoryTap"
+        >{{module.tabTitle}}</view>
+      </block>
+    </view>
+  </scroll-view>
+
+  <swiper
+    class="goods-swiper"
+    duration="260"
+    autoplay="{{currentPages.length > 1}}"
+    circular="{{currentPages.length > 1}}"
+    interval="3600"
+    bindchange="handleSwiperChange"
+    current="{{currentPageIndex}}"
+  >
+    <block wx:for="{{currentPages}}" wx:key="key" wx:for-item="pageItem">
+      <swiper-item>
+        <view class="goods-panel">
+          <view
+            class="goods-showcase {{pageItem.item.isPlaceholder ? 'goods-showcase--placeholder' : ''}}"
+          >
+            <view
+              class="goods-hero"
+              style="background: {{pageItem.item.color}};"
+              hover-class="{{pageItem.item.gallery[0] ? 'goods-image--pressed' : 'none'}}"
+              hover-start-time="0"
+              hover-stay-time="90"
+              data-id="{{pageItem.item.id}}"
+              data-placeholder="{{pageItem.item.isPlaceholder}}"
+              bindtap="handleTap"
+            >
+              <image wx:if="{{pageItem.item.gallery[0]}}" class="goods-cell__image" src="{{pageItem.item.gallery[0]}}" mode="aspectFill" />
+              <view class="goods-cell__shade"></view>
+              <view class="goods-hero__copy">
+                <view class="goods-cell__name">{{pageItem.item.name}}</view>
+                <view wx:if="{{pageItem.item.traceIntro}}" class="goods-cell__trace">{{pageItem.item.traceIntro}}</view>
+              </view>
+            </view>
+            <view class="goods-thumbs">
+              <block wx:for="{{thumbIndexes}}" wx:key="*this" wx:for-item="galleryIndex">
+                <view
+                  class="goods-thumb"
+                  style="background: {{pageItem.item.color}};"
+                  hover-class="{{pageItem.item.gallery[galleryIndex] ? 'goods-image--pressed' : 'none'}}"
+                  hover-start-time="0"
+                  hover-stay-time="90"
+                  data-id="{{pageItem.item.gallery[galleryIndex] ? pageItem.item.id : ''}}"
+                  data-placeholder="{{pageItem.item.isPlaceholder || !pageItem.item.gallery[galleryIndex]}}"
+                  bindtap="handleTap"
+                >
+                  <image wx:if="{{pageItem.item.gallery[galleryIndex]}}" class="goods-cell__image" src="{{pageItem.item.gallery[galleryIndex]}}" mode="aspectFill" />
+                  <view wx:else class="goods-thumb__empty">{{pageItem.item.isPlaceholder ? '等待商品' : '暂无更多图片'}}</view>
+                </view>
+              </block>
+            </view>
+          </view>
+        </view>
+      </swiper-item>
+    </block>
+  </swiper>
+
+  <view wx:if="{{currentPages.length > 1}}" class="swiper-dots">
+    <block wx:for="{{currentPages}}" wx:key="key">
+      <view class="swiper-dot {{currentPageIndex === index ? 'swiper-dot--active' : ''}}"></view>
+    </block>
+  </view>
+
+</view>

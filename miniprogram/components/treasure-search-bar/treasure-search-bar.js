@@ -21,6 +21,10 @@ Component({
     value: {
       type: String,
       value: ""
+    },
+    searchFocus: {
+      type: Boolean,
+      value: false
     }
   },
 

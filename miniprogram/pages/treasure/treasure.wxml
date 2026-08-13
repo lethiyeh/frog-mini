@@ -1,11 +1,36 @@
 <view class="page">
-  <view class="page-header">
-    <fc-header
-      title="Treasure"
-      mode="hub"
-      showBack="{{false}}"
-      background="#f3f5f2"
-    />
+
+  <view class="treasure-global-nav" style="{{treasureNavHeaderStyle}}">
+    <view class="treasure-message-capsule" style="{{treasureMessageCapsuleStyle}}">
+      <view class="treasure-capsule-action" bindtap="openInformationCenter">
+        <image class="treasure-message-capsule__icon" src="/images/navigation/message-center.svg" mode="aspectFit" />
+        <view wx:if="{{hasInformationSignal}}" class="global-information-dot"></view>
+      </view>
+      <view class="treasure-capsule-action" bindtap="openTreasureSearch">
+        <image class="treasure-message-capsule__icon" src="/images/navigation/search.svg" mode="aspectFit" />
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{isSearchPanelOpen}}" class="treasure-fixed-tools treasure-search-tools">
+    <view
+      class="treasure-search-back"
+      bindtap="closeTreasureSearch"
+      aria-label="返回找商品"
+      hover-class="treasure-search-back--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >
+      <view class="treasure-search-back__arrow"></view>
+    </view>
+    <treasure-top-bar
+      search-value="{{searchKeyword}}"
+      search-focus="{{searchInputFocus}}"
+      bindsearchinput="handleSearchInput"
+      bindsearch="handleTopSearch"
+      bindclearsearch="handleClearSearch"
+    ></treasure-top-bar>
+    <view class="treasure-search-action" bindtap="handleSearchButtonTap">搜索</view>
   </view>
 
   <scroll-view
@@ -14,14 +39,7 @@
     scroll-with-animation
   >
     <view class="treasure-body">
-      <treasure-top-bar
-        search-value="{{searchKeyword}}"
-        bindsearchinput="handleSearchInput"
-        bindsearch="handleTopSearch"
-        bindclearsearch="handleClearSearch"
-      ></treasure-top-bar>
-
-      <block wx:if="{{!isSearchMode}}">
+      <block wx:if="{{!isSearchPanelOpen}}">
         <view id="featured-anchor">
           <treasure-featured
             items="{{featuredShops}}"
@@ -29,67 +47,106 @@
           ></treasure-featured>
         </view>
 
-        <treasure-public-list></treasure-public-list>
+        <view class="treasure-section-divider"></view>
 
-        <view id="new-shops-anchor">
+        <view class="treasure-module treasure-module--rank">
+          <treasure-public-list></treasure-public-list>
+        </view>
+
+        <view class="treasure-module treasure-module--discover channel-section">
+          <view class="channel-head">
+            <view>
+              <view class="section-title">发现更多值得推荐的宝藏</view>
+            </view>
+          </view>
+
+          <treasure-new-goods
+            goods="{{allGoods}}"
+            bindgoodstap="openNewGoods"
+          ></treasure-new-goods>
+        </view>
+
+        <view class="treasure-module treasure-module--cooperation-goods">
+          <treasure-latest-goods-preview
+            goods="{{allGoods}}"
+            bindgoodstap="openNewGoods"
+            bindviewalltap="openCooperationGoods"
+          ></treasure-latest-goods-preview>
+        </view>
+
+        <view id="new-shops-anchor" class="treasure-module treasure-module--new-shops">
           <treasure-new-shops
             shops="{{newShops}}"
             bindshoptap="openNewShop"
             bindrefreshtap="handleRefreshNewShops"
           ></treasure-new-shops>
         </view>
-
-        <view id="new-goods-anchor">
-          <treasure-new-goods
-            goods="{{newGoods}}"
-            bindgoodstap="openNewGoods"
-            bindrefreshtap="handleRefreshNewGoods"
-          ></treasure-new-goods>
-        </view>
       </block>
 
-      <view wx:else class="search-results-panel">
-        <view class="section-head section-head-alone">
-          <view>
-            <view class="section-tag">SEARCH</view>
-            <view class="section-title">搜索到的宝藏</view>
-          </view>
-          <view class="section-more">{{searchResults.length}} 件</view>
-        </view>
-
-        <view wx:if="{{searchResults.length}}" class="search-result-list">
-          <view
-            wx:for="{{searchResults}}"
-            wx:key="id"
-            class="search-result-card"
-            data-id="{{item.id}}"
-            bindtap="openSearchResult"
-            hover-class="search-result-card--pressed"
-            hover-start-time="0"
-            hover-stay-time="100"
-          >
-            <view class="search-result-image-wrap">
-              <image class="search-result-image" src="{{item.image}}" mode="aspectFill" />
-              <view class="search-result-tag">{{item.badge}}</view>
+      <view wx:elif="{{isSearchMode}}" class="search-results-panel">
+        <block wx:if="{{searchResults.length}}">
+          <view class="section-head section-head-alone">
+            <view>
+              <view class="section-title">搜索到的宝藏</view>
             </view>
-            <view class="search-result-main">
-              <view class="search-result-title">{{item.name}}</view>
-              <view class="search-result-desc">{{item.intro}}</view>
-              <view class="search-result-meta">
-                <text>{{item.shopName}}</text>
-                <text>¥{{item.price}}</text>
+            <view class="search-result-tools">
+              <view class="section-more">{{searchResults.length}} 件</view>
+              <view
+                class="search-layout-toggle"
+                bindtap="toggleSearchLayout"
+                aria-label="{{searchLayoutMode === 'list' ? '切换为双列展示' : '切换为单列展示'}}"
+                hover-class="search-layout-toggle--pressed"
+                hover-start-time="0"
+                hover-stay-time="100"
+              >
+                <view wx:if="{{searchLayoutMode === 'list'}}" class="search-layout-icon search-layout-icon--grid">
+                  <view></view><view></view><view></view><view></view>
+                </view>
+                <view wx:else class="search-layout-icon search-layout-icon--list">
+                  <view></view><view></view><view></view>
+                </view>
               </view>
             </view>
           </view>
-        </view>
+
+          <view class="search-result-list search-result-list--{{searchLayoutMode}}">
+            <view
+              wx:for="{{searchResults}}"
+              wx:key="id"
+              class="search-result-card"
+              data-id="{{item.id}}"
+              bindtap="openSearchResult"
+              hover-class="search-result-card--pressed"
+              hover-start-time="0"
+              hover-stay-time="100"
+              >
+              <view class="search-result-image-wrap">
+                <image class="search-result-image" src="{{item.image}}" mode="aspectFill" />
+              </view>
+              <view class="search-result-main">
+                <view class="search-result-title">{{item.name}}</view>
+                <view class="search-result-desc">{{item.intro}}</view>
+                <view class="search-result-price">¥<text>{{item.price}}</text></view>
+                <view class="search-result-footer">
+                  <view class="search-result-shop">{{item.shopName}}</view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </block>
 
         <view wx:else class="search-empty-card">
-          <view class="search-empty-title">暂时没挖到这个宝藏</view>
-          <view class="search-empty-text">换个关键词再试试。</view>
+          <view class="search-empty-title">没有找到相关宝藏</view>
+          <view class="search-empty-text">换个商品、店铺或关键词试试。</view>
         </view>
       </view>
 
-      <view class="treasure-end">
+      <view wx:else class="treasure-search-start">
+        <view class="treasure-search-start__title">搜索找商品</view>
+        <view class="treasure-search-start__desc">输入商品、店铺或关键词开始搜索。</view>
+      </view>
+
+      <view wx:if="{{!isSearchPanelOpen}}" class="treasure-end">
         <view class="treasure-end__title">这就是现在的全部内容。</view>
         <view class="treasure-end__text">共创开发团队名单</view>
         <view

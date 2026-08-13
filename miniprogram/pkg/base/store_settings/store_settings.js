@@ -1,4 +1,6 @@
-const userStateService = require("../../../shared/services/user-state-service")
+﻿const userStateService = require("../../../shared/services/user-state-service")
+
+const activeSubjectService = require("../../../shared/services/active-subject-service")
 
 const db = wx.cloud.database()
 
@@ -28,11 +30,54 @@ Page({
   },
 
   onLoad(options) {
-    const storeId = options.storeId || wx.getStorageSync("fc_current_store_id") || ""
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return
+
+    const activeSubject = activeSubjectService.readActiveSubject()
+    const activeStoreId = activeSubjectService.isStoreSubject(activeSubject)
+      ? (activeSubject.storeId || activeSubject.merchantId || activeSubject.subjectId)
+      : ""
+    const storeId = options.storeId || activeStoreId || ""
     this.loadStore(storeId)
   },
 
+  getPrivateIdentity() {
+    const fcId = String(wx.getStorageSync("fc_id") || "").trim()
+    const forceVisitorMode = userStateService.isForceVisitorMode()
+    return {
+      fcId,
+      forceVisitorMode,
+      canUseFcIdentity: !!fcId && !forceVisitorMode
+    }
+  },
+
+  ensurePrivateIdentity(message) {
+    const identity = this.getPrivateIdentity()
+    if (identity.canUseFcIdentity) return true
+
+    wx.showModal({
+      title: "更多功能请先登录",
+      content: "",
+      showCancel: true,
+      cancelText: "先返回",
+      confirmText: "去登录",
+      success: res => {
+        if (!res.confirm) {
+          wx.navigateBack()
+          return
+        }
+        if (identity.forceVisitorMode && identity.fcId) userStateService.clearForceVisitorMode()
+        wx.navigateTo({
+          url: identity.forceVisitorMode && identity.fcId
+            ? "/pages/register/register" : "/pages/register/register"
+        })
+      }
+    })
+    return false
+  },
+
   async loadStore(storeId = "") {
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return
+
     const userState = await userStateService.refreshUserState()
     const list = (userState.merchantList || []).map(item => ({
       storeId: item.merchantId || item.id,
@@ -184,6 +229,10 @@ Page({
     })
   },
 
+  openProfileBackgroundEditor() {
+    wx.navigateTo({ url: "/pkg/base/hunter_center/hunter_center?scene=self&openBackground=1" })
+  },
+
   openEditor(e) {
     const key = e.currentTarget.dataset.key
     const title = e.currentTarget.dataset.title
@@ -236,6 +285,8 @@ Page({
   },
 
   async saveEditor() {
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return
+
     const key = this.data.editorKey
     const value = String(this.data.editorValue || "").trim()
 
@@ -832,10 +883,7 @@ Page({
 
     wx.setStorageSync("fc_merchant_store_list", nextList)
 
-    const currentStoreId = wx.getStorageSync("fc_current_store_id") || ""
-    if (currentStoreId === storeId) {
-      wx.removeStorageSync("fc_current_store_id")
-    }
+    wx.removeStorageSync("fc_current_store_id")
   },
 
   async recordDeleteRequest(check) {
@@ -888,6 +936,8 @@ Page({
   },
 
   async handleRequestDelete() {
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return
+
     if (this.data.deleteChecking) return
 
     const storeId = this.data.currentStoreId

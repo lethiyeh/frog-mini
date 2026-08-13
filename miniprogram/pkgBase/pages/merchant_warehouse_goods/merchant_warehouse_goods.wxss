@@ -2,7 +2,7 @@
   min-height: 100vh;
   box-sizing: border-box;
   padding: 48rpx 32rpx;
-  background: #f7f8fa;
+  background: #ffffff;
   color: #2E2E34;
 }
 
@@ -33,13 +33,18 @@
 .goods-card,
 .empty-state {
   box-sizing: border-box;
-  border-radius: 8rpx;
   background: #ffffff;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .stat-card {
   min-height: 116rpx;
   padding: 20rpx 16rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .stat-value {
@@ -59,6 +64,9 @@
 .empty-state {
   margin-bottom: 24rpx;
   padding: 28rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .goods-card__name,
@@ -76,9 +84,12 @@
 
 .card-button,
 .merchant-button {
-  border-radius: 8rpx;
   background: #2E2E34;
   color: #ffffff;
+  min-height: 96rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .card-button {
@@ -86,17 +97,29 @@
   height: 72rpx;
   line-height: 72rpx;
   font-size: 26rpx;
+  min-height: 96rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .card-button--ghost,
 .merchant-button--secondary {
   background: #edf1f7;
   color: #2E2E34;
+  min-height: 96rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .card-button--text {
   background: #ffffff;
   color: #344054;
+  min-height: 96rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .merchant-button {
@@ -105,4 +128,8 @@
   line-height: 88rpx;
   margin-top: 20rpx;
   font-size: 30rpx;
+  min-height: 96rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }

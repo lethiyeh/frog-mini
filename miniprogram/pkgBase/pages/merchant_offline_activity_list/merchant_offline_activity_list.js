@@ -1,5 +1,7 @@
-const radarActivitySpec = require("../../../shared/services/radar_activity_spec")
+﻿const radarActivitySpec = require("../../../shared/services/radar_activity_spec")
 const offlineActivityService = require("../../services/offline_activity_service")
+const merchantCloudService = require("../../services/merchant-cloud-service")
+const userStateService = require("../../../shared/services/user-state-service")
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value))
@@ -22,6 +24,16 @@ function buildSceneByJoinMode(joinMode) {
   return joinMode === "relay_signup" ? "relay" : "free"
 }
 
+function getPrivateIdentity() {
+  const fcId = String(wx.getStorageSync("fc_id") || "").trim()
+  const forceVisitorMode = userStateService.isForceVisitorMode()
+  return {
+    fcId,
+    forceVisitorMode,
+    canUseFcIdentity: !!fcId && !forceVisitorMode
+  }
+}
+
 Page({
   data: {
     currentTab: "ongoing",
@@ -30,10 +42,74 @@ Page({
   },
 
   onShow() {
-    this.refreshActivities()
+    this.ensureMerchantAccess().then(canAccess => {
+      if (canAccess) this.refreshActivities()
+    })
+  },
+
+  async ensureMerchantAccess() {
+    const identity = getPrivateIdentity()
+    if (!identity.canUseFcIdentity) {
+      this.showIdentityGuide("更多功能请先登录", identity)
+      this.setData({
+        ongoingActivities: [],
+        endedActivities: []
+      })
+      return false
+    }
+
+    const profile = await merchantCloudService.getMerchantProfile()
+    if (profile) return true
+
+    this.showMerchantRequiredGuide()
+    this.setData({
+      ongoingActivities: [],
+      endedActivities: []
+    })
+    return false
+  },
+
+  showIdentityGuide(message, identity = getPrivateIdentity()) {
+    wx.showModal({
+      title: "更多功能请先登录",
+      content: "",
+      showCancel: true,
+      cancelText: "先返回",
+      confirmText: "去登录",
+      success: res => {
+        if (!res.confirm) {
+          wx.navigateBack()
+          return
+        }
+        if (identity.forceVisitorMode && identity.fcId) userStateService.clearForceVisitorMode()
+        wx.navigateTo({
+          url: identity.forceVisitorMode && identity.fcId
+            ? "/pages/register/register" : "/pages/register/register"
+        })
+      }
+    })
+  },
+
+  showMerchantRequiredGuide() {
+    wx.showModal({
+      title: "需要商户身份",
+      content: "开通商户身份后，才能管理商户活动。",
+      showCancel: true,
+      cancelText: "先返回",
+      confirmText: "去开通",
+      success: res => {
+        if (res.confirm) {
+          wx.navigateTo({ url: "/pkgBase/pages/merchant_store_create/merchant_store_create" })
+          return
+        }
+        wx.navigateBack()
+      }
+    })
   },
 
   async refreshActivities() {
+    if (!await this.ensureMerchantAccess()) return
+
     const ongoingActivities = []
     const endedActivities = []
     let activityRecords = []
@@ -81,9 +157,12 @@ Page({
   },
 
   handleCreateTap(event) {
-    const scene = String(event.currentTarget.dataset.scene || "free")
-    wx.navigateTo({
-      url: `/pkgBase/pages/merchant_offline_activity_publish/merchant_offline_activity_publish?scene=${scene}`
+    this.ensureMerchantAccess().then(canAccess => {
+      if (!canAccess) return
+      const scene = String(event.currentTarget.dataset.scene || "free")
+      wx.navigateTo({
+        url: `/pkgBase/pages/merchant_offline_activity_publish/merchant_offline_activity_publish?scene=${scene}`
+      })
     })
   },
 
@@ -93,15 +172,25 @@ Page({
   },
 
   handleEditTap(event) {
-    const id = String(event.currentTarget.dataset.id || "")
-    if (!id) return
+    this.ensureMerchantAccess().then(canAccess => {
+      if (!canAccess) return
+      const id = String(event.currentTarget.dataset.id || "")
+      if (!id) return
 
-    wx.navigateTo({
-      url: `/pkgBase/pages/merchant_offline_activity_publish/merchant_offline_activity_publish?id=${id}`
+      wx.navigateTo({
+        url: `/pkgBase/pages/merchant_offline_activity_publish/merchant_offline_activity_publish?id=${id}`
+      })
     })
   },
 
   handleCloseTap(event) {
+    this.ensureMerchantAccess().then(canAccess => {
+      if (!canAccess) return
+      this.closeActivity(event)
+    })
+  },
+
+  closeActivity(event) {
     const id = String(event.currentTarget.dataset.id || "")
     if (!id) return
 
@@ -135,31 +224,42 @@ Page({
   },
 
   handleViewTap(event) {
-    const id = String(event.currentTarget.dataset.id || "")
-    if (!id) return
+    this.ensureMerchantAccess().then(canAccess => {
+      if (!canAccess) return
+      const id = String(event.currentTarget.dataset.id || "")
+      if (!id) return
 
-    wx.navigateTo({
-      url: `/pkgBase/pages/merchant_offline_activity_publish/merchant_offline_activity_publish?id=${id}&readonly=1`
+      wx.navigateTo({
+        url: `/pkgBase/pages/merchant_offline_activity_publish/merchant_offline_activity_publish?id=${id}&readonly=1`
+      })
     })
   },
 
   handleDuplicateTap(event) {
-    const id = String(event.currentTarget.dataset.id || "")
-    const scene = String(event.currentTarget.dataset.scene || "free")
-    if (!id) return
+    this.ensureMerchantAccess().then(canAccess => {
+      if (!canAccess) return
+      const id = String(event.currentTarget.dataset.id || "")
+      const scene = String(event.currentTarget.dataset.scene || "free")
+      if (!id) return
 
-    wx.navigateTo({
-      url: `/pkgBase/pages/merchant_offline_activity_publish/merchant_offline_activity_publish?duplicateId=${id}&scene=${scene}`
+      wx.navigateTo({
+        url: `/pkgBase/pages/merchant_offline_activity_publish/merchant_offline_activity_publish?duplicateId=${id}&scene=${scene}`
+      })
     })
   },
 
   handleRelaunchTap(event) {
-    const id = String(event.currentTarget.dataset.id || "")
-    const scene = String(event.currentTarget.dataset.scene || "free")
-    if (!id) return
+    this.ensureMerchantAccess().then(canAccess => {
+      if (!canAccess) return
+      const id = String(event.currentTarget.dataset.id || "")
+      const scene = String(event.currentTarget.dataset.scene || "free")
+      if (!id) return
 
-    wx.navigateTo({
-      url: `/pkgBase/pages/merchant_offline_activity_publish/merchant_offline_activity_publish?relaunchId=${id}&scene=${scene}`
+      wx.navigateTo({
+        url: `/pkgBase/pages/merchant_offline_activity_publish/merchant_offline_activity_publish?relaunchId=${id}&scene=${scene}`
+      })
     })
-  }
+  },
+
+  noop() {}
 })

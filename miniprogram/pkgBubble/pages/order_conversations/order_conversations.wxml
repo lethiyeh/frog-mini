@@ -1,0 +1,62 @@
+<view class="conversation-page">
+  <scroll-view
+    class="conversation-scroll"
+    scroll-y
+    lower-threshold="120"
+    bindscrolltolower="loadMore"
+    refresher-enabled
+    refresher-triggered="{{refreshing}}"
+    bindrefresherrefresh="refreshConversations"
+    enhanced
+    show-scrollbar="{{false}}"
+  >
+    <view class="conversation-shell">
+      <view wx:if="{{loading}}" class="page-state">
+        <view class="page-state__title">正在读取订单消息</view>
+        <view class="page-state__desc">正在核验当前身份和会话权限。</view>
+      </view>
+
+      <view wx:elif="{{loadError && !conversations.length}}" class="page-state">
+        <view class="page-state__title">暂时无法读取消息</view>
+        <view class="page-state__desc">{{loadError}}</view>
+        <view class="page-state__button" bindtap="retryLoad">重新加载</view>
+      </view>
+
+      <view wx:elif="{{!conversations.length}}" class="page-state">
+        <view class="page-state__mark">聊</view>
+        <view class="page-state__title">还没有订单对话</view>
+        <view class="page-state__desc">围绕订单联系商家或买家后，会话会显示在这里。</view>
+      </view>
+
+      <view wx:else class="conversation-list">
+        <view
+          wx:for="{{conversations}}"
+          wx:key="conversationId"
+          class="conversation-card"
+          data-id="{{item.conversationId}}"
+          bindtap="openConversation"
+          hover-class="conversation-card--pressed"
+        >
+          <image wx:if="{{item.counterpartAvatar}}" class="conversation-avatar" src="{{item.counterpartAvatar}}" mode="aspectFill" />
+          <view wx:else class="conversation-avatar conversation-avatar--text">{{item.counterpartAvatarText}}</view>
+
+          <view class="conversation-main">
+            <view class="conversation-top">
+              <view class="conversation-name">{{item.counterpartName}}</view>
+              <view class="conversation-time">{{item.timeText}}</view>
+            </view>
+            <view class="conversation-context">{{item.contextTitle}} · {{item.contextSubtitle}}</view>
+            <view class="conversation-bottom">
+              <view class="conversation-preview">{{item.lastMessageText}}</view>
+              <view wx:if="{{item.unreadCount}}" class="conversation-unread">{{item.unreadText}}</view>
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{loadingMore}}" class="list-footer">正在加载更多...</view>
+        <view wx:elif="{{hasMore}}" class="list-footer" bindtap="loadMore">继续加载</view>
+        <view wx:else class="list-footer">已经到底了</view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

@@ -1,0 +1,39 @@
+<view class="text-editor-page">
+
+  <view class="text-editor-content">
+    <textarea
+      class="text-input {{type === 'text_title' ? 'text-input--title' : ''}} {{align === 'center' ? 'text-input--center' : ''}}"
+      value="{{content}}"
+      placeholder="{{placeholder}}"
+      maxlength="{{type === 'text_title' ? 80 : 500}}"
+      cursor-spacing="120"
+      auto-focus="{{true}}"
+      show-confirm-bar="{{false}}"
+      bindinput="handleInput"
+    />
+
+    <view class="tool-row">
+      <view
+        class="align-button {{align === 'left' ? 'align-button--active' : ''}}"
+        data-align="left"
+        bindtap="handleAlignTap"
+      >左</view>
+      <view
+        class="align-button {{align === 'center' ? 'align-button--active' : ''}}"
+        data-align="center"
+        bindtap="handleAlignTap"
+      >中</view>
+      <view class="paragraph-button">添加段落</view>
+    </view>
+  </view>
+
+  <view class="bottom-action">
+    <button
+      class="done-button"
+      bindtap="handleDone"
+      hover-class="done-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >完成</button>
+  </view>
+</view>

@@ -1,0 +1,92 @@
+<view class="challenge-page">
+  <scroll-view scroll-y class="challenge-scroll">
+    <view class="challenge-body">
+      <view class="hero-card">
+        <view class="hero-copy">
+          <view class="hero-kicker">Frog Mini</view>
+          <view class="hero-title">轻创业挑战赛</view>
+          <view class="hero-subtitle">用一个商品、一个任务、一次推荐，完成你的一人公司第一小步。</view>
+        </view>
+
+        <view class="guide-row">
+          <image class="guide-avatar" src="{{guideRole.avatar}}" mode="aspectFit" />
+          <view class="guide-bubble">
+            <view class="guide-name">{{guideRole.name}}的悄悄话</view>
+            <view class="guide-text">{{guideRole.text}}</view>
+          </view>
+        </view>
+
+        <button
+          class="start-button"
+          hover-class="start-button--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+          bindtap="handleStartTap"
+        >开始挑战</button>
+      </view>
+
+      <view class="section">
+        <view class="section-title">三步开始</view>
+        <view class="step-list">
+          <view wx:for="{{steps}}" wx:key="no" class="step-card">
+            <view class="step-no">{{item.no}}</view>
+            <view class="step-main">
+              <view class="step-title">{{item.title}}</view>
+              <view class="step-desc">{{item.desc}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-title">任务类型</view>
+        <view class="type-grid">
+          <view
+            wx:for="{{taskTypes}}"
+            wx:key="key"
+            class="type-card"
+            style="background: {{item.color}};"
+            data-key="{{item.key}}"
+            bindtap="handleTypeTap"
+            hover-class="type-card--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="type-title">{{item.title}}</view>
+            <view class="type-desc">{{item.desc}}</view>
+            <view class="type-action">{{item.actionText}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-title">精选任务</view>
+        <view class="task-list">
+          <view
+            wx:for="{{featuredTasks}}"
+            wx:key="title"
+            class="task-card"
+            data-index="{{index}}"
+            bindtap="handleTaskTap"
+            hover-class="task-card--pressed"
+            hover-start-time="0"
+            hover-stay-time="100"
+          >
+            <view class="task-head">
+              <view class="task-title">{{item.title}}</view>
+              <view class="task-difficulty">{{item.difficulty}}</view>
+            </view>
+            <view class="task-target">适合：{{item.targetUser}}</view>
+            <view class="task-reward">{{item.rewardText}}</view>
+            <view class="task-action">{{item.actionText}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="rule-card">
+        <view class="rule-title">规则说明</view>
+        <view class="rule-text">奖励只在有效购买后产生。退款、异常订单、自买自推不计入奖励。</view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

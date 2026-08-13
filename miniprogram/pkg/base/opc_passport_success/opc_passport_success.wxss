@@ -1,0 +1,140 @@
+page {
+  background: #FFFFFF;
+}
+
+.passport-success-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 120rpx 36rpx 240rpx;
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+}
+
+.passport-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.opc-passport-card {
+  position: relative;
+  width: 100%;
+  min-height: 360rpx;
+  padding: 42rpx 40rpx 34rpx;
+  border: 2rpx solid rgba(0, 184, 107, 0.74);
+  border-radius: 20rpx;
+  background:
+    radial-gradient(circle at 82% 8%, rgba(255, 255, 255, 0.72) 0, rgba(255, 255, 255, 0) 210rpx),
+    linear-gradient(135deg, #F7FCF3 0%, #EAF8E2 100%);
+  box-shadow:
+    0 24rpx 46rpx rgba(0, 60, 36, 0.14),
+    0 8rpx 18rpx rgba(0, 184, 107, 0.14),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.86),
+    inset 0 -2rpx 0 rgba(0, 184, 107, 0.18);
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.opc-passport-brand {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 250rpx;
+  transform: translateY(-14rpx);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.opc-passport-brand__logo {
+  width: 280rpx;
+  height: 82rpx;
+  display: block;
+}
+
+.opc-passport-brand__sub {
+  margin-top: 12rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.opc-passport-brand__mark {
+  color: rgba(30, 39, 50, 0.82);
+  font-size: 19rpx;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.opc-passport-brand__line {
+  width: 20rpx;
+  height: 3rpx;
+  border-radius: 999rpx;
+  background: #58B878;
+}
+
+.opc-passport-brand__name {
+  color: rgba(60, 70, 84, 0.46);
+  font-size: 14rpx;
+  line-height: 1;
+  font-weight: 500;
+}
+
+.opc-passport-card__meta {
+  position: absolute;
+  right: 42rpx;
+  bottom: 34rpx;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8rpx;
+  color: rgba(30, 39, 50, 0.52);
+  font-size: 20rpx;
+  line-height: 1;
+  font-weight: 500;
+}
+
+.bottom-submit-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20rpx 36rpx calc(env(safe-area-inset-bottom) + 22rpx);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), #FFFFFF 26%, #FFFFFF 100%);
+}
+
+.bottom-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 100%;
+  height: 96rpx;
+  margin: 0;
+  padding: 0 28rpx;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 14rpx;
+  background: #003C24;
+  color: #FFFFFF;
+  font-size: 38rpx;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.bottom-submit::after {
+  border: 0;
+}

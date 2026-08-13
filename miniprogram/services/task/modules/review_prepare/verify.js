@@ -48,7 +48,7 @@ module.exports = {
 
   actionText: "去实名",
   routeType: "navigate",
-  url: "/pages/realname_verify/realname_verify",
+  url: "/pkg/base/realname_verify/realname_verify",
 
   rewardText: "+100金币",
   reward: {

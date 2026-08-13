@@ -1,0 +1,9 @@
+{
+  "name": "bubble_view_touch",
+  "version": "1.0.0",
+  "description": "Count unique registered FC-ID views for Bubble stickers",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

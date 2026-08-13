@@ -17,10 +17,9 @@
 }
 
 .task-duel-hero:active {
-  transform: translateY(6rpx);
-  box-shadow:
-    inset 0 -3rpx 0 rgba(0, 128, 88, 0.18),
-    0 4rpx 12rpx rgba(3, 171, 125, 0.12);
+  transform: translateY(9rpx) scale(0.982);
+  box-shadow: 1rpx 1rpx 0 #2E2E34, inset 0 8rpx 0 rgba(31, 36, 48, 0.14);
+  opacity: 0.96;
 }
 
 .task-duel-hero__grid {
@@ -89,19 +88,17 @@
 .task-duel-card {
   overflow: hidden;
   min-width: 0;
-  border-radius: 18rpx;
   background: #ffffff;
-  box-shadow:
-    0 8rpx 0 rgba(0, 122, 88, 0.1),
-    0 16rpx 28rpx rgba(0, 122, 88, 0.12);
   transition: transform 80ms ease, box-shadow 80ms ease;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .task-duel-card:active {
-  transform: translateY(6rpx);
-  box-shadow:
-    0 2rpx 0 rgba(0, 122, 88, 0.1),
-    0 8rpx 16rpx rgba(0, 122, 88, 0.1);
+  transform: translateY(9rpx) scale(0.982);
+  box-shadow: 1rpx 1rpx 0 #2E2E34, inset 0 8rpx 0 rgba(31, 36, 48, 0.14);
+  opacity: 0.96;
 }
 
 .task-duel-card__visual {
@@ -189,6 +186,16 @@
   color: #1f2430;
 }
 
+.collection-section--newbieWall .collection-section__head {
+  margin-bottom: 14rpx;
+}
+
+.collection-section--newbieWall .collection-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14rpx;
+}
+
 .collection-grid {
   display: flex;
   flex-wrap: wrap;
@@ -201,17 +208,31 @@
   min-height: 336rpx;
   padding: 16rpx 16rpx 18rpx;
   box-sizing: border-box;
-  border-radius: 18rpx;
   overflow: hidden;
   background: #ffffff;
-  border: 2rpx solid #d7dde5;
-  box-shadow: 0 4rpx 0 rgba(31, 36, 48, 0.05);
   transition: transform 80ms ease, box-shadow 80ms ease;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
+}
+
+.collection-section--newbieWall .collection-card {
+  width: auto;
+  min-width: 0;
+  min-height: 166rpx;
+  padding: 10rpx 8rpx 12rpx;
+}
+
+.collection-section--newbieWall .collection-card__outer-frame,
+.collection-section--newbieWall .collection-card__inner-frame,
+.collection-section--newbieWall .collection-card__divider {
+  display: none;
 }
 
 .collection-card--collected:active {
-  transform: translateY(6rpx);
-  box-shadow: 0 1rpx 0 rgba(31, 36, 48, 0.05);
+  transform: translateY(9rpx) scale(0.982);
+  box-shadow: 1rpx 1rpx 0 #2E2E34, inset 0 8rpx 0 rgba(31, 36, 48, 0.14);
+  opacity: 0.96;
 }
 
 .collection-card__outer-frame {
@@ -242,6 +263,11 @@
   border: 2rpx solid rgba(31, 36, 48, 0.06);
 }
 
+.collection-section--newbieWall .collection-card__preview {
+  margin-bottom: 8rpx;
+  border-radius: 12rpx;
+}
+
 .collection-card__preview-grid {
   position: absolute;
   inset: 0;
@@ -264,11 +290,80 @@
   justify-content: center;
 }
 
+.collection-section--newbieWall .collection-card__preview-shell {
+  padding: 10rpx;
+}
+
+.collection-card__slot-index {
+  width: 64rpx;
+  height: 44rpx;
+  border-radius: 999rpx;
+  background: rgba(46, 46, 52, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #A9A39A;
+  font-size: 22rpx;
+  line-height: 1;
+  font-weight: 900;
+}
+
 .collection-card__preview-image,
 .collection-card__preview-placeholder {
   width: 100%;
   height: 100%;
   display: block;
+}
+
+.collection-card__newbie-icon {
+  position: relative;
+  width: 118rpx;
+  height: 118rpx;
+  border-radius: 24rpx;
+  border: 2rpx solid rgba(46, 46, 52, 0.18);
+  background: #C9E38A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10rpx 22rpx rgba(46, 46, 52, 0.12);
+  overflow: hidden;
+}
+
+.collection-card__newbie-icon-text {
+  position: relative;
+  z-index: 2;
+  color: #68727C;
+  font-size: 40rpx;
+  line-height: 1;
+  font-weight: 900;
+}
+
+.collection-card__newbie-spark {
+  position: absolute;
+  right: 18rpx;
+  bottom: 18rpx;
+  width: 22rpx;
+  height: 22rpx;
+  background: rgba(255, 253, 247, 0.94);
+  box-shadow:
+    -22rpx 0 0 rgba(255, 253, 247, 0.62),
+    0 -22rpx 0 rgba(255, 253, 247, 0.50);
+}
+
+.collection-card__newbie-icon--unique_identity {
+  background: #D8C8EA;
+}
+
+.collection-card__newbie-icon--treasure_where {
+  background: #F3D36B;
+}
+
+.collection-card__newbie-icon--radar_guess {
+  background: #8FC9F0;
+}
+
+.collection-card__newbie-icon--bubble_visit {
+  background: #F7D7DA;
 }
 
 .collection-card__preview-placeholder {
@@ -295,6 +390,11 @@
   justify-content: center;
 }
 
+.collection-section--newbieWall .collection-card__bottom {
+  min-height: 44rpx;
+  padding: 0;
+}
+
 .collection-card__name {
   text-align: center;
   font-size: 32rpx;
@@ -302,6 +402,12 @@
   font-weight: 800;
   color: #1f2430;
   word-break: break-all;
+}
+
+.collection-section--newbieWall .collection-card__name {
+  font-size: 20rpx;
+  line-height: 1.18;
+  font-weight: 900;
 }
 
 .collection-card__locked-mask {
@@ -338,44 +444,92 @@
 .collection-card--locked {
   background: #f3f4f6;
   border-color: #d6d9de;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
+}
+
+.collection-section--newbieWall .collection-card--locked {
+  background: #FFFDF7;
+  border: 2rpx solid #D9DFE5;
+  box-shadow: none;
+}
+
+.collection-section--newbieWall .collection-card--locked .collection-card__preview {
+  background: #F6F7F8;
 }
 
 .collection-card--locked .collection-card__name {
   color: #8b93a1;
 }
 
+.collection-section--newbieWall .collection-card--locked .collection-card__name {
+  color: #8A949E;
+}
+
+.collection-section--newbieWall .collection-card__locked-mask,
+.collection-section--newbieWall .collection-card__locked-chip {
+  display: none;
+}
+
+.collection-section--newbieWall .collection-card--collected {
+  background: #ffffff;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 5rpx 5rpx 0 #2E2E34;
+}
+
+.collection-card--newbie.collection-card--collected .collection-card__preview-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .collection-card--collected.collection-card--green {
   background: #ffffff;
   border-color: #d6eac7;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .collection-card--collected.collection-card--orange {
   background: #ffffff;
   border-color: #eadbbd;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .collection-card--collected.collection-card--purple {
   background: #ffffff;
   border-color: #d6eac7;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .collection-card--collected.collection-card--blue {
   background: #ffffff;
   border-color: #d4e6dc;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .task-empty-card {
   padding: 36rpx 28rpx;
-  border-radius: 28rpx;
   background: #ffffff;
-  border: 2rpx solid rgba(31, 36, 48, 0.08);
-  box-shadow: 0 4rpx 0 rgba(31, 36, 48, 0.04);
   transition: transform 80ms ease, box-shadow 80ms ease;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .task-empty-card:active {
-  transform: translateY(5rpx);
-  box-shadow: 0 1rpx 0 rgba(31, 36, 48, 0.04);
+  transform: translateY(9rpx) scale(0.982);
+  box-shadow: 1rpx 1rpx 0 #2E2E34, inset 0 8rpx 0 rgba(31, 36, 48, 0.14);
+  opacity: 0.96;
 }
 
 .task-empty-title {
@@ -421,17 +575,18 @@
 }
 
 .task-item-card {
-  border-radius: 18rpx;
   padding: 24rpx;
   background: #ffffff;
-  border: 2rpx solid rgba(31, 36, 48, 0.08);
-  box-shadow: 0 4rpx 0 rgba(31, 36, 48, 0.04);
   transition: transform 80ms ease, box-shadow 80ms ease;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .task-item-card:active {
-  transform: translateY(5rpx);
-  box-shadow: 0 1rpx 0 rgba(31, 36, 48, 0.04);
+  transform: translateY(9rpx) scale(0.982);
+  box-shadow: 1rpx 1rpx 0 #2E2E34, inset 0 8rpx 0 rgba(31, 36, 48, 0.14);
+  opacity: 0.96;
 }
 
 .task-item-main {
@@ -497,6 +652,7 @@
 }
 
 .task-item-action:active {
-  transform: translateY(4rpx);
-  box-shadow: 0 1rpx 0 rgba(27, 100, 29, 0.22);
+  transform: translateY(9rpx) scale(0.982);
+  box-shadow: 1rpx 1rpx 0 #2E2E34, inset 0 8rpx 0 rgba(31, 36, 48, 0.14);
+  opacity: 0.96;
 }

@@ -8,21 +8,6 @@
     <view class="ring r1"></view>
   </view>
 
-  <view class="safe-top"></view>
-
-  <view class="nav">
-    <view
-      class="back"
-      bindtap="goBack"
-      hover-class="back--pressed"
-      hover-start-time="0"
-      hover-stay-time="100"
-    >
-      返回
-    </view>
-    <view class="nav-space"></view>
-  </view>
-
   <view class="signal-row">
     <view class="signal-bar">
       <view class="signal-dot"></view>

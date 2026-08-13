@@ -5,14 +5,10 @@
     hover-start-time="0"
     hover-stay-time="100"
   >
-    <view class="top-search-icon" bindtap="tapSearch">
-      <view class="top-search-icon__ring"></view>
-      <view class="top-search-icon__handle"></view>
-    </view>
-
     <input
       class="top-search-input"
       value="{{value}}"
+      focus="{{searchFocus}}"
       placeholder="{{placeholder || '搜索宝藏 / 店铺 / 关键词'}}"
       placeholder-class="top-search-input-placeholder"
       confirm-type="search"

@@ -1,109 +1,121 @@
-const customerService = require("../../services/merchant-customer-service")
+const memberService = require("../../services/merchant-member-service")
+const merchantAccessGuard = require("../../services/merchant-access-guard")
+
+function normalizeNumber(value) {
+  const number = Number(value || 0)
+  return Number.isFinite(number) ? number : 0
+}
+
+function formatCustomerDate(timestamp) {
+  const value = normalizeNumber(timestamp)
+  if (!value) return "成交后成为客户"
+
+  const date = new Date(value)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+  return `${year}年${month}月${day}日成为客户`
+}
+
+function normalizeCustomer(member = {}) {
+  return Object.assign({}, member, {
+    customerDateText: formatCustomerDate(member.firstActionTimestamp),
+    treasureOrderCount: normalizeNumber(member.treasureOrderCount || member.orderCount),
+    radarActivityCount: normalizeNumber(member.radarActivityCount || member.activityCount)
+  })
+}
+
+function filterCustomers(customers, filterKey) {
+  if (filterKey === "goods") return customers.filter(item => item.treasureOrderCount > 0)
+  if (filterKey === "activities") return customers.filter(item => item.radarActivityCount > 0)
+  return customers
+}
+
+function countRecent(customers, days) {
+  const now = Date.now()
+  const range = days * 24 * 60 * 60 * 1000
+  return customers.filter(item => {
+    const timestamp = normalizeNumber(item.firstActionTimestamp)
+    return timestamp > 0 && now - timestamp <= range
+  }).length
+}
 
 Page({
   data: {
-    loading: false,
-    pageStoreId: "",
-    hasStoreContext: true,
-    storeId: "",
-    storeName: "当前会员店",
+    loading: true,
+    customers: [],
+    visibleCustomers: [],
+    activeFilter: "all",
     customerTotal: 0,
-    oldCustomerTotal: 0,
-    repurchaseCustomerTotal: 0,
-    hasCustomerData: false,
-    statCards: [],
-    customers: []
+    sevenDayNew: 0,
+    thirtyDayNew: 0,
+    goodsCustomerTotal: 0,
+    activityCustomerTotal: 0,
+    hasCustomers: false
   },
 
-  async onLoad(options) {
-    const pageStoreId = (options && (options.storeId || options.id)) || ""
-    this.setData({ pageStoreId })
-    await this.loadCustomerArchive(options || {})
+  async onLoad() {
+    if (!(await this.ensureMerchantAccess())) return
+    await this.loadCustomers()
   },
 
-  async onShow() {
-    await this.loadCustomerArchive()
+  ensureMerchantAccess(options = {}) {
+    return merchantAccessGuard.ensureMerchantAccess(this, Object.assign({
+      identityMessage: "更多功能请先登录",
+      merchantMessage: "完成企业主体认证后，才能查看企业客户。"
+    }, options))
   },
 
-  buildViewData(archive) {
-    const data = archive || {}
-    const hasStoreContext = data.hasStoreContext !== false
-    const customerTotal = Number(data.customerTotal || 0)
-    const oldCustomerTotal = Number(data.oldCustomerTotal || 0)
-    const repurchaseCustomerTotal = Number(data.repurchaseCustomerTotal || 0)
-
-    return {
-      hasStoreContext,
-      storeId: data.storeId || "",
-      storeName: data.storeName || "当前会员店",
-      customerTotal,
-      oldCustomerTotal,
-      repurchaseCustomerTotal,
-      hasCustomerData: customerTotal > 0,
-      customers: data.customers || [],
-      statCards: [
-        {
-          key: "customerTotal",
-          label: "客户总数",
-          value: customerTotal
-        },
-        {
-          key: "oldCustomerTotal",
-          label: "老客户数",
-          value: oldCustomerTotal
-        },
-        {
-          key: "repurchaseCustomerTotal",
-          label: "复购客户数",
-          value: repurchaseCustomerTotal
-        }
-      ]
-    }
-  },
-
-  async loadCustomerArchive(options = {}) {
+  async loadCustomers() {
     this.setData({ loading: true })
 
     try {
-      const archive = await customerService.getMerchantCustomerArchive({
-        storeId: options.storeId || options.id || this.data.pageStoreId
+      const archive = await memberService.getMerchantMemberArchive()
+      const customers = (archive.members || []).map(normalizeCustomer)
+
+      this.setData({
+        customers,
+        visibleCustomers: filterCustomers(customers, this.data.activeFilter),
+        customerTotal: customers.length,
+        sevenDayNew: countRecent(customers, 7),
+        thirtyDayNew: countRecent(customers, 30),
+        goodsCustomerTotal: customers.filter(item => item.treasureOrderCount > 0).length,
+        activityCustomerTotal: customers.filter(item => item.radarActivityCount > 0).length,
+        hasCustomers: customers.length > 0,
+        loading: false
       })
-      this.setData(this.buildViewData(archive))
     } catch (error) {
-      console.error("读取老客户资料失败：", error)
-      wx.showToast({
-        title: "客户资料读取失败",
-        icon: "none"
+      console.error("读取全部客户失败：", error)
+      this.setData({
+        customers: [],
+        visibleCustomers: [],
+        customerTotal: 0,
+        sevenDayNew: 0,
+        thirtyDayNew: 0,
+        goodsCustomerTotal: 0,
+        activityCustomerTotal: 0,
+        hasCustomers: false,
+        loading: false
       })
-    } finally {
-      this.setData({ loading: false })
+      wx.showToast({ title: "客户数据读取失败", icon: "none" })
     }
   },
 
-  handleBackHome() {
-    wx.navigateTo({
-      url: "/pkgBase/pages/merchant_home/merchant_home"
+  handleFilterTap(event) {
+    const key = String(event.currentTarget.dataset.key || "all").trim()
+    if (!["all", "goods", "activities"].includes(key) || key === this.data.activeFilter) return
+    this.setData({
+      activeFilter: key,
+      visibleCustomers: filterCustomers(this.data.customers, key)
     })
   },
 
-  handleGoStoreList() {
-    wx.navigateTo({
-      url: "/pkgBase/pages/merchant_store_list/merchant_store_list"
-    })
-  },
-
-  openCustomerProfile(e) {
-    const targetFcId = String((e.currentTarget.dataset.fcId || "")).trim()
-    if (!targetFcId) {
-      wx.showToast({
-        title: "客户主页整理中",
-        icon: "none"
-      })
-      return
-    }
+  handleCustomerTap(event) {
+    const id = String(event.currentTarget.dataset.id || "").trim()
+    if (!id) return
 
     wx.navigateTo({
-      url: `/pkg/base/hunter_center/hunter_center?targetFcId=${encodeURIComponent(targetFcId)}`
+      url: `/pkgBase/pages/merchant_member_detail/merchant_member_detail?id=${encodeURIComponent(id)}`
     })
   }
 })

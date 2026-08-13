@@ -1,0 +1,30 @@
+<view class="passport-success-page">
+  <view class="passport-stage">
+    <view class="opc-passport-card">
+      <view class="opc-passport-brand">
+        <image
+          class="opc-passport-brand__logo"
+          src="/images/brand/opc-logo.png"
+          mode="aspectFit"
+        />
+        <view class="opc-passport-brand__sub">
+          <text class="opc-passport-brand__mark">O P C</text>
+          <view class="opc-passport-brand__line"></view>
+          <text class="opc-passport-brand__name">O N E  P E R S O N  C O M P A N Y</text>
+        </view>
+      </view>
+
+      <view class="opc-passport-card__meta">
+        <text>{{fcId || "FC-PENDING"}}</text>
+        <text>Joined {{joinDate || "Pending"}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-submit-wrap">
+    <button
+      class="bottom-submit"
+      bindtap="acceptPassport"
+    >开心收下</button>
+  </view>
+</view>

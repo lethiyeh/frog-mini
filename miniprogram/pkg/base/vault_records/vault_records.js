@@ -1,5 +1,6 @@
-const db = wx.cloud.database()
+﻿const db = wx.cloud.database()
 const ORDERS_COLLECTION = "orders"
+const userStateService = require("../../../shared/services/user-state-service")
 
 Page({
   data: {
@@ -17,11 +18,48 @@ Page({
   allMergedOrders: [],
 
   onLoad() {
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return
     this.resetAndLoad()
   },
 
   onReachBottom() {
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return
     this.loadMore()
+  },
+
+  getPrivateIdentity() {
+    const fcId = this.normalizeText(wx.getStorageSync("fc_id"))
+    const forceVisitorMode = userStateService.isForceVisitorMode()
+    return {
+      fcId,
+      forceVisitorMode,
+      canUseFcIdentity: !!fcId && !forceVisitorMode
+    }
+  },
+
+  ensurePrivateIdentity(message) {
+    const identity = this.getPrivateIdentity()
+    if (identity.canUseFcIdentity) return true
+
+    wx.showModal({
+      title: "更多功能请先登录",
+      content: "",
+      showCancel: true,
+      cancelText: "先返回",
+      confirmText: "去登录",
+      success: res => {
+        if (!res.confirm) {
+          wx.navigateBack()
+          return
+        }
+        if (identity.forceVisitorMode && identity.fcId) userStateService.clearForceVisitorMode()
+        wx.navigateTo({
+          url: identity.forceVisitorMode && identity.fcId
+            ? "/pages/register/register" : "/pages/register/register"
+        })
+      }
+    })
+    return false
   },
 
   normalizeText(value) {
@@ -246,6 +284,8 @@ Page({
   },
 
   async resetAndLoad() {
+    if (!this.ensurePrivateIdentity("更多功能请先登录")) return
+
     this.pageNo = 0
     this.allMergedOrders = []
     this.setData({
@@ -257,7 +297,8 @@ Page({
   },
 
   async loadAllData() {
-    const fcId = wx.getStorageSync("fc_id") || ""
+    const identity = this.getPrivateIdentity()
+    const fcId = identity.canUseFcIdentity ? identity.fcId : ""
     if (!fcId) {
       this.setData({
         totalCount: 0,

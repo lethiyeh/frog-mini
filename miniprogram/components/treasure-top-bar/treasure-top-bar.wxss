@@ -1,224 +1,29 @@
 .top-discover-panel {
   position: relative;
-  overflow: hidden;
-  padding: 16rpx;
-  border: 4rpx solid #d8e4de;
+  overflow: visible;
+  padding: 0;
+  border: 0;
   border-radius: 0;
   box-sizing: border-box;
-  background:
-    linear-gradient(180deg, rgba(31, 173, 131, 0.08), rgba(255, 255, 255, 0.96)),
-    #ffffff;
-  box-shadow:
-    0 8rpx 0 #e4ece8,
-    inset 0 2rpx 0 rgba(255, 255, 255, 0.86);
+  background: transparent;
+  box-shadow: none;
 }
 
 .top-discover-panel::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(90, 134, 157, 0.03) 2rpx, transparent 2rpx),
-    linear-gradient(90deg, rgba(90, 134, 157, 0.03) 2rpx, transparent 2rpx);
-  background-size: 24rpx 24rpx;
-  opacity: 0.24;
-  pointer-events: none;
+  display: none;
 }
 
 .top-discover-panel__row {
   position: relative;
   z-index: 2;
+  overflow: visible;
   display: flex;
   align-items: stretch;
-  gap: 16rpx;
+  gap: 14rpx;
 }
 
 .top-discover-panel__search {
   flex: 1;
   min-width: 0;
-}
-
-.top-discover-panel__actions {
-  display: flex;
-  align-items: stretch;
-  gap: 12rpx;
-  flex-shrink: 0;
-}
-
-.top-action-btn {
-  position: relative;
-  width: 88rpx;
-  min-height: 88rpx;
-  border: 3rpx solid #2E2E34;
-  border-radius: 14rpx;
-  box-sizing: border-box;
-  background: #1FAD83;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 6rpx 6rpx 0 #2E2E34;
-  transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.08s ease;
-}
-
-.top-action-btn--pressed {
-  transform: translateY(9rpx) scale(0.982);
-  box-shadow:
-    2rpx 2rpx 0 #2E2E34,
-    inset 0 5rpx 0 rgba(31, 36, 48, 0.10);
-  opacity: 0.96;
-}
-
-.top-action-btn__badge {
-  position: absolute;
-  top: -10rpx;
-  right: -8rpx;
-  min-width: 34rpx;
-  height: 34rpx;
-  padding: 0 8rpx;
-  border: 3rpx solid #cf4a4a;
-  border-radius: 0;
-  box-sizing: border-box;
-  background: #ff6b6b;
-  color: #ffffff;
-  font-size: 18rpx;
-  font-weight: 900;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow:
-    0 4rpx 0 #cf4a4a,
-    inset 0 2rpx 0 rgba(255, 255, 255, 0.14);
-}
-
-/* 消息图标 */
-
-.message-icon {
-  position: relative;
-  width: 46rpx;
-  height: 42rpx;
-}
-
-.message-icon__body {
-  position: absolute;
-  left: 2rpx;
-  top: 2rpx;
-  width: 38rpx;
-  height: 26rpx;
-  border: 4rpx solid #FFFDF7;
-  box-sizing: border-box;
-  background: transparent;
-}
-
-.message-icon__tail {
-  position: absolute;
-  left: 10rpx;
-  bottom: 2rpx;
-  width: 0;
-  height: 0;
-  border-top: 12rpx solid #FFFDF7;
-  border-right: 12rpx solid transparent;
-}
-
-.message-icon__tail::after {
-  content: "";
-  position: absolute;
-  left: -10rpx;
-  top: -12rpx;
-  width: 0;
-  height: 0;
-  border-top: 8rpx solid #1FAD83;
-  border-right: 8rpx solid transparent;
-}
-
-.message-icon__dot {
-  position: absolute;
-  top: 12rpx;
-  width: 6rpx;
-  height: 6rpx;
-  background: #FFFDF7;
-}
-
-.message-icon__dot--1 {
-  left: 12rpx;
-}
-
-.message-icon__dot--2 {
-  left: 20rpx;
-}
-
-.message-icon__dot--3 {
-  left: 28rpx;
-}
-
-/* 购物车图标 */
-
-.cart-icon {
-  position: relative;
-  width: 48rpx;
-  height: 46rpx;
-}
-
-.cart-icon__handle {
-  position: absolute;
-  left: 4rpx;
-  top: 8rpx;
-  width: 16rpx;
-  height: 4rpx;
-  background: #FFFDF7;
-  transform: rotate(-24deg);
-  transform-origin: left center;
-}
-
-.cart-icon__basket {
-  position: absolute;
-  left: 10rpx;
-  top: 14rpx;
-  width: 26rpx;
-  height: 16rpx;
-  border: 4rpx solid #FFFDF7;
-  box-sizing: border-box;
-  background: transparent;
-}
-
-.cart-icon__line {
-  position: absolute;
-  background: #FFFDF7;
-}
-
-.cart-icon__line--v1 {
-  left: 18rpx;
-  top: 18rpx;
-  width: 4rpx;
-  height: 10rpx;
-}
-
-.cart-icon__line--v2 {
-  left: 26rpx;
-  top: 18rpx;
-  width: 4rpx;
-  height: 10rpx;
-}
-
-.cart-icon__line--h {
-  left: 14rpx;
-  top: 22rpx;
-  width: 18rpx;
-  height: 4rpx;
-}
-
-.cart-icon__wheel {
-  position: absolute;
-  bottom: 2rpx;
-  width: 8rpx;
-  height: 8rpx;
-  background: #FFFDF7;
-}
-
-.cart-icon__wheel--left {
-  left: 14rpx;
-}
-
-.cart-icon__wheel--right {
-  right: 10rpx;
+  overflow: visible;
 }

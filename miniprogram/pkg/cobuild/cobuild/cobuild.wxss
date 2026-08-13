@@ -65,11 +65,16 @@ page {
 .hero-card,
 .item-card {
   background: #ffffff;
-  border-radius: 4rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .hero-card {
   padding: 34rpx 28rpx;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .top-tag,
@@ -134,6 +139,9 @@ page {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .item-main {

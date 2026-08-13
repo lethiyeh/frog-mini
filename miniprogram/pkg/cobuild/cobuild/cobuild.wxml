@@ -1,10 +1,5 @@
 <view class="page">
-  <fc-header
-    title="共建计划"
-    showBack="{{true}}"
-    backMode="navigateBack"
-    background="#f5f5f5"
-  />
+
 
   <view class="page-body">
     <view class="bg-grid">

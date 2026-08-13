@@ -1,44 +1,197 @@
 <view class="merchant-page">
-  <view class="merchant-header">
-    <view class="merchant-title">在售商品</view>
-    <view class="merchant-desc">这里只展示正在售卖的商品，下架后回到商品列表。</view>
+
+  <view class="search-row">
+    <view class="search-box">
+      <view class="search-icon"></view>
+      <input
+        class="search-input"
+        value="{{searchKeyword}}"
+        placeholder="搜索全部商品，包含历史删除"
+        placeholder-class="search-placeholder"
+        confirm-type="search"
+        bindinput="handleSearchInput"
+        bindconfirm="handleSearchConfirm"
+      />
+      <view
+        wx:if="{{searchKeyword}}"
+        class="search-clear"
+        catchtap="handleSearchClear"
+        hover-class="search-clear--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >×</view>
+    </view>
   </view>
 
-  <view class="stats-row">
-    <view class="stat-card">
-      <view class="stat-value">{{totalCount}}</view>
-      <view class="stat-label">在售总数</view>
-    </view>
-    <view class="stat-card">
-      <view class="stat-value">{{publicCount}}</view>
-      <view class="stat-label">公开</view>
-    </view>
-    <view class="stat-card">
-      <view class="stat-value">{{privateCount}}</view>
-      <view class="stat-label">私域</view>
-    </view>
+  <view class="status-section">
+    <scroll-view
+      class="tabs-scroll"
+      scroll-x
+      enable-flex="{{true}}"
+      show-scrollbar="{{false}}"
+    >
+      <view class="tabs-row">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="key"
+          class="tab-item{{activeTab === item.key ? ' tab-item--active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="handleTabTap"
+          hover-class="tab-item--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="tab-label">{{item.label}}</view>
+          <view class="tab-count">
+            {{item.key === 'onshelf' ? onshelfCount : item.key === 'goods_list' ? goodsListCount : item.key === 'reviewing' ? reviewingCount : draftCount}}
+          </view>
+        </view>
+        <view
+          wx:if="{{!selectMode}}"
+          class="tab-item tab-item--history{{activeTab === 'deleted' ? ' tab-item--active' : ''}}"
+          data-key="deleted"
+          bindtap="handleTabTap"
+          hover-class="tab-item--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <view class="tab-label">历史删除</view>
+          <view class="tab-count">{{deletedCount}}</view>
+        </view>
+      </view>
+    </scroll-view>
+    <view wx:if="{{!selectMode}}" class="tabs-more-hint">›</view>
   </view>
 
   <block wx:if="{{goodsList.length}}">
-    <view class="goods-card" wx:for="{{goodsList}}" wx:key="id">
-      <view class="goods-card__name">{{item.name}}</view>
-      <view class="goods-card__meta">价格 {{item.price}} · 库存 {{item.stock}}</view>
-      <view class="goods-card__meta">visibility：{{item.visibility}} · canDistribute：{{item.canDistributeText}}</view>
-      <view class="goods-card__meta">审核状态：{{item.reviewStatus}} · 更新时间：{{item.updatedAt}}</view>
-      <view class="card-actions">
-        <button class="card-button" data-id="{{item.id}}" bindtap="handleEditTap">编辑</button>
-        <button class="card-button card-button--danger" data-id="{{item.id}}" bindtap="handleOffShelfTap">下架</button>
-        <button class="card-button card-button--text" data-id="{{item.id}}" bindtap="handleReviewTap">查看审核状态</button>
+    <view
+      class="goods-card {{item.selectedForDecoration ? 'goods-card--selected' : ''}}"
+      wx:for="{{goodsList}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="handlePreviewTap"
+    >
+      <view class="goods-main">
+        <view class="goods-cover">
+          <image wx:if="{{item.cover}}" class="goods-cover__image" src="{{item.cover}}" mode="aspectFill" />
+          <view wx:else class="goods-cover__fallback">商</view>
+        </view>
+        <view class="goods-info">
+          <view class="goods-card__name">{{item.name}}</view>
+          <view class="goods-info__bottom">
+            <view class="goods-card__price">RMB {{item.price}}</view>
+            <block wx:if="{{searchKeyword}}">
+              <view wx:if="{{item.isOnshelf}}" class="goods-status-text goods-status-text--onshelf">在售</view>
+              <view wx:elif="{{item.isGoodsList}}" class="goods-status-text goods-status-text--offline">未上架</view>
+              <view wx:elif="{{item.isPendingReview}}" class="goods-status-text goods-status-text--reviewing">审核中</view>
+              <view wx:elif="{{item.isReviewFailed}}" class="goods-status-text goods-status-text--danger">审核未通过</view>
+              <view wx:elif="{{item.isDraft}}" class="goods-status-text goods-status-text--draft">草稿</view>
+              <view wx:elif="{{item.isDeleted}}" class="goods-status-text goods-status-text--deleted">历史删除</view>
+            </block>
+          </view>
+        </view>
+        <view wx:if="{{selectMode}}" class="select-state {{item.selectedForDecoration ? 'select-state--active' : ''}}">
+          {{item.selectedForDecoration ? '已加' : '+'}}
+        </view>
+        <view
+          wx:elif="{{!selectMode && item.canDelete}}"
+          class="delete-button"
+          data-id="{{item.id}}"
+          catchtap="handleDeleteTap"
+          hover-class="delete-button--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >×</view>
+      </view>
+
+      <view wx:if="{{item.isReviewFailed}}" class="review-failed-text">{{item.reviewStatusDesc}}</view>
+
+      <view wx:if="{{!selectMode && !item.isDeleted}}" class="card-actions {{item.isOnshelf ? '' : 'card-actions--two'}}">
+        <button
+          wx:if="{{item.canShowMore}}"
+          class="card-button card-button--ghost"
+          data-id="{{item.id}}"
+          catchtap="handleMoreTap"
+        >更多</button>
+        <button
+          wx:if="{{item.canEdit && !item.isReviewFailed}}"
+          class="card-button"
+          data-id="{{item.id}}"
+          catchtap="handleEditTap"
+          hover-class="card-button--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >编辑</button>
+        <button
+          wx:if="{{item.isReviewFailed}}"
+          class="card-button"
+          data-id="{{item.id}}"
+          catchtap="handleEditTap"
+          hover-class="card-button--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >去整改</button>
+        <button
+          wx:if="{{item.isOnshelf}}"
+          class="card-button card-button--danger"
+          data-id="{{item.id}}"
+          catchtap="handleOffShelfTap"
+        >下架</button>
+        <button
+          wx:elif="{{item.isGoodsList}}"
+          class="card-button card-button--ghost"
+          data-id="{{item.id}}"
+          catchtap="handleOnshelfTap"
+          hover-class="card-button--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >{{item.onshelfActionText}}</button>
+        <button
+          wx:elif="{{item.isPendingReview}}"
+          class="card-button card-button--ghost"
+          data-id="{{item.id}}"
+          catchtap="handleReviewStatusTap"
+        >查看状态</button>
       </view>
     </view>
   </block>
 
-  <view wx:else class="empty-state">
-    <view class="empty-state__title">暂无在售商品</view>
-    <view class="empty-state__desc">先从仓库商品中重新上架。</view>
+  <view class="bottom-action">
+    <button wx:if="{{selectMode}}" class="merchant-button merchant-button--secondary" bindtap="handleBackHome">完成选择</button>
+    <button wx:else class="merchant-button" bindtap="handlePublishTap">添加商品</button>
   </view>
 
-  <button class="merchant-button" bindtap="handlePublishTap">去发布商品</button>
-  <button class="merchant-button merchant-button--secondary" bindtap="handleWarehouseTap">去仓库商品</button>
-  <button class="merchant-button merchant-button--secondary" bindtap="handleBackHome">返回后台首页</button>
+  <view wx:if="{{morePanelVisible}}" class="sheet-mask" bindtap="closeMorePanel">
+    <view class="more-panel" catchtap="stopMorePanelTap">
+      <view
+        class="more-option"
+        bindtap="handlePromotionTap"
+        hover-class="more-option--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >推广活动</view>
+      <view
+        class="more-option"
+        bindtap="handlePinTap"
+        hover-class="more-option--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >置顶</view>
+    </view>
+  </view>
+
+  <view wx:if="{{deleteDialogVisible}}" class="dialog-mask" bindtap="closeDeleteDialog">
+    <view class="delete-dialog" catchtap="stopMorePanelTap">
+      <view class="delete-dialog__title">商品将进入历史记录</view>
+      <view class="delete-dialog__content">
+        删除后，该商品不能以原身份再次上架。
+        历史订单、支付、退款、评价、推荐记录会继续保留，用于售后、凭证和信任追溯。
+        如果以后重新发布，需要创建新的商品身份，推荐值和评价将从 0 开始。
+      </view>
+      <view class="delete-dialog__actions">
+        <button class="dialog-button dialog-button--ghost" bindtap="closeDeleteDialog">取消</button>
+        <button class="dialog-button dialog-button--danger" bindtap="confirmDeleteGoods">确认删除并归入历史</button>
+      </view>
+    </view>
+  </view>
 </view>

@@ -1,73 +1,92 @@
 <view class="merchant-page">
-  <view class="page-header">
-    <fc-header
-      title="我的会员店"
-      mode="detail"
-      showBack="{{true}}"
-      background="#FFFDF7"
-    />
+  <view class="merchant-custom-nav" style="height: {{navBarHeight}}px;">
+    <view class="merchant-custom-nav__left" style="top: {{navMenuTop}}px; height: {{navMenuHeight}}px;">
+      <view
+        wx:if="{{isOnboardingFlow}}"
+        class="merchant-custom-nav__back"
+        style="width: {{navMenuHeight}}px; height: {{navMenuHeight}}px;"
+        bindtap="handleOnboardingBackTap"
+        hover-class="merchant-custom-nav__back--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="merchant-custom-nav__back-arrow"></view>
+      </view>
+      <view
+        wx:else
+        class="merchant-custom-nav__menu"
+        style="width: {{navMenuHeight}}px; height: {{navMenuHeight}}px;"
+        bindtap="handleProfileMenuTap"
+        hover-class="merchant-custom-nav__menu--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="merchant-custom-nav__line"></view>
+        <view class="merchant-custom-nav__line"></view>
+        <view class="merchant-custom-nav__line"></view>
+      </view>
+      <view
+        wx:if="{{!isOnboardingFlow}}"
+        class="identity-switch-pill"
+        bindtap="handleIdentitySwitchTap"
+        hover-class="identity-switch-pill--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >{{identitySwitchLabel}}</view>
+    </view>
   </view>
 
-  <view class="merchant-header">
-    <view class="npc-guide">
-      <view class="npc-avatar-shell">
-        <view class="npc-avatar-core"></view>
-        <image
-          class="npc-avatar"
-          src="{{npcAvatar}}"
-          mode="aspectFit"
-        />
+  <view id="merchant-store-section" class="merchant-store-section">
+    <view wx:if="{{isEntityMode}}" class="store-section-header">
+      <view class="store-section-icon">店</view>
+      <view class="store-section-copy">
+        <view class="store-section-title">选择会员店</view>
+        <view class="store-section-desc">选择一个店铺进入合作伙伴页面</view>
       </view>
+    </view>
 
-      <view class="npc-dialog">
-        <view class="npc-name-row">
-          <text class="npc-tag">Guaxixi 的生意经</text>
+    <view wx:if="{{storesLoaded && storeList.length}}" class="store-list">
+      <view
+        class="store-card"
+        wx:for="{{storeList}}"
+        wx:key="merchantId"
+        data-id="{{item.merchantId}}"
+        bindtap="handleStoreTap"
+        hover-class="store-card--pressed"
+        hover-start-time="0"
+        hover-stay-time="100"
+      >
+        <view class="store-logo store-logo--{{item.logoTone}}">
+          <image
+            wx:if="{{item.logoUrl}}"
+            class="store-logo__image"
+            src="{{item.logoUrl}}"
+            mode="aspectFill"
+          />
+          <view wx:else class="store-logo__text">{{item.logoText}}</view>
         </view>
-        <view class="npc-title">
-          <text class="npc-title__line">75%的利润，</text>
-          <text class="npc-title__line">来自于25%的老客户！</text>
+
+        <view class="store-main">
+          <view class="store-name">{{item.shopName || "未命名店铺"}}</view>
+          <view wx:if="{{item.legacyEntityPending}}" class="store-legacy-tip">历史会员店 · 待绑定经营主体</view>
         </view>
+
+        <view class="store-enter">›</view>
       </view>
     </view>
 
-  </view>
-
-  <view wx:if="{{storeList.length}}" class="store-list">
-    <view
-      class="store-card"
-      wx:for="{{storeList}}"
-      wx:key="merchantId"
-      data-id="{{item.merchantId}}"
-      bindtap="handleStoreTap"
-      hover-class="store-card--pressed"
-      hover-start-time="0"
-      hover-stay-time="100"
-    >
-      <view class="store-logo store-logo--{{item.logoTone}}">
-        <image
-          wx:if="{{item.logoUrl}}"
-          class="store-logo__image"
-          src="{{item.logoUrl}}"
-          mode="aspectFill"
-        />
-        <view wx:else class="store-logo__text">{{item.logoText}}</view>
+    <view wx:elif="{{storesLoaded}}" class="empty-state">
+      <view class="empty-icon">
+        <view class="empty-icon__door"></view>
+        <view class="empty-icon__spark"></view>
       </view>
-
-      <view class="store-main">
-        <view class="store-name">{{item.shopName || "未命名店铺"}}</view>
-      </view>
-
-      <view class="store-enter">›</view>
+      <view class="empty-title">还没有会员店</view>
+      <view wx:if="{{isEntityMode}}" class="empty-desc">你可以稍后创建，先完善主体或发布合作机会。</view>
+      <view wx:else class="empty-desc">先创建一家店，再开始经营。</view>
     </view>
   </view>
 
-  <view wx:else class="empty-state">
-    <view class="empty-icon">
-      <view class="empty-icon__door"></view>
-      <view class="empty-icon__spark"></view>
-    </view>
-    <view class="empty-title">还没有会员店</view>
-    <view class="empty-desc">先创建一家店，再开始经营。</view>
+  <view wx:if="{{storesLoaded}}" class="create-action">
     <button
       class="merchant-button"
       bindtap="handleCreateTap"
@@ -77,13 +96,4 @@
     >新建会员店</button>
   </view>
 
-  <view wx:if="{{storeList.length}}" class="bottom-action">
-    <button
-      class="header-button"
-      bindtap="handleCreateTap"
-      hover-class="header-button--pressed"
-      hover-start-time="0"
-      hover-stay-time="100"
-    >新建会员店</button>
-  </view>
 </view>

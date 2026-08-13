@@ -1,0 +1,49 @@
+<view class="page">
+  <view wx:if="{{showDemoNotice}}" class="demo-notice">
+    <view class="demo-notice__title">演示申请</view>
+    <view class="demo-notice__desc">3 条本地商品销售合作申请，不写入云数据库。每项申请只对应一家企业和一件商品。</view>
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{activeTab === 'pending' ? 'tab--active' : ''}}" data-key="pending" bindtap="switchTab">待审批 {{pendingList.length}}</view>
+    <view class="tab {{activeTab === 'processed' ? 'tab--active' : ''}}" data-key="processed" bindtap="switchTab">已处理 {{processedList.length}}</view>
+  </view>
+
+  <view wx:if="{{activeTab === 'pending' && pendingList.length}}" class="selection-bar">
+    <view class="selection" bindtap="toggleAll" hover-class="pressed">
+      <view class="check {{selectedIds.length === pendingList.length ? 'check--active' : ''}}">{{selectedIds.length === pendingList.length ? '✓' : ''}}</view>
+      <text>全选</text>
+    </view>
+    <view class="selection-count">已选择 {{selectedIds.length}} 项</view>
+  </view>
+
+  <view wx:if="{{visibleList.length}}" class="list">
+    <view class="company-row" wx:for="{{visibleList}}" wx:key="id">
+      <view wx:if="{{activeTab === 'pending'}}" class="check {{item.selected ? 'check--active' : ''}}" data-id="{{item.id}}" bindtap="toggleSelection">{{item.selected ? '✓' : ''}}</view>
+      <view class="company-main" data-id="{{item.id}}" bindtap="showApplication" hover-class="pressed">
+        <view class="logo">{{item.shortName}}</view>
+        <view class="company-info">
+          <view class="name-line">
+            <view wx:if="{{item.unread}}" class="unread"></view>
+            <view class="company-name">{{item.name}}</view>
+            <view class="demo-badge">演示</view>
+          </view>
+          <view class="company-meta">{{item.entId}}</view>
+          <view class="intention">申请销售：{{item.productName}} · {{item.productSpec}}</view>
+          <view class="reward">{{item.rewardText}}</view>
+          <view class="time">{{item.timeText}}</view>
+        </view>
+        <view class="arrow"></view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="empty">
+    <view class="empty__title">{{activeTab === 'pending' ? '暂无待审批申请' : '暂无已处理申请'}}</view>
+    <view class="empty__desc">企业对具体商品发起的销售合作申请会显示在这里。</view>
+  </view>
+
+  <view wx:if="{{activeTab === 'pending'}}" class="bottom-action">
+    <button class="approve {{!selectedIds.length ? 'approve--disabled' : ''}}" disabled="{{!selectedIds.length}}" bindtap="approveSelected" hover-class="pressed">{{selectedIds.length ? '同意销售合作（' + selectedIds.length + '）' : '请选择申请'}}</button>
+  </view>
+</view>

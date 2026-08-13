@@ -6,7 +6,7 @@
     hover-start-time="0"
     hover-stay-time="100"
   >
-    <view class="section-title">TOP100</view>
+    <view class="section-title">近期被推荐最多的宝藏商品</view>
 
     <view class="section-enter-wrap">
       <view class="section-enter">
@@ -28,7 +28,10 @@
       >
         <view class="feed-head">
           <view class="feed-shop">
-            <view class="feed-logo">{{item.logoText}}</view>
+            <view class="feed-logo">
+              <image wx:if="{{item.logoUrl}}" class="feed-logo-image" src="{{item.logoUrl}}" mode="aspectFill" />
+              <text wx:else>{{item.logoText}}</text>
+            </view>
 
             <view class="feed-shop-meta">
               <view class="feed-shop-row">
@@ -42,33 +45,40 @@
         </view>
 
         <view class="feed-cover">
-          <view class="feed-cover-grid"></view>
-          <view class="feed-cover-glow"></view>
+          <image wx:if="{{item.coverUrl}}" class="feed-cover-image" src="{{item.coverUrl}}" mode="aspectFill" />
+          <view wx:if="{{!item.coverUrl}}" class="feed-cover-grid"></view>
+          <view wx:if="{{!item.coverUrl}}" class="feed-cover-glow"></view>
 
-          <text class="feed-cover-number">{{item.rank}}</text>
-          <view class="feed-cover-title">{{item.coverTitle}}</view>
+          <text wx:if="{{!item.coverUrl}}" class="feed-cover-number">{{item.rank}}</text>
+          <view wx:if="{{!item.coverUrl}}" class="feed-cover-title">{{item.coverTitle}}</view>
         </view>
 
         <view class="feed-info">
-          <view class="feed-title">{{item.title}}</view>
-          <view class="feed-desc">{{item.desc}}</view>
-
           <view class="feed-stats">
             <view class="feed-stat">
               <text class="feed-stat-value">{{item.recommendCount}}</text>
-              <text class="feed-stat-label">推荐</text>
+              <text class="feed-stat-label">总推荐</text>
             </view>
             <view class="feed-stat">
-              <text class="feed-stat-value">{{item.reviewCount}}</text>
-              <text class="feed-stat-label">评价</text>
+              <text class="feed-stat-value">{{item.yesterdayCount}}</text>
+              <text class="feed-stat-label">昨日新增</text>
             </view>
             <view class="feed-stat">
-              <text class="feed-stat-value">{{item.todayCount}}</text>
-              <text class="feed-stat-label">今日</text>
+              <text class="feed-stat-value">{{item.referrerCount}}</text>
+              <text class="feed-stat-label">推荐官</text>
+            </view>
+            <view class="feed-stat">
+              <text class="feed-stat-value">{{item.soldCount}}</text>
+              <text class="feed-stat-label">已售</text>
             </view>
           </view>
         </view>
       </view>
     </block>
+
+    <view wx:if="{{!previewList.length}}" class="public-empty">
+      <view class="public-empty__title">昨天还没有宝藏获得推荐</view>
+      <view class="public-empty__desc">真实买家留下推荐后，次日会出现在这里。</view>
+    </view>
   </view>
 </view>

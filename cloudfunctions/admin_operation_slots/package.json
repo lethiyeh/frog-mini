@@ -1,0 +1,9 @@
+{
+  "name": "admin_operation_slots",
+  "version": "0.1.0",
+  "description": "Frog Mini Admin operation slots management function",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~3.0.1"
+  }
+}

@@ -1,9 +1,0 @@
-{
-  "navigationStyle": "custom",
-  "navigationBarTitleText": "",
-  "navigationBarBackgroundColor": "#f4f4f4",
-  "navigationBarTextStyle": "black",
-  "usingComponents": {
-    "fc-header": "/components/fc-header/fc-header"
-  }
-}

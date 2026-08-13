@@ -1,8 +1,6 @@
 {
-  "navigationStyle": "custom",
-  "backgroundColor": "#f4faf1",
+  "backgroundColor": "#ffffff",
   "backgroundTextStyle": "dark",
-  "usingComponents": {
-    "fc-header": "/components/fc-header/fc-header"
-  }
+  "usingComponents": {},
+  "navigationBarTitleText": "我的资料"
 }

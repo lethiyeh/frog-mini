@@ -1,8 +1,4 @@
 <view class="order-verify-page">
-  <merchant-page-nav
-    title="核销凭证"
-    bind:backtap="goBack"
-  />
 
   <view class="verify-body">
     <view class="verify-card">

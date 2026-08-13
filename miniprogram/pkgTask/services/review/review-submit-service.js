@@ -1,11 +1,15 @@
 const {
   REVIEW_REWARD_COINS,
   normalizeText,
+  getSafeOrderId,
+  getSafeProductId,
+  getSafeUserFcId,
   getSafeIncomeStatus,
   isReviewDone
 } = require("./review-utils")
 const { syncSameProductReviewedOrders } = require("./review-order-service")
 const { syncGoodsRecommend, rebuildGoodsTrustSummary } = require("./review-goods-service")
+const userStateService = require("../../../shared/services/user-state-service")
 
 async function submitReviewTask(params) {
   const {
@@ -18,9 +22,20 @@ async function submitReviewTask(params) {
     throw new Error("提交参数不完整")
   }
 
+  const userState = await userStateService.refreshUserState()
+  if (!userStateService.isRealnameVerified(userState)) {
+    return {
+      ok: false,
+      message: "完成实名后，评价才会计入真实推荐值。"
+    }
+  }
+
   const selectedLevel = normalizeText(task.selectedLevel)
   const comment = normalizeText(task.comment)
   const prevLevel = normalizeText(order.review_level)
+  const productId = getSafeProductId(order)
+  const orderId = getSafeOrderId(order)
+  const userFcId = getSafeUserFcId(order)
 
   if (!selectedLevel) {
     return {
@@ -76,8 +91,11 @@ async function submitReviewTask(params) {
     now
   })
 
-  await syncGoodsRecommend(order.product_id, prevLevel, selectedLevel)
-  await rebuildGoodsTrustSummary(db, order.product_id)
+  await syncGoodsRecommend(productId, prevLevel, selectedLevel, {
+    orderId,
+    userFcId
+  })
+  await rebuildGoodsTrustSummary(db, productId)
 
   return {
     ok: true,

@@ -1,0 +1,84 @@
+<view class="application-page">
+  <view wx:if="{{usingDemoData}}" class="demo-notice">
+    <view class="demo-notice__title">演示申请</view>
+    <view class="demo-notice__desc">3 条本地测试数据，不会写入云数据库。可单选、全选并同意，再到“已处理”查看。</view>
+  </view>
+
+  <view class="status-tabs">
+    <view class="status-tab {{activeStatus === 'pending' ? 'status-tab--active' : ''}}" data-status="pending" bindtap="handleStatusTap">
+      待审批 {{pendingCount}}
+    </view>
+    <view class="status-tab {{activeStatus === 'processed' ? 'status-tab--active' : ''}}" data-status="processed" bindtap="handleStatusTap">
+      已处理 {{processedCount}}
+    </view>
+  </view>
+
+  <view wx:if="{{activeStatus === 'pending' && visibleApplications.length}}" class="selection-bar">
+    <view class="selection-control" bindtap="handleToggleAll" hover-class="selection-control--pressed">
+      <view class="check-box {{allSelected ? 'check-box--checked' : ''}}">{{allSelected ? '✓' : ''}}</view>
+      <text>全选</text>
+    </view>
+    <view class="selection-count">已选择 {{selectedCount}} 项</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-card">
+    <view class="state-title">正在读取申请</view>
+  </view>
+
+  <view wx:elif="{{!visibleApplications.length}}" class="state-card">
+    <view class="state-title">{{activeStatus === 'pending' ? '暂无待审批申请' : '暂无已处理申请'}}</view>
+    <view class="state-desc">新的推荐官申请会显示在这里。</view>
+  </view>
+
+  <view wx:else class="application-list">
+    <view class="application-row" wx:for="{{visibleApplications}}" wx:key="id">
+      <view
+        wx:if="{{activeStatus === 'pending'}}"
+        class="check-box {{selectedIds[item.id] ? 'check-box--checked' : ''}}"
+        data-id="{{item.id}}"
+        catchtap="handleToggleItem"
+      >{{selectedIds[item.id] ? '✓' : ''}}</view>
+
+      <view class="application-main" data-id="{{item.id}}" bindtap="handleApplicationTap" hover-class="application-main--pressed">
+        <view
+          class="avatar"
+          data-id="{{item.id}}"
+          catchtap="handleApplicantAvatarTap"
+          hover-class="avatar--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <image wx:if="{{item.avatarUrl}}" class="avatar-image" src="{{item.avatarUrl}}" mode="aspectFill" />
+          <text wx:else>{{item.avatarText}}</text>
+        </view>
+        <view class="application-info">
+          <view class="applicant-line">
+            <view wx:if="{{item.unread}}" class="unread-dot"></view>
+            <view class="applicant-name">{{item.applicantName}}</view>
+            <view class="opc-badge">OPC</view>
+            <view wx:if="{{item.isDemo}}" class="demo-badge">演示</view>
+          </view>
+          <view class="product-line">
+            <image wx:if="{{item.productImage}}" class="product-image" src="{{item.productImage}}" mode="aspectFill" />
+            <view class="product-name">申请推荐：{{item.productName}}</view>
+          </view>
+          <view class="application-meta">
+            <text class="purchase-state {{item.purchased ? 'purchase-state--verified' : ''}}">{{item.purchased ? '已核验购买' : '购买待核验'}}</text>
+            <text>{{item.createdAtText}}</text>
+          </view>
+        </view>
+        <view class="row-arrow"></view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{activeStatus === 'pending'}}" class="bottom-action">
+    <button
+      class="approve-button {{selectedCount ? '' : 'approve-button--disabled'}}"
+      bindtap="handleApproveSelected"
+      hover-class="approve-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >{{selectedCount ? '同意选中的申请（' + selectedCount + '）' : '请选择申请'}}</button>
+  </view>
+</view>

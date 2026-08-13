@@ -1,0 +1,9 @@
+{
+  "name": "merchant_entity_service",
+  "version": "1.0.2",
+  "description": "Create merchant ENT-ID and bind operator contact",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~3.0.1"
+  }
+}

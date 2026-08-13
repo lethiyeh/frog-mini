@@ -1,0 +1,32 @@
+<view class="channel-page">
+  <view wx:if="{{loading}}" class="channel-empty">正在加载信息…</view>
+
+  <view wx:elif="{{items.length}}" class="message-stream">
+    <view wx:for="{{items}}" wx:key="id" class="message-block">
+      <view class="message-time">{{item.timeText}}</view>
+      <view class="message-card">
+        <view class="message-card__head">
+          <view class="message-card__title">{{item.title}}</view>
+          <view class="message-card__module">{{item.module}}</view>
+        </view>
+        <view class="message-card__desc">{{item.desc}}</view>
+        <view
+          class="message-card__action"
+          data-route="{{item.route}}"
+          bindtap="handleItemTap"
+          hover-class="message-card__action--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <text>{{item.actionText}}</text>
+          <view class="message-card__arrow"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="channel-empty">
+    <view class="channel-empty__title">暂时没有{{channel.name}}。</view>
+    <view class="channel-empty__desc">有新进展或需要处理的事情时，会显示在这里。</view>
+  </view>
+</view>

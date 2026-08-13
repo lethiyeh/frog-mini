@@ -1,0 +1,222 @@
+.detail-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 30rpx 36rpx calc(env(safe-area-inset-bottom) + 54rpx);
+  background: #F6F8F7;
+  color: #1E2732;
+}
+
+.profile-card,
+.section-card,
+.record-section,
+.empty-card {
+  border: 1rpx solid #E5E9E7;
+  border-radius: 18rpx;
+  background: #FFFFFF;
+}
+
+.profile-card {
+  padding: 30rpx 28rpx;
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+}
+
+.avatar {
+  width: 98rpx;
+  height: 98rpx;
+  flex: 0 0 98rpx;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #FFFFFF;
+  font-size: 36rpx;
+  font-weight: 700;
+}
+
+.avatar__image {
+  width: 100%;
+  height: 100%;
+}
+
+.profile-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.nickname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 36rpx;
+  line-height: 1.2;
+  font-weight: 750;
+}
+
+.customer-date {
+  margin-top: 12rpx;
+  color: #7B8580;
+  font-size: 25rpx;
+  line-height: 1.4;
+}
+
+.section-card {
+  margin-top: 24rpx;
+  padding: 28rpx 26rpx 0;
+}
+
+.section-head {
+  font-size: 32rpx;
+  line-height: 1.2;
+  font-weight: 750;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30rpx 20rpx;
+  padding: 30rpx 0;
+}
+
+.metric-item {
+  min-width: 0;
+}
+
+.metric-label {
+  color: #7B8580;
+  font-size: 24rpx;
+  line-height: 1.2;
+}
+
+.metric-value {
+  margin-top: 10rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #1E2732;
+  font-size: 34rpx;
+  line-height: 1.2;
+  font-weight: 650;
+}
+
+.metric-value--small {
+  font-size: 28rpx;
+}
+
+.info-row {
+  min-height: 100rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  border-top: 1rpx solid #EEF1EF;
+}
+
+.info-row__label {
+  font-size: 29rpx;
+  font-weight: 650;
+}
+
+.info-row__value {
+  color: #003C24;
+  font-size: 27rpx;
+  font-weight: 700;
+}
+
+.record-section {
+  margin-top: 24rpx;
+  overflow: hidden;
+}
+
+.record-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1rpx solid #E8ECEA;
+}
+
+.record-tab {
+  position: relative;
+  min-height: 92rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #7B8580;
+  font-size: 28rpx;
+  font-weight: 650;
+}
+
+.record-tab--active {
+  color: #003C24;
+}
+
+.record-tab--active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 54rpx;
+  height: 4rpx;
+  border-radius: 2rpx;
+  background: #00B86B;
+  transform: translateX(-50%);
+}
+
+.record-row {
+  min-height: 116rpx;
+  margin: 0 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  border-bottom: 1rpx solid #EEF1EF;
+}
+
+.record-row:last-child {
+  border-bottom: 0;
+}
+
+.record-row__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.record-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 28rpx;
+  line-height: 1.3;
+  font-weight: 650;
+}
+
+.record-time {
+  margin-top: 8rpx;
+  color: #8A9490;
+  font-size: 23rpx;
+}
+
+.record-amount {
+  flex: 0 0 auto;
+  color: #1E2732;
+  font-size: 27rpx;
+  font-weight: 650;
+}
+
+.record-empty,
+.empty-card {
+  padding: 42rpx 28rpx;
+  color: #7B8580;
+  font-size: 27rpx;
+}
+
+.empty-title {
+  color: #1E2732;
+  font-size: 31rpx;
+  font-weight: 700;
+}
+
+.empty-desc {
+  margin-top: 12rpx;
+  line-height: 1.5;
+}

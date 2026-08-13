@@ -1,0 +1,49 @@
+<view class="picker-page">
+
+  <scroll-view class="picker-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+    <view class="picker-content">
+      <view class="picker-tip">点击商品即可加入当前商品模块。</view>
+
+      <block wx:if="{{goodsList.length}}">
+        <view
+          wx:for="{{goodsList}}"
+          wx:key="id"
+          class="goods-card {{item.selected ? 'goods-card--selected' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="handleGoodsTap"
+          hover-class="goods-card--pressed"
+          hover-start-time="0"
+          hover-stay-time="100"
+        >
+          <image wx:if="{{item.cover}}" class="goods-image" src="{{item.cover}}" mode="aspectFill" />
+          <view wx:else class="goods-image goods-image--empty">商</view>
+          <view class="goods-main">
+            <view class="goods-name">{{item.name || '未命名商品'}}</view>
+            <view class="goods-price">¥{{item.price || '0'}}</view>
+          </view>
+          <view class="goods-add {{item.selected ? 'goods-add--selected' : ''}}">
+            {{item.selected ? '已加' : '+'}}
+          </view>
+        </view>
+      </block>
+
+      <view wx:elif="{{!loading}}" class="empty-state">
+        <view class="empty-state__icon">商</view>
+        <view class="empty-state__title">暂无在售商品</view>
+        <view class="empty-state__desc">先发布并上架商品，再回到这里添加到装修模块。</view>
+      </view>
+
+      <view wx:else class="loading-state">加载中...</view>
+    </view>
+  </scroll-view>
+
+  <view class="bottom-action">
+    <button
+      class="done-button"
+      bindtap="handleDoneTap"
+      hover-class="done-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+    >完成选择</button>
+  </view>
+</view>

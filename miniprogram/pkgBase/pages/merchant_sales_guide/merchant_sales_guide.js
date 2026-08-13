@@ -1,7 +1,5 @@
-const merchantCloudService = require("../../services/merchant-cloud-service")
-
-const CURRENT_MERCHANT_KEY = "pkgbase_current_merchant_id"
-const LEGACY_CURRENT_STORE_KEY = "fc_current_store_id"
+﻿const merchantCloudService = require("../../services/merchant-cloud-service")
+const merchantAccessGuard = require("../../services/merchant-access-guard")
 
 function normalizeText(value) {
   return String(value || "").trim()
@@ -47,18 +45,24 @@ Page({
   },
 
   async onLoad() {
+    if (!(await this.ensureMerchantAccess())) return
     await this.loadStoreContext()
   },
 
   async onShow() {
+    if (!(await this.ensureMerchantAccess({ silent: true }))) return
     await this.loadStoreContext()
   },
 
+  ensureMerchantAccess(options = {}) {
+    return merchantAccessGuard.ensureMerchantAccess(this, Object.assign({
+      identityMessage: "更多功能请先登录",
+      merchantMessage: "开通商户身份后，才能进入销售宝典。"
+    }, options))
+  },
+
   getLockedStoreId() {
-    return (
-      normalizeText(wx.getStorageSync(CURRENT_MERCHANT_KEY)) ||
-      normalizeText(wx.getStorageSync(LEGACY_CURRENT_STORE_KEY))
-    )
+    return normalizeText(merchantCloudService.getLocalMerchantId && merchantCloudService.getLocalMerchantId())
   },
 
   async loadStoreContext() {
@@ -101,7 +105,8 @@ Page({
     }
   },
 
-  handleToolTap(e) {
+  async handleToolTap(e) {
+    if (!(await this.ensureMerchantAccess())) return
     const url = e.currentTarget.dataset.url || ""
     if (!url) return
 
@@ -110,7 +115,7 @@ Page({
 
   handleBackHome() {
     wx.navigateTo({
-      url: "/pkgBase/pages/merchant_home/merchant_home"
+      url: "/pkg/base/hunter_center/hunter_center?scene=self"
     })
   },
 

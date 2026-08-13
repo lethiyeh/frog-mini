@@ -74,6 +74,11 @@
   box-shadow: 0 12rpx 0 #d7bf59;
 }
 
+.asset-panel--trust {
+  background: #d8c8ea;
+  box-shadow: 0 12rpx 0 #9f8cc0;
+}
+
 .asset-panel--coin {
   background: #dcf5b6;
   box-shadow: 0 12rpx 0 #8cbe45;
@@ -192,10 +197,10 @@
 .content-card {
   margin-top: 24rpx;
   padding: 26rpx 24rpx 24rpx;
-  border: 4rpx solid #2E2E34;
-  border-radius: 18rpx;
   background: #f8faf4;
-  box-shadow: 0 10rpx 0 #d6ddd0;
+  border: 3rpx solid #2E2E34;
+  border-radius: 14rpx;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .content-card__head {
@@ -240,9 +245,10 @@
 
 .source-card {
   padding: 20rpx;
+  background: #ffffff;
   border: 3rpx solid #2E2E34;
   border-radius: 14rpx;
-  background: #ffffff;
+  box-shadow: 6rpx 6rpx 0 #2E2E34;
 }
 
 .source-card__title {
@@ -375,8 +381,9 @@
 }
 
 .node-row--pressed {
-  transform: translateY(7rpx) scale(0.986);
-  opacity: 0.86;
+  transform: translateY(9rpx) scale(0.982);
+  box-shadow: 1rpx 1rpx 0 #2E2E34, inset 0 8rpx 0 rgba(31, 36, 48, 0.14);
+  opacity: 0.96;
 }
 
 .node-row__avatar {
